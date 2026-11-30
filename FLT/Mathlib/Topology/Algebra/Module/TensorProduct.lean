@@ -74,6 +74,7 @@ def rTensor' {R : Type*} {M N : Type*} (V : Type*)
     let f2 : (Module.Free.ChooseBasisIndex R V → M) →L[R]
       (Module.Free.ChooseBasisIndex R V → N) := {
       __ := φ.toLinearMap.compLeft (Module.Free.ChooseBasisIndex R V)
+      cont := Pi.continuous_postcomp φ.continuous
       }
     -- f3 : (N ⊗[R] V) ≃[L]R (ι → N)
     let f3 := (ContinuousLinearEquiv.chooseBasisPiScalarRight R N V)

@@ -346,7 +346,7 @@ lemma normal_contains_all_sylow {G : Type*} [Group G] [Finite G]
   intro Q x hx
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G P Q
   obtain ⟨y, hy, rfl⟩ := hx
-  exact Subgroup.Normal.conj_mem ‹_› _ (hP hy) _
+  exact Subgroup.Normal.conj_mem _ (hP hy) _
 
 
 lemma order_15_unique_sylow_5 {G : Type*} [Group G] [Finite G]

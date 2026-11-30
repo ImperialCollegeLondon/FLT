@@ -322,7 +322,7 @@ theorem fixedPoints_lift (g : GL (Fin 2) (K p)) (x : ProjectiveLine p) :
     rw [← Projectivization.mk_rep x]
     change Projectivization.mk (K p) (g.val.mulVec x.rep) _ = Projectivization.mk (K p) x.rep _
     rw [Projectivization.mk_eq_mk_iff]
-    have hc_ne : c ≠ 0 := fun h ↦ x.rep_nonzero <| by
+    have hc_ne : c ≠ 0 := fun h ↦ x.rep_ne_zero <| by
       calc x.rep = (g⁻¹.val * g.val).mulVec x.rep := by
             rw [← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
         _ = g⁻¹.val.mulVec (g.val.mulVec x.rep) := by rw [Matrix.mulVec_mulVec]
@@ -613,7 +613,7 @@ theorem ncard_fixedPoints_eq_one_of_discrim_zero (g : GL (Fin 2) (K p)) (hg : ¬
     obtain ⟨c, hc⟩ := h_eigen
     have h_det_c : (g.val - c • 1).det = 0 := by
       rw [← Matrix.exists_mulVec_eq_zero_iff]
-      exact ⟨P.rep, P.rep_nonzero, by rw [Matrix.sub_mulVec, sub_eq_zero, Matrix.smul_mulVec,
+      exact ⟨P.rep, P.rep_ne_zero, by rw [Matrix.sub_mulVec, sub_eq_zero, Matrix.smul_mulVec,
           Matrix.one_mulVec, hc]⟩
     rw [hlambda c] at h_det_c
     rw [h_det_c] at hc
@@ -621,7 +621,7 @@ theorem ncard_fixedPoints_eq_one_of_discrim_zero (g : GL (Fin 2) (K p)) (hg : ¬
     have hk0 : k ≠ 0 := by
       intro h_zero
       rw [h_zero, zero_smul] at hk
-      exact P.rep_nonzero hk
+      exact P.rep_ne_zero hk
     rw [← Projectivization.mk_rep P, Projectivization.mk_eq_mk_iff]
     exact ⟨Units.mk0 k hk0, hk.symm⟩
   · rintro rfl
@@ -1436,7 +1436,7 @@ theorem exists_smul_eq_infinity (x : ProjectiveLine p) :
   set v := x.rep
   obtain ⟨A, hAdet, hAv⟩ : ∃ A : Matrix (Fin 2) (Fin 2) (K p), A.det ≠ 0 ∧ A.mulVec v = ![1, 0] := by
     by_cases hv0 : v 0 = 0
-    · have hv1 : v 1 ≠ 0 := fun h ↦ x.rep_nonzero (funext fun i ↦ match i with | 0 => hv0 | 1 => h)
+    · have hv1 : v 1 ≠ 0 := fun h ↦ x.rep_ne_zero (funext fun i ↦ match i with | 0 => hv0 | 1 => h)
       refine ⟨!![0, (v 1)⁻¹; 1, 0], ?_, ?_⟩
       · rw [Matrix.det_fin_two]
         change 0 * 0 - (v 1)⁻¹ * 1 ≠ 0

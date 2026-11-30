@@ -75,11 +75,6 @@ lemma Subgroup.IsFiniteRelIndex.of_finite {G : Type*} [Group G] (H₁ H₂ : Sub
   Subgroup.isFiniteRelIndex_iff_finiteIndex.mpr inferInstance
 
 @[simp]
-lemma Subgroup.finiteIndex_bot_iff {G : Type*} [Group G] :
-    (⊥ : Subgroup G).FiniteIndex ↔ Finite G :=
-  Subgroup.finiteIndex_iff_finite_quotient.trans (QuotientGroup.quotientEquivSelf G).finite_iff
-
-@[simp]
 lemma Subgroup.isFiniteRelIndex_bot_iff {G : Type*} [Group G] {H : Subgroup G} :
     (⊥ : Subgroup G).IsFiniteRelIndex H ↔ Set.Finite (H : Set G) :=
   Subgroup.isFiniteRelIndex_iff_finiteIndex.trans (by simp; rfl)
