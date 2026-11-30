@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
+public import Mathlib.FieldTheory.IsSepClosed
 public import Mathlib.RingTheory.Bialgebra.Convolution
 public import Mathlib.RingTheory.Etale.Basic
 public import Mathlib.RingTheory.Flat.Basic

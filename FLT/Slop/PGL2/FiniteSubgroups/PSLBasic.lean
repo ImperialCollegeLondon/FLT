@@ -622,7 +622,7 @@ lemma central_is_scalar (M : SL2F3) (hU : U₁ * M = M * U₁) (hL : L₁ * M = 
   have hU00 : (U₁.1 * M.1) 0 0 = (M.1 * U₁.1) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 0
   have hU01 : (U₁.1 * M.1) 0 1 = (M.1 * U₁.1) 0 1 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 1
   have hL00 : (L₁.1 * M.1) 0 0 = (M.1 * L₁.1) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hL) 0) 0
-  simp only [U₁, L₁, mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero,
+  simp only [U₁, L₁, Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero,
     cons_val_one, empty_val', one_mul, mul_one, zero_mul, mul_zero] at hU00 hU01 hL00
   have h2 : M.1 0 1 = 0 := (add_left_cancel hL00).symm
   rw [h2, zero_add, add_zero] at hU01

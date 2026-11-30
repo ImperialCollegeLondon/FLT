@@ -209,8 +209,10 @@ def Units.opContinuousMulEquiv {M : Type*} [Monoid M] [TopologicalSpace M] :
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
     exact (MulOpposite.continuous_unop.prodMap MulOpposite.continuous_unop).comp
       (continuous_induced_dom (f := Units.embedProduct Mᵐᵒᵖ))
-  continuous_invFun :=
-    continuous_induced_rng.mpr (continuous_prodMk.mpr ⟨by fun_prop, by fun_prop⟩)
+  continuous_invFun := continuous_induced_rng.mpr (continuous_prodMk.mpr
+    ⟨MulOpposite.continuous_op.comp (Units.continuous_val.comp MulOpposite.continuous_unop),
+      MulOpposite.continuous_op.comp <| MulOpposite.continuous_op.comp <|
+        Units.continuous_coe_inv.comp MulOpposite.continuous_unop⟩)
 
 @[simp]
 lemma Units.coe_opContinuousMulEquiv_symm_apply
