@@ -8,6 +8,7 @@ module
 public import FLT.AutomorphicForm.Stuff
 public import FLT.HaarMeasure.HaarChar.FiniteDimensional
 public import FLT.Mathlib.GroupTheory.DoubleCoset
+public import FLT.Mathlib.Topology.Instances.Matrix
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.MeasureTheory.Group.ModularCharacter
 public import Mathlib.Topology.Algebra.Group.CompactOpen
@@ -530,10 +531,6 @@ def Matrix.mopContinuousMulEquiv {m α} [Fintype m] [Mul α] [AddCommMonoid α]
     [TopologicalSpace α] :
     Matrix m m αᵐᵒᵖ ≃ₜ* (Matrix m m α)ᵐᵒᵖ where
   __ := RingEquiv.mopMatrix
-  continuous_toFun := show Continuous fun M : Matrix m m αᵐᵒᵖ ↦ op (M.transpose.map unop) by
-    fun_prop
-  continuous_invFun := show Continuous fun M : (Matrix m m α)ᵐᵒᵖ ↦ M.unop.transpose.map op by
-    fun_prop
 
 open _root_.MulOpposite in
 /--
