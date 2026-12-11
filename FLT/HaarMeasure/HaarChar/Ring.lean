@@ -52,7 +52,7 @@ lemma ringHaarChar_continuous :
   obtain ⟨⟨f, f_cont⟩, f_comp, f_nonneg, f_one⟩ :
     ∃ f : C(R, ℝ), HasCompactSupport f ∧ 0 ≤ f ∧ f 1 ≠ 0 := exists_continuous_nonneg_pos 1
   have int_f_ne_zero : ∫ x, f x ∂addHaar ≠ 0 :=
-    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero f_comp f_nonneg f_one)
+    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero f_comp f_nonneg f_one)
   have h (u : Rˣ) :=
       addEquivAddHaarChar_smul_integral_map addHaar (ContinuousAddEquiv.mulLeft u) (f := f)
   conv at h => ext; rw [integral_map (by fun_prop) (by fun_prop)]

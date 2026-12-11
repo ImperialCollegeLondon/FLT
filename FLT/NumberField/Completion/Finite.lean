@@ -5,7 +5,8 @@ Authors: Kevin Buzzard
 -/
 module
 
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 import FLT.DedekindDomain.AdicValuation
 public import FLT.Mathlib.RingTheory.DedekindDomain.AdicValuation
 import FLT.Mathlib.Topology.Algebra.Valued.WithZeroMulInt

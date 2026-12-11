@@ -42,3 +42,10 @@ lemma continuous_of_discreteTopology_snd {X D Y : Type*} [TopologicalSpace X]
   rintro ⟨x, d⟩
   rw [nhds_prod_eq, nhds_discrete D, Filter.prod_pure]
   exact Filter.tendsto_map'_iff.mp ((hg d).tendsto x)
+
+@[fun_prop]
+lemma LinearMap.continuous_compLeft {R M N : Type*} [Semiring R] [AddCommMonoid M]
+    [AddCommMonoid N] [Module R M] [Module R N] [TopologicalSpace M] [TopologicalSpace N]
+    (f : M →ₗ[R] N) (hf : Continuous f) (ι : Type*) :
+    Continuous (f.compLeft ι).toFun :=
+  Pi.continuous_postcomp hf

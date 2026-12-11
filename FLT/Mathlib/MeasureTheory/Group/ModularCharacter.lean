@@ -8,6 +8,7 @@ module
 public import FLT.AutomorphicForm.Stuff
 public import FLT.HaarMeasure.HaarChar.FiniteDimensional
 public import FLT.Mathlib.GroupTheory.DoubleCoset
+public import FLT.Mathlib.Topology.Instances.Matrix
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.MeasureTheory.Group.ModularCharacter
 public import Mathlib.Topology.Algebra.Group.CompactOpen
@@ -448,7 +449,7 @@ lemma Measure.haarScalarFactor_map' {G G' : Type*}
   have := φ.symm.toHomeomorph.isOpenEmbedding.locallyCompactSpace
   obtain ⟨⟨f, f_cont⟩, hf⟩ := exists_continuous_nonneg_pos (1 : G')
   have int_f_ne_zero : ∫ (x : G'), f x ∂(map φ μ) ≠ 0 :=
-    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero hf.1 hf.2.1 hf.2.2)
+    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero hf.1 hf.2.1 hf.2.2)
   rw [← NNReal.coe_inj, haarScalarFactor_eq_integral_div_of_continuous_nonneg_pos _ _ hf,
     haarScalarFactor_eq_integral_div μ' μ (f_cont.comp φ.continuous),
     integral_map (by fun_prop) (by fun_prop),

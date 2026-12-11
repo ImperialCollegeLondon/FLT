@@ -756,7 +756,7 @@ lemma normal_order2_le_center (G : Type*) [Group G] [Fintype G]
     intro g
 
     rcases h_cases (g * k * g⁻¹)
-        (Subgroup.Normal.conj_mem inferInstance k k_sub.property g) with h1 | hk_eq
+        (Subgroup.Normal.conj_mem k k_sub.property g) with h1 | hk_eq
 
     · exact absurd (show k = 1 by
         rw [← one_mul k, ← inv_mul_cancel g, mul_assoc, ← mul_one (g * k), ← inv_mul_cancel g]
