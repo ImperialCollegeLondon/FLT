@@ -61,8 +61,8 @@ theorem AdjoinRoot.eq_zero_of_mul_root_add_eq_zero {F : Type*} [Field F] {q : F[
     have hle := natDegree_le_of_dvd (minpoly.dvd F (root q) hpoly) h0
     rw [natDegree_minpoly_root] at hle
     exact absurd (hle.trans natDegree_linear_le) (by lia)
-  exact ⟨by simpa using congrArg (fun p ↦ coeff p 1) h0,
-    by simpa using congrArg (fun p ↦ coeff p 0) h0⟩
+  exact ⟨by simpa using congrArg (·.coeff 1) h0,
+    by simpa using congrArg (·.coeff 0) h0⟩
 
 /-- The root of an irreducible polynomial of degree at least `2` does not lie in the base
 field. -/

@@ -103,8 +103,6 @@ lemma exists_adicValued_mul_sub_le {a b : A} {γ : WithZero (Multiplicative ℤ)
   obtain ⟨n, hn⟩ := exists_ofAdd_natCast_of_le_one hγ hγ'
   rw [← hn, ← WithZero.exp] at hle ⊢
   have hnz : a ≠ 0 := ne_zero_of_some_le_intValuation _ hle
-  have hnb : Ideal.span {a} ≠ ⊥ := by
-    rwa [ne_eq, Ideal.span_singleton_eq_bot]
   -- Rewrite the statements to involve multiplicity rather than valuations
   rw [intValuation_eq_coe_neg_multiplicity _ hnz, WithZero.exp_le_exp, neg_le_neg_iff,
     Int.ofNat_le] at hle
@@ -117,7 +115,7 @@ lemma exists_adicValued_mul_sub_le {a b : A} {γ : WithZero (Multiplicative ℤ)
   -- Now make use of
   -- `v.asIdeal ^ multiplicity v.asIdeal (Ideal.span {a}) = v.asIdeal ^ n ⊔ Ideal.span {a}`
   -- (this is where we need `IsDedekindDomain A`)
-  rw [← Ideal.irreducible_pow_sup_of_ge hnb (irreducible v) n hm] at hb
+  rw [← Ideal.irreducible_pow_sup_of_ge (irreducible v) n hm] at hb
   -- Extract y by writing b as a general term of the sum of the two ideals.
   obtain ⟨x, hx, z, hz, hxz⟩ := Submodule.mem_sup.mp hb
   obtain ⟨y, hy⟩ := Ideal.mem_span_singleton'.mp hz

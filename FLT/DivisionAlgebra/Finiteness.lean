@@ -402,7 +402,7 @@ lemma ringHaarChar_D𝔸_real_surjective (r : ℝ) (h : r > 0) :
   rw [ringHaarChar_D𝔸, ringHaarChar_prod, map_one, mul_one]
   simp_all only [gt_iff_lt, RingHom.toMonoidHom_eq_coe, NNReal.coe_pow]
   have t : (ringHaarChar a.unit) = r ^ ((1 / Module.finrank ℝ (Dinf K D) : ℝ)) := by
-    simp_rw [MeasureTheory.ringHaarChar_real, IsUnit.unit_spec, coe_nnnorm, Real.norm_eq_abs,
+    simp_rw [MeasureTheory.ringHaarChar_real, IsUnit.unit_spec, coe_nnNorm, Real.norm_eq_abs,
       one_div, abs_eq_self]
     positivity
   simp_rw [t, one_div]
@@ -505,6 +505,11 @@ instance (vi : InfinitePlace K) : IsModuleTopology ℝ vi.Completion :=
 
 instance (vi : InfinitePlace K) : Algebra ℝ (D ⊗[K] vi.Completion) :=
   Algebra.compHom _ <| realToCompletion K vi
+
+-- shortcut instance; without it `∀ vi, Module ℝ (D ⊗[K] vi.Completion)` is slow to synthesize
+instance instModuleRealTensorProductCompletion (vi : InfinitePlace K) :
+    Module ℝ (D ⊗[K] vi.Completion) :=
+  Algebra.toModule
 
 instance (vi : InfinitePlace K) : IsScalarTower ℝ vi.Completion (D ⊗[K] vi.Completion) :=
   IsScalarTower.of_compHom ..
