@@ -89,7 +89,7 @@ instance {ι : Type*} {R A : ι → Type*} [∀ i, CommSemiring (R i)]
 lemma pi'_jacobson :
     Submodule.pi' (fun i ↦ Ideal.jacobson (R := R i) ⊥) = Ideal.jacobson ⊥ := by
   ext v
-  simp only [Submodule.mem_pi', Ideal.mem_jacobson_bot, IsUnit.pi_iff]
+  simp only [Submodule.mem_pi', Ideal.jacobson_bot, Ring.mem_jacobson_iff, IsUnit.pi_iff]
   conv_rhs => rw [forall_comm]
   exact (forall_prod_iff (fun i y ↦ IsUnit (v i * y + 1))).symm
 
@@ -113,6 +113,7 @@ theorem TwoSidedIdeal.span_le' {α} [NonUnitalNonAssocRing α] {s : Set α} {I :
     span s ≤ I ↔ s ⊆ I :=
   ⟨subset_span.trans, fun h _ hx ↦ mem_span_iff.mp hx I h⟩
 
+open scoped Pointwise in
 @[simp]
 theorem TwoSidedIdeal.span_neg {α} [NonUnitalNonAssocRing α] (s : Set α) :
     TwoSidedIdeal.span (-s) = TwoSidedIdeal.span s := by
@@ -337,7 +338,7 @@ lemma Pi.liftQuotientₗ_bijective {ι R M : Type*} [CommRing R] [AddCommGroup M
   refine sup_le (Submodule.smul_le.mpr ?_) hf'
   rintro r hr m -
   simp only [LinearMap.mem_ker, funext_iff, LinearMap.compLeft_apply, Function.comp_apply,
-    smul_apply, Algebra.linearMap_apply, Ideal.Quotient.algebraMap_eq, zero_apply,
+    Pi.smul_apply, Algebra.linearMap_apply, Ideal.Quotient.algebraMap_eq, Pi.zero_apply,
     Ideal.Quotient.eq_zero_iff_mem, smul_eq_mul, I.mul_mem_right _ hr, implies_true]
 
 lemma IsModuleTopology.compactSpace

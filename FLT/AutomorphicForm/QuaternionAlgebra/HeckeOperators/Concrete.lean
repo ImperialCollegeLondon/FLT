@@ -164,6 +164,7 @@ lemma LocalLevelStruct.heckeOperator_mul_comm_of_ne
     ℒ.heckeOperator D M v hv gv * ℒ.heckeOperator D M w hw gw =
       ℒ.heckeOperator D M w hw gw * ℒ.heckeOperator D M v hv gv := by
   ext f : 2
+  simp only [mul_apply_eq_comp]
   repeat dsimp [heckeOperator]; rw [AbstractHeckeOperator.heckeOperator_apply']
   simp only [Finset.smul_sum, adicCompletion_smul_def, ← mul_smul]
   rw [Finset.sum_comm]
@@ -250,7 +251,7 @@ lemma LocalLevelStruct.heckeOperator_map_mul_of_mem_normalizer_left
     ℒ.heckeOperator D M v hv g₁ * ℒ.heckeOperator D M v hv g₂ =
       ℒ.heckeOperator D M v hv (g₁ * g₂) := by
   ext f : 2
-  dsimp
+  simp only [mul_apply_eq_comp]
   rw [LocalLevelStruct.heckeOperator_eq_of_mem_normalizer (hg := hg₁)]
   -- dsimp [heckeOperator]
   have H : (QuotientGroup.mk '' (↑(ℒ.US v) * {↑g₂}) :
@@ -290,7 +291,7 @@ lemma LocalLevelStruct.heckeOperator_map_mul_of_mem_normalizer_right
     ℒ.heckeOperator D M v hv g₁ * ℒ.heckeOperator D M v hv g₂ =
       ℒ.heckeOperator D M v hv (g₁ * g₂) := by
   ext f : 2
-  dsimp
+  simp only [mul_apply_eq_comp]
   have H : (QuotientGroup.mk '' (↑(ℒ.US v) * {↑g₁}) :
       Set (GL₂(v.adicCompletion F) ⧸ ℒ.US v)).Finite :=
     QuotientGroup.mk_image_finite_of_compact_of_open (ℒ.isCompact_US _) (ℒ.isOpen_US _)
@@ -691,7 +692,7 @@ lemma T_inv (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F)) (hvS : v �
     obtain ⟨s, hs⟩ := QuotientGroup.exists_bijOn_mk_image_mul_singleton _
       ((U₁ 𝒮).isOpen_US v) ((U₁ 𝒮).isCompact_US v)
       (Matrix.GeneralLinearGroup.diagonal ![v.adicCompletionUniformizerUnit F, 1])
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Module.End.mul_apply, T]
+    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, mul_apply_eq_comp, T]
     rw [(U₁ 𝒮).heckeOperator_eq_of_mem_normalizer
       (hg := by exact Subgroup.center_le_normalizer _ h₂),
       (U₁ 𝒮).heckeOperator_eq_of_mem (hg := h₁),
@@ -802,7 +803,7 @@ lemma U_mul_U (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F))
   ext x : 2
   obtain ⟨s, hs⟩ := adicCompletionIntegers.exists_bijOn_mk_span α hα
   obtain ⟨t, ht⟩ := adicCompletionIntegers.exists_bijOn_mk_span β hβ
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [U_apply D 𝒮 v hvQ α hα _ s hs, U_apply D 𝒮 v hvQ β hβ _ t ht]
   have H₀ : Set.BijOn (Ideal.Quotient.mk (Ideal.span {α * β}) ∘
       fun ab ↦ α * ab.2 + ab.1) (↑s ×ˢ ↑t) Set.univ := by

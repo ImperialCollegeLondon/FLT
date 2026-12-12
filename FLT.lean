@@ -146,6 +146,7 @@ public import FLT.Mathlib.MeasureTheory.Measure.Regular
 public import FLT.Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 public import FLT.Mathlib.NumberTheory.NumberField.AdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.Completion
+public import FLT.Mathlib.NumberTheory.NumberField.Completion.LiesOverInstances
 public import FLT.Mathlib.NumberTheory.NumberField.FiniteAdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
@@ -206,7 +207,6 @@ public import FLT.Mathlib.Topology.Algebra.ValuativeRel.ValuativeTopology
 public import FLT.Mathlib.Topology.Algebra.Valued.ValuationTopology
 public import FLT.Mathlib.Topology.Algebra.Valued.WithZeroMulInt
 public import FLT.Mathlib.Topology.Bases
-public import FLT.Mathlib.Topology.CompactOpen
 public import FLT.Mathlib.Topology.Constructions
 public import FLT.Mathlib.Topology.HomToDiscrete
 public import FLT.Mathlib.Topology.Instances.Matrix

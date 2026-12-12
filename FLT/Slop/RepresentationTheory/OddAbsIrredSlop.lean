@@ -190,7 +190,7 @@ lemma exists_smul_eq_of_commute
     intro v hv
     rw [hfix] at hv ⊢
     have hc := LinearMap.congr_fun (hT g) v
-    simp only [Module.End.mul_apply] at hc
+    simp only [mul_apply_eq_comp] at hc
     -- hc : ρ g (T v) = T (ρ g v)
     rw [hc, hv]
   -- Pick a nonzero vector spanning the one-dimensional fixed space.
@@ -209,15 +209,15 @@ lemma exists_smul_eq_of_commute
     intro h w hw
     rw [LinearMap.mem_ker] at hw ⊢
     have hc := LinearMap.congr_fun (hT h) w
-    simp only [Module.End.mul_apply] at hc
+    simp only [mul_apply_eq_comp] at hc
     -- hc : ρ h (T w) = T (ρ h w)
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hw ⊢
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hw ⊢
     -- hw : T w - μ • w = 0 ; goal : T (ρ h w) - μ • ρ h w = 0
     rw [← hc, ← map_smul, ← map_sub, hw, map_zero]
   -- ... and contains the nonzero vector `v`, hence equals `⊤` by irreducibility.
   have hvK : (v : V) ∈ LinearMap.ker (T - μ • (1 : Module.End k V)) := by
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [← hμ']
     exact sub_self _
   rcases hsub _ hKinv with hbot | htop
@@ -229,7 +229,7 @@ lemma exists_smul_eq_of_commute
     have hw : w ∈ LinearMap.ker (T - μ • (1 : Module.End k V)) := by
       rw [htop]; exact Submodule.mem_top
     rw [LinearMap.mem_ker] at hw
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hw
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hw
     simpa [sub_eq_zero] using hw
 
 /-! ## Lemma 1.5 : Jacobson density, `A = End_k(V)` -/
@@ -272,7 +272,7 @@ lemma adjoinRange_eq_top [FiniteDimensional k V]
     refine ⟨μ, fun v => ?_⟩
     change fk v = μ • v
     have h := LinearMap.congr_fun hμ v
-    rw [LinearMap.smul_apply, Module.End.one_apply] at h
+    rw [LinearMap.smul_apply, one_apply_eq_self] at h
     exact h
   -- Jacobson density on a finite `k`-spanning set of `V`.
   obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := k) (M := V)
@@ -371,7 +371,7 @@ lemma isIrreducible_of_adjoinRange_eq_top [Nontrivial V]
         exact W.add_mem (ihx w hw) (ihy w hw)
     | mul x y _ _ ihx ihy =>
         intro w hw
-        rw [Module.End.mul_apply]
+        rw [mul_apply_eq_comp]
         exact ihx _ (ihy w hw)
   -- ... hence under every endomorphism of `V`, since the algebra is everything.
   have hWall : ∀ T : Module.End k V, ∀ w ∈ W, T w ∈ W := fun T =>
