@@ -392,9 +392,7 @@ theorem Rat.AdeleRing.integral_and_norm_lt_one (x : ℚ)
     (h2 : ∀ v, ((algebraMap ℚ (FiniteAdeleRing (𝓞 ℚ) ℚ)) x) v ∈
       IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers ℚ v)
     (h1 : ∀ (v : InfinitePlace ℚ), ‖algebraMap ℚ (InfiniteAdeleRing ℚ) x v‖ < 1) : x = 0 := by
-  simp only [InfiniteAdeleRing.algebraMap_apply,
-    NumberField.InfinitePlace.Completion.norm_ofCompletion,
-    UniformSpace.Completion.norm_coe] at h1
+  simp only [InfiniteAdeleRing.algebraMap_apply, AbsoluteValue.Completion.norm_coe] at h1
   specialize h1 Rat.infinitePlace
   change ‖(x : ℂ)‖ < 1 at h1
   simp only [Complex.norm_ratCast] at h1
@@ -622,7 +620,8 @@ theorem Rat.AdeleRing.cocompact :
       choose xi hi using InfiniteAdeleRing.exists_sub_norm_le_one (x.out.1 - algebraMap _ _ xf)
       have h : x.out - algebraMap ℚ (AdeleRing (𝓞 ℚ) ℚ) (xi + xf) ∈ W := by
         simp only [W, Set.prod]
-        refine ⟨Set.mem_univ_pi.2 fun v => by simpa [add_comm, ← sub_sub] using! hi v, ?_⟩
+        refine ⟨Set.mem_univ_pi.2 fun v => by
+          simpa [add_comm, ← sub_sub, -InfiniteAdeleRing.algebraMap_apply] using! hi v, ?_⟩
         apply exists_structureMap_eq_of_forall
         simp only [map_add, SetLike.mem_coe]
         rw [Prod.snd_sub, Prod.snd_add, sub_add_eq_sub_sub, sub_right_comm]
@@ -730,7 +729,7 @@ lemma Rat.AdeleRing.fundamentalDomain_traversal {a b : AdeleRing (𝓞 ℚ) ℚ}
     suffices ‖InfinitePlace.Completion.extensionEmbeddingOfIsReal (infinitePlace_isReal v)
         (b.1 v - a.1 v)‖ < 1 by
       convert this
-      simpa only [map_zero, edist_zero_right, enorm_eq_iff_norm_eq] using
+      simpa only [map_zero, edist_zero_right, eNorm_eq_iff_norm_eq] using
         (InfinitePlace.Completion.isometry_extensionEmbeddingOfIsReal
           (Rat.infinitePlace_isReal v) (b.1 v - a.1 v) 0).symm
     rw [map_sub, Real.norm_eq_abs, abs_sub_lt_iff]

@@ -74,8 +74,7 @@ theorem intValuation_eq_padicValuation_iff_multiplicity_eq_multiplicity {x : R}
     intValuation v x = padicValuation (primesEquiv v) (IsIntegralClosure.intEquiv R x) ↔
       multiplicity v.asIdeal (Ideal.span {x}) = multiplicity (primesEquiv v).1
         (IsIntegralClosure.intEquiv R x).natAbs := by
-  simp [intValuation_eq_coe_neg_multiplicity _ hx, padicValuation, hx,
-    padicValInt, Nat.padicValNat_def]
+  simp [intValuation_eq_coe_neg_multiplicity _ hx, padicValuation, hx, padicValInt]
 
 variable [IsFractionRing R ℚ]
 

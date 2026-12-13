@@ -24,7 +24,7 @@ formulation of `d(R)`.
 
 * **Base case `d = 0`** (`ringKrullDim_le_zero_of_growthLE_zero`): if
   `ℓ(R/𝔪ⁿ)` is bounded, it stabilizes, so `𝔪ⁿ = 𝔪ⁿ⁺¹` for some `n`; Nakayama
-  (`Submodule.eq_bot_of_le_smul_of_le_jacobson_bot`) gives `𝔪ⁿ = ⊥`, so every
+  (`Submodule.eq_bot_of_le_smul_of_le_jacobson`) gives `𝔪ⁿ = ⊥`, so every
   prime equals `𝔪` and `dim R ≤ 0`.
 * **Inductive step**: it suffices to bound `dim (R ⧸ p)` for each minimal
   prime `p` (`ringKrullDim_le_of_forall_minimalPrimes`, proved by transporting
@@ -295,8 +295,8 @@ lemma ringKrullDim_le_zero_of_growthLE_zero
     rwa [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at hmem
   -- Step 3: Nakayama gives `𝔪ⁿ = ⊥`.
   have hpow : maximalIdeal R ^ n = ⊥ := by
-    refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) _
-      (IsNoetherian.noetherian _) ?_ (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+    refine Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) _
+      (IsNoetherian.noetherian _) ?_ (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
     rw [Ideal.smul_eq_mul, mul_comm, ← pow_succ]
     exact hbot
   -- Step 4: every prime is the maximal ideal, so the dimension is `0`.

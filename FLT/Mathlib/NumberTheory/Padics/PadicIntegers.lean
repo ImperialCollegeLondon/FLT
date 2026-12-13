@@ -36,7 +36,7 @@ attribute [simp] coe_inj
 
 instance : Infinite ℤ_[p] := CharZero.infinite _
 
-@[simp] lemma nnnorm_p : ‖(p : ℤ_[p])‖₊ = (p : ℝ≥0)⁻¹ := by simp [nnnorm]; rfl
+@[simp] lemma nnnorm_p : ‖(p : ℤ_[p])‖₊ = (p : ℝ≥0)⁻¹ := by simp [nnNorm]; rfl
 
 @[simp] protected lemma nnnorm_units (u : ℤ_[p]ˣ) : ‖(u : ℤ_[p])‖₊ = 1 := by
   simp [← norm_toNNReal]

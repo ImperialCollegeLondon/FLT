@@ -65,7 +65,7 @@ index set. This variant is for `R`-modules and gives an `R`-module isomorphism. 
 def directSumPiEquivPiSum : (⨁ (i' : ι'), (∀ i, N i i')) ≃ₗ[R] (∀ i, (⨁ i', N i i')) where
   toFun nm i := ∑ i', DirectSum.of (fun i' ↦ N i i') i' (nm i' i)
   map_add' x y := by
-    simp only [add_apply, Pi.add_apply, map_add]
+    simp only [DirectSum.add_apply, Pi.add_apply, map_add]
     ext i
     simp [Finset.sum_add_distrib]
   map_smul' r nm := by
@@ -80,7 +80,7 @@ def directSumPiEquivPiSum : (⨁ (i' : ι'), (∀ i, N i i')) ≃ₗ[R] (∀ i, 
     simp only
     convert sum_univ_of (x := nm) with j _ i
     conv_rhs => rw [← DirectSum.sum_univ_of nm]
-    simp only [sum_apply, Finset.sum_apply]
+    simp only [DirectSum.sum_apply, Finset.sum_apply]
     congr with k
     obtain rfl | h := eq_or_ne j k
     · simp
@@ -90,7 +90,7 @@ def directSumPiEquivPiSum : (⨁ (i' : ι'), (∀ i, N i i')) ≃ₗ[R] (∀ i, 
     refine funext (fun i ↦ ?_)
     convert sum_univ_of (x := nm i) with j _ i
     conv_rhs => rw [← DirectSum.sum_univ_of (nm i)]
-    simp only [sum_apply, Finset.sum_apply]
+    simp only [DirectSum.sum_apply, Finset.sum_apply]
     congr with k
     obtain rfl | h := eq_or_ne j k
     · simp
@@ -169,7 +169,7 @@ lemma tensorPi_equiv_piTensor_apply (m : M) (n : ∀ i, N i) :
       Finsupp.sum_single_index (by simp), finsuppLEquivDirectSum_single, directSumPiEquivPiSum,
       ← LinearEquiv.toFun_eq_coe]
     ext k
-    simp only [DirectSum.lof_eq_of R, of_apply, eq_rec_constant, dite_eq_ite, sum_apply,
+    simp only [DirectSum.lof_eq_of R, of_apply, eq_rec_constant, dite_eq_ite, DirectSum.sum_apply,
       Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     rw [ite_apply, Pi.zero_apply, Pi.smul_apply]
 

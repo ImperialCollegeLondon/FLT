@@ -88,7 +88,7 @@ lemma Measure.conjAct_smul
     [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [μ.IsHaarMeasure]
     [μ.Regular] (g : ConjAct G) (s : Set G) :
     μ (g • s) = modularCharacter g.ofConjAct * μ s := by
-  rw [modularCharacter_eq_mulEquivHaarChar, ← smul_eq_mul, ← Measure.smul_apply,
+  rw [modularCharacter_eq_mulEquivHaarChar, ← smul_eq_mul, ← smul_apply,
     Measure.coe_nnreal_smul, mulEquivHaarChar_smul_eq_comap]
   convert! ((MulDistribMulAction.toContinuousMulEquiv
     g G).toMeasurableEquiv.comap_apply μ s).symm using 1

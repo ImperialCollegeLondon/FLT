@@ -12,7 +12,7 @@ public import FLT.Mathlib.Topology.Algebra.UniformRing
 public import FLT.Mathlib.Topology.Algebra.ContinuousAlgEquiv
 public import FLT.NumberField.InfinitePlace.Extension
 public import FLT.Mathlib.Algebra.Algebra.Pi
-public import Mathlib.NumberTheory.NumberField.Completion.LiesOverInstances
+public import FLT.Mathlib.NumberTheory.NumberField.Completion.LiesOverInstances
 public import Mathlib.RingTheory.Henselian
 import FLT.Mathlib.Topology.Algebra.Module.FiniteDimension
 import FLT.Mathlib.Topology.MetricSpace.Pseudo.Matrix
@@ -45,7 +45,7 @@ instance : wv.1.1.LiesOver v.1 where
 instance {v : InfinitePlace K} : NontriviallyNormedField v.Completion where
   non_trivial :=
     let ⟨x, hx⟩ := v.isNontrivial.exists_abv_gt_one
-    ⟨x, by rw [Completion.norm_coe]; exact hx⟩
+    ⟨x, by rw [AbsoluteValue.Completion.norm_coe]; exact hx⟩
 
 noncomputable instance : FiniteDimensional v.Completion wv.1.Completion :=
   FiniteDimensional.of_locallyCompactSpace v.Completion
@@ -64,14 +64,14 @@ above the infinite place `v` of `K`. -/
 abbrev comapHom (h : w.comap (algebraMap K L) = v) :
     v.Completion →ₛₐ[algebraMap K L] w.Completion :=
   have : w.1.LiesOver v.1 := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
-  RingHom.toSemialgHom (NumberField.LiesOver.completionMap v w) fun r x ↦ by
+  RingHom.toSemialgHom (AbsoluteValue.Completion.map v.1 w.1) fun r x ↦ by
     rw [Algebra.smul_def, Algebra.smul_def, map_mul]
     congr 1
-    exact NumberField.LiesOver.completionMap_coe v w _
+    simp [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply]
 
 theorem comapHom_cont (h : w.comap (algebraMap K L) = v) : Continuous (comapHom h) :=
   have : w.1.LiesOver v.1 := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
-  NumberField.LiesOver.continuous_completionMap v w
+  AbsoluteValue.Completion.continuous_map v.1 w.1
 
 variable (L v)
 
@@ -187,8 +187,10 @@ instance : IsBiscalar L v.Completion (baseChangeEquiv L v).toAlgHom :=
 @[simp]
 theorem baseChangeEquiv_tmul (l : L) (x : v.Completion) :
     baseChangeEquiv L v (l ⊗ₜ[K] x) = fun wv : v.Extension L => l * comapHom wv.2 x := by
-  simp [baseChangeEquiv, baseChange]
-  rfl
+  change baseChange L v (l ⊗ₜ[K] x) = _
+  ext wv
+  simp [SemialgHom.baseChange_of_algebraMap_tmul, AbsoluteValue.Completion.algebraMap_def,
+    WithAbs.algebraMap_right_apply]
 
 open TensorProduct.AlgebraTensorModule in
 /-- The `Kᵥ`-linear homeomorphism between `Kᵥ^d` and the product of all completions

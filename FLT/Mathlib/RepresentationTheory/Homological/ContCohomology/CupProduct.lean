@@ -11,7 +11,6 @@ public import FLT.Mathlib.Algebra.Category.ModuleCat.Topology.Homology
 public import FLT.Mathlib.RepresentationTheory.Continuous.Basic
 public import FLT.Mathlib.RepresentationTheory.Continuous.TopRep
 public import FLT.Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
-public import FLT.Mathlib.Topology.CompactOpen
 
 /-!
 # Cup products in continuous group cohomology
@@ -155,7 +154,7 @@ def cupZeroSuccAux (n : ℕ) : C(resolutionX (of ρ2) n × M1, resolutionX (of �
         rfl
       rw [h]
       exact (ContinuousMap.continuous_postcomp _).comp
-        (ContinuousMap.continuous_prodMk.comp
+        (ContinuousMap.continuous_prodMk'.comp
           (continuous_fst.prodMk (ContinuousMap.continuous_const'.comp continuous_snd)))⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -170,14 +169,14 @@ def cupZeroSucc (n : ℕ) :
     map_add' τ₁ τ₂ := by ext g; exact map_add (resolutionCLM ρ2 ρ3 (f (σ g)) n) _ _
     map_smul' c τ := by ext g; exact map_smul (resolutionCLM ρ2 ρ3 (f (σ g)) n) c _
     cont := ((cupZeroSuccAux f hp n).continuous_postcomp).comp <|
-      ContinuousMap.continuous_prodMk.comp <|
+      ContinuousMap.continuous_prodMk'.comp <|
         continuous_id.prodMk continuous_const }
   map_add' σ₁ σ₂ := by ext τ g; simp [resolutionCLM_add]
   map_smul' c σ := by ext τ g; simp [resolutionCLM_smul]
   cont := by
     refine continuous_induced_rng.2 (ContinuousMap.continuous_of_continuous_uncurry _ ?_)
     exact ((cupZeroSuccAux f hp n).continuous_postcomp).comp
-      (ContinuousMap.continuous_prodMk.comp (continuous_snd.prodMk continuous_fst))
+      (ContinuousMap.continuous_prodMk'.comp (continuous_snd.prodMk continuous_fst))
   isIntertwining' h := by ext σ τ g; simp [f.isIntertwining, resolutionCLM_conj]
 
 @[simp]
@@ -189,7 +188,7 @@ to it. -/
 lemma continuous_cupZeroSucc_uncurry (n : ℕ) :
     Continuous fun p : C(G, M1) × C(G, resolutionX (of ρ2) n) ↦ cupZeroSucc f hp n p.1 p.2 :=
   ((cupZeroSuccAux f hp n).continuous_postcomp).comp
-    (ContinuousMap.continuous_prodMk.comp (continuous_snd.prodMk continuous_fst))
+    (ContinuousMap.continuous_prodMk'.comp (continuous_snd.prodMk continuous_fst))
 
 /-- The degree-`(m, n)` cup product pairing on the coinduced resolutions, defined by iterating
 `cupSucc` starting from `cupZeroSucc`, bundled with the joint continuity of its underlying

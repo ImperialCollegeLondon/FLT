@@ -165,7 +165,7 @@ lemma Measure.ofQuotientIntegrand_indicator_mul_preimage
     ← QuotientGroup.mk_mul, Measure.ofQuotientIntegrand_indicator _ _ hs]
   conv_lhs => rw [← MeasureTheory.mulEquivHaarChar_smul_map μN
     (MulDistribMulAction.toContinuousMulEquiv (ConjAct.toConjAct a) N),
-    Measure.smul_apply]
+    smul_apply]
   refine congr(_ • $((MulDistribMulAction.toContinuousMulEquiv (ConjAct.toConjAct a)
     N).toMeasurableEquiv.map_apply _)).trans ?_
   dsimp

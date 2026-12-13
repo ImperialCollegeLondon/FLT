@@ -298,7 +298,7 @@ lemma baseChangeRight_surjective [FiniteDimensional K L] :
     Function.Surjective (baseChangeRight K L B v) := by
   let s := (baseChangeRight K L B v).toLinearMap.range
   have isClosed : IsClosed s.carrier :=
-    Submodule.closed_of_finiteDimensional (E := (w : Extension B v) → adicCompletion L w.val) s
+    Submodule.isClosed_of_finiteDimensional (E := (w : Extension B v) → adicCompletion L w.val) s
   rw [← AlgHom.coe_toLinearMap, ← LinearMap.range_eq_top, Submodule.eq_top_iff']
   simp_rw [← Submodule.mem_toAddSubmonoid, ← AddSubmonoid.mem_toSubsemigroup,
       ← AddSubsemigroup.mem_carrier]

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Central.Defs
 public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.Algebra.Central.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.TwoSidedIdeal.Instances
