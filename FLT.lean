@@ -146,7 +146,6 @@ public import FLT.Mathlib.MeasureTheory.Measure.Regular
 public import FLT.Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 public import FLT.Mathlib.NumberTheory.NumberField.AdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.Completion
-public import FLT.Mathlib.NumberTheory.NumberField.Completion.LiesOverInstances
 public import FLT.Mathlib.NumberTheory.NumberField.FiniteAdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
 public import FLT.Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
