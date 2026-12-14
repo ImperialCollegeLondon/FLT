@@ -1619,8 +1619,8 @@ theorem card_center_GL2 :
         change (h : Matrix (Fin 2) (Fin 2) F) 1 0 * 0 + (h : Matrix (Fin 2) (Fin 2) F) 1 1 * c = 0 * (h : Matrix (Fin 2) (Fin 2) F) 0 1 + c * (h : Matrix (Fin 2) (Fin 2) F) 1 1
         rw [mul_zero, zero_add, zero_mul, zero_add, mul_comm]
   let e : Subgroup.center (GL (Fin 2) F) ≃ {c : F // c ≠ 0} := {
-    toFun := fun g ↦ ⟨(g.1 : Matrix (Fin 2) (Fin 2) F) 0 0, by
-      obtain ⟨c, hc, hg⟩ := h_center g.1 |>.mp g.2
+    toFun := fun g ↦ ⟨(g.val : Matrix (Fin 2) (Fin 2) F) 0 0, by
+      obtain ⟨c, hc, hg⟩ := h_center g.val |>.mp g.property
       rw [hg]
       exact hc⟩
     invFun := fun c ↦ ⟨
@@ -1631,8 +1631,8 @@ theorem card_center_GL2 :
         exact mul_ne_zero c.property c.property),
       (h_center _).mpr ⟨c.val, c.property, rfl⟩⟩
     left_inv := fun g ↦ Subtype.ext (Units.ext (by
-      obtain ⟨c, _, hg⟩ := h_center g.1 |>.mp g.2
-      change Matrix.diagonal ![(g.1 : Matrix (Fin 2) (Fin 2) F) 0 0, (g.1 : Matrix (Fin 2) (Fin 2) F) 0 0] = _
+      obtain ⟨c, _, hg⟩ := h_center g.val |>.mp g.property
+      change Matrix.diagonal ![(g.val : Matrix (Fin 2) (Fin 2) F) 0 0, (g.val : Matrix (Fin 2) (Fin 2) F) 0 0] = _
       rw [hg]
       rfl))
     right_inv := fun _ ↦ Subtype.ext rfl

@@ -216,7 +216,7 @@ lemma order_3_centralizes_order_5 {G : Type*} [Group G] [Finite G]
     obtain ⟨a, ha⟩ : ∃ a : ℤ, g * q * g⁻¹ = q^a := by
       obtain ⟨x, hx⟩ := (isCyclic_of_prime_card hQ_card).exists_generator
       obtain ⟨a, ha⟩ := hx ⟨q, hq⟩
-      obtain ⟨b, hb⟩ := hx ⟨g * x * g⁻¹, hQ_normal.conj_mem _ x.2 g⟩
+      obtain ⟨b, hb⟩ := hx ⟨g * x * g⁻¹, hQ_normal.conj_mem _ x.property g⟩
       use b
       have ha' : q = (x : G) ^ a := (congrArg Subtype.val ha).symm.trans (Subgroup.coe_zpow Q x a)
       have hb' : g * (x : G) * g⁻¹ = (x : G) ^ b := (congrArg Subtype.val hb).symm.trans (Subgroup.coe_zpow Q x b)
@@ -320,7 +320,7 @@ lemma sylow_5_not_one (G : Subgroup (PGLOf (K p)))
 
   obtain ⟨q, hq_mem, hq_ord⟩ : ∃ q : G, q ∈ Q ∧ orderOf q = 5 := by
     obtain ⟨q', hq_gen⟩ := (isCyclic_of_prime_card hQ_card).exists_generator
-    exact ⟨q', q'.2, by rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hq_gen, hQ_card]⟩
+    exact ⟨q', q'.property, by rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hq_gen, hQ_card]⟩
 
   have hg_ord : orderOf (g : PGLOf (K p)) = 3 := by rw [Subgroup.orderOf_coe, hg]
   have hq_ord_PGL : orderOf (q : PGLOf (K p)) = 5 := by rw [Subgroup.orderOf_coe, hq_ord]
@@ -502,7 +502,7 @@ lemma card_sup_of_coprime_normal {G : Type*} [Group G]
     (hH : H.Normal) (hcop : Nat.Coprime (Nat.card H) (Nat.card K)) :
     Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
   rw [← Nat.card_prod, ← Nat.card_congr]
-  refine Equiv.ofBijective (fun x ↦ ⟨x.1 * x.2, Subgroup.mul_mem_sup x.1.2 x.2.2⟩) ⟨?_, ?_⟩
+  refine Equiv.ofBijective (fun x ↦ ⟨x.1 * x.2, Subgroup.mul_mem_sup x.1.property x.2.property⟩) ⟨?_, ?_⟩
   · rintro ⟨⟨hx, hhx⟩, ⟨kx, hkx⟩⟩ ⟨⟨hy, hhy⟩, ⟨ky, hky⟩⟩ hxy
     have hxy' : hx * kx = hy * ky := Subtype.ext_iff.mp hxy
     have h_eq : hx⁻¹ * hy = kx * ky⁻¹ := inv_mul_eq_iff_eq_mul.mpr (by
@@ -661,7 +661,7 @@ lemma no_normal_30_with_all_sylow3 {G : Type*} [Group G] [Finite G]
 
   have h_unique : ∀ P : Sylow 3 G, P.toSubgroup = P₃.toSubgroup.map N.subtype := fun P ↦ by
     have hP_card : Nat.card (P.toSubgroup.subgroupOf N) = 3 :=
-      (Nat.card_congr ⟨fun (x : P.toSubgroup.subgroupOf N) ↦ (⟨x.1.1, x.2⟩ : P.toSubgroup), fun x ↦ (⟨⟨x.1, hP P x.2⟩, x.2⟩ : P.toSubgroup.subgroupOf N), fun _ ↦ rfl, fun _ ↦ rfl⟩ : Nat.card _ = Nat.card P.toSubgroup).trans
+      (Nat.card_congr ⟨fun (x : P.toSubgroup.subgroupOf N) ↦ (⟨x.val.val, x.property⟩ : P.toSubgroup), fun x ↦ (⟨⟨x.val, hP P x.property⟩, x.property⟩ : P.toSubgroup.subgroupOf N), fun _ ↦ rfl, fun _ ↦ rfl⟩ : Nat.card _ = Nat.card P.toSubgroup).trans
         (P.card_eq_multiplicity.trans (by rw [hn, factorization_60_3, pow_one]))
 
     obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (p := 3) (fun x ↦ ⟨1, by
@@ -685,7 +685,7 @@ lemma no_normal_30_with_all_sylow5 {G : Type*} [Group G] [Finite G]
 
   have h_unique : ∀ P : Sylow 5 G, P.toSubgroup = P₅.toSubgroup.map N.subtype := fun P ↦ by
     have hP_card : Nat.card (P.toSubgroup.subgroupOf N) = 5 :=
-      (Nat.card_congr ⟨fun (x : P.toSubgroup.subgroupOf N) ↦ (⟨x.1.1, x.2⟩ : P.toSubgroup), fun x ↦ (⟨⟨x.1, hP P x.2⟩, x.2⟩ : P.toSubgroup.subgroupOf N), fun _ ↦ rfl, fun _ ↦ rfl⟩ : Nat.card _ = Nat.card P.toSubgroup).trans
+      (Nat.card_congr ⟨fun (x : P.toSubgroup.subgroupOf N) ↦ (⟨x.val.val, x.property⟩ : P.toSubgroup), fun x ↦ (⟨⟨x.val, hP P x.property⟩, x.property⟩ : P.toSubgroup.subgroupOf N), fun _ ↦ rfl, fun _ ↦ rfl⟩ : Nat.card _ = Nat.card P.toSubgroup).trans
         (P.card_eq_multiplicity.trans (by rw [hn, factorization_60_5, pow_one]))
 
     obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (p := 5) (fun x ↦ ⟨1, by

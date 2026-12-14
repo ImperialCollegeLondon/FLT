@@ -84,11 +84,11 @@ def GaloisRep.IsAutomorphicOfLevel
   -- by which we mean a ℤ_p-linear map from the ℤ_p-Hecke algebra for (D,S) to `A`,
     (π : HeckeAlgebra (R := ℤ_[p]) D ⟨Fact.out, S, ∅, 1, by simp, hp⟩ →ₐ[ℤ_[p]] A),
   -- such that for all good primes `v` of `F`
-  ∀ (v : HeightOneSpectrum (𝓞 F)) (_hvp : ↑p ∉ v.1) (hvS : v ∉ S),
+  ∀ (v : HeightOneSpectrum (𝓞 F)) (_hvp : ↑p ∉ v.asIdeal) (hvS : v ∉ S),
     -- `ρ` is unramified at `v`,
     ρ.IsUnramifiedAt v ∧
     -- the det of `ρ(Frobᵥ)` (arithmetic Frobenius) is `N(v)` (i.e. `det(ρ) = cyclo`)
-    (ρ.toLocal v (Frob v)).det = v.1.absNorm ∧
+    (ρ.toLocal v (Frob v)).det = v.asIdeal.absNorm ∧
     -- and the trace of `ρ(Frobᵥ)` is the eigenvalue of the form at `Tᵥ`
     LinearMap.trace A V (ρ.toLocal v (Frob v)) =
       π (HeckeAlgebra.T (R := ℤ_[p]) D ⟨Fact.out, S, ∅, 1, by simp, hp⟩ v hvS (by simp))
@@ -104,7 +104,7 @@ noncomputable instance : NormedSpace ℚ_[p] (PadicAlgCl p) := spectralNorm.norm
 
 variable (p : ℕ) [Fact p.Prime] in
 instance : ContinuousSMul ℤ_[p] (AlgebraicClosure ℚ_[p]) :=
-  continuousSMul_of_algebraMap _ _ ((continuous_algebraMap ℚ_[p] _).comp continuous_subtype_val)
+  continuousSMul_of_algebraMap _ _ ((continuous_algebraMap ℚ_[p] _).comp continuous_subtypeVal)
 
 /--
 Cyclic base change.

@@ -30,8 +30,8 @@ lemma RingHom.coe_toMonoidHom {α β : Type*} [NonAssocSemiring α] [NonAssocSem
 @[simps]
 def Set.matrixEquiv {m n α : Type*} (S : Set α) :
     S.matrix (m := m) (n := n) ≃ Matrix m n S where
-  toFun f i j := ⟨f.1 i j, f.2 i j⟩
-  invFun f := ⟨fun i j ↦ f i j, fun i j ↦ (f i j).2⟩
+  toFun f i j := ⟨f.val i j, f.property i j⟩
+  invFun f := ⟨fun i j ↦ f i j, fun i j ↦ (f i j).property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -216,12 +216,12 @@ def Units.opContinuousMulEquiv {M : Type*} [Monoid M] [TopologicalSpace M] :
 @[simp]
 lemma Units.coe_opContinuousMulEquiv_symm_apply
     {M : Type*} [Monoid M] [TopologicalSpace M] (x : Mˣᵐᵒᵖ) :
-    (Units.opContinuousMulEquiv.symm x).1 = .op x.unop := rfl
+    (Units.opContinuousMulEquiv.symm x).val = .op x.unop := rfl
 
 @[simp]
 lemma Units.coe_opContinuousMulEquiv_symm_apply_inv
     {M : Type*} [Monoid M] [TopologicalSpace M] (x : Mˣᵐᵒᵖ) :
-    ((Units.opContinuousMulEquiv.symm x)⁻¹).1 = .op ↑(x.unop⁻¹) := rfl
+    ((Units.opContinuousMulEquiv.symm x)⁻¹).val = .op ↑(x.unop⁻¹) := rfl
 
 instance {R : Type*} [Ring R] [TopologicalSpace R] [IsOpenUnits R] : IsOpenUnits Rᵐᵒᵖ where
   isOpenEmbedding_unitsVal := by
@@ -253,26 +253,26 @@ instance {G : Type*} [Group G]
   continuous_const_mul := by
     simp only [continuous_def]
     rintro x _ ⟨t, ht, rfl⟩
-    exact ⟨_, (continuous_const_mul x.1).isOpen_preimage _ ht, rfl⟩
+    exact ⟨_, (continuous_const_mul x.val).isOpen_preimage _ ht, rfl⟩
   continuous_mul_const := by
     simp only [continuous_def]
     rintro x _ ⟨t, ht, rfl⟩
-    exact ⟨_, (continuous_mul_const x.1).isOpen_preimage _ ht, rfl⟩
+    exact ⟨_, (continuous_mul_const x.val).isOpen_preimage _ ht, rfl⟩
 
 lemma Subgroup.IsFiniteRelIndex.of_isCompact {G : Type*} [Group G]
     [TopologicalSpace G] [SeparatelyContinuousMul G] {U K : Subgroup G}
     (hU : IsOpen (X := G) U) (hK : IsCompact (X := G) K) : U.IsFiniteRelIndex K :=
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   Subgroup.isFiniteRelIndex_iff_finiteIndex.mpr
-    (.of_compactSpace _ (hU.preimage continuous_subtype_val))
+    (.of_compactSpace _ (hU.preimage continuous_subtypeVal))
 
 instance {G : Type*} [MeasurableSpace G] [Group G] [MeasurableMul G] (H : Subgroup G) :
     MeasurableMul H where
   measurable_const_mul := by
     rintro x _ ⟨t, ht, rfl⟩
-    exact ⟨_, measurable_const_mul x.1 ht, rfl⟩
+    exact ⟨_, measurable_const_mul x.val ht, rfl⟩
   measurable_mul_const := by
     rintro x _ ⟨t, ht, rfl⟩
-    exact ⟨_, measurable_mul_const x.1 ht, rfl⟩
+    exact ⟨_, measurable_mul_const x.val ht, rfl⟩
 
 end

@@ -329,8 +329,8 @@ lemma mulEquivHaarChar_restrictedProductCongrRight_of_principal {J : Set ι}
   have hφ' : ∀ i, i ∈ J → Set.BijOn (φ i).symm (C i) (C i) := fun i hi ↦
     (hφ i hi).symm <| ⟨fun _ _ ↦ apply_symm_apply _ _, fun _ _ ↦ symm_apply_apply _ _⟩
   set φ_C : ∀ i : J, C i ≃ₜ* C i := fun i ↦
-  { toFun := hφ i i.2 |>.mapsTo.restrict
-    invFun := hφ' i i.2 |>.mapsTo.restrict
+  { toFun := hφ i i.property |>.mapsTo.restrict
+    invFun := hφ' i i.property |>.mapsTo.restrict
     left_inv x := by ext; simp
     right_inv y := by ext; simp
     map_mul' _ _ := by ext; exact map_mul (φ i) _ _

@@ -36,16 +36,16 @@ lemma dense_inverseLimit_of_forall_image_dense
   rintro U ⟨t, ht, rfl⟩ ⟨x, hx⟩
   obtain ⟨I, u, hu₁, hu₂⟩ := isOpen_pi_iff.mp ht _ hx
   obtain ⟨i, hi⟩ := Finset.exists_le (α := ιᵒᵈ) I
-  let U : Set (α i) := ⋂ (j : I), (f _ _ (hi j.1 j.2)) ⁻¹' u _
-  have hU : IsOpen U := isOpen_iInter_of_finite fun j ↦ (hu₁ j.1 j.2).1.preimage (hf ..)
+  let U : Set (α i) := ⋂ (j : I), (f _ _ (hi j.val j.property)) ⁻¹' u _
+  have hU : IsOpen U := isOpen_iInter_of_finite fun j ↦ (hu₁ j.val j.property).1.preimage (hf ..)
   obtain ⟨_, hz₁, z, hz₂, rfl⟩ := dense_iff_inter_open.mp (hs i) U hU
-    ⟨x.1 _, by simp [U, x.2, hu₁]⟩
-  exact ⟨z, hu₂ (by simpa [U, z.2] using hz₁), hz₂⟩
+    ⟨x.val _, by simp [U, x.property, hu₁]⟩
+  exact ⟨z, hu₂ (by simpa [U, z.property] using hz₁), hz₂⟩
 
 include hf in
 lemma denseRange_inverseLimit {β}
     (g : β → { v : Π i, α i // ∀ i j (h : i ≤ j), f i j h (v i) = v j })
-    (hg : ∀ i, DenseRange (fun x ↦ (g x).1 i)) : DenseRange g := by
+    (hg : ∀ i, DenseRange (fun x ↦ (g x).val i)) : DenseRange g := by
   refine dense_inverseLimit_of_forall_image_dense α f hf _ fun i ↦ ?_
   rw [← Set.range_comp]
   exact hg _
@@ -67,7 +67,7 @@ include hf₀ hf hl hl' in
 theorem nonempty_inverseLimit_of_finite [∀ i, Finite (α i)] [∀ i, Nonempty (α i)] :
     Nonempty { v : Π i, α i // ∀ i j (h : i ≤ j), f i j h (v i) = v j } := by
   let f' : ιᵒᵈᵒᵖ ⥤ Type _ :=
-  { obj i := α i.1,
+  { obj i := α i.unop,
     map e := ↾(f _ _ e.unop.le),
     map_id i := by ext; simp [hf₀],
     map_comp f g := by ext; simp [← hf _ _ _ f.unop.le g.unop.le] }

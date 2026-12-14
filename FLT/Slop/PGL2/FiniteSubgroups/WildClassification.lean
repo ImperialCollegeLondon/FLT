@@ -141,7 +141,7 @@ theorem sylow_comm_exp_p (G : Subgroup (PGLOf (K p))) [Finite G]
     (∀ g h : P.toSubgroup, g * h = h * g) ∧ (∀ g : P.toSubgroup, g ^ p = 1) := by
   let H := P.toSubgroup.map G.subtype
   have : Finite H := Finite.of_surjective
-    (fun g : P.toSubgroup ↦ (⟨g.1.1, Subgroup.mem_map_of_mem G.subtype g.2⟩ : H))
+    (fun g : P.toSubgroup ↦ (⟨g.val.val, Subgroup.mem_map_of_mem G.subtype g.property⟩ : H))
     (fun ⟨y, hy⟩ ↦ by
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
       exact ⟨⟨x, hx⟩, rfl⟩)
@@ -286,7 +286,7 @@ theorem branch1_semidirect (G : Subgroup (PGLOf (K p))) [Finite G]
     have h_card_norm : Nat.card (Subgroup.normalizer (SetLike.coe P.toSubgroup)) = Nat.card G := by
       have := hP_normal
       rw [Subgroup.normalizer_eq_top]
-      exact Nat.card_congr ⟨fun x ↦ x.1, fun x ↦ ⟨x, trivial⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+      exact Nat.card_congr ⟨fun x ↦ x.val, fun x ↦ ⟨x, trivial⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
     have h_card_G : Nat.card G = p ^ m * Nat.card K := by
       rw [(Subgroup.card_mul_index K).symm, hK.index_eq_card, hP_card, mul_comm]
     rw [h_card_norm, hP_card, h_card_G, Nat.mul_div_cancel_left _ (hP_card ▸ Nat.card_pos)] at hdvd
@@ -656,8 +656,8 @@ theorem dickson_branch2_z1_ge_2 (G : Subgroup (PGLOf (K p))) [Finite G]
     exact Or.inr <| Or.inl ⟨1, le_refl 1, recognition_PSL_pm3 p G hp_eq_3 (by rw [card_eq_pm_z1_np' p G P, h.1, h.2.1, h.2.2]) h.2.2⟩
   · obtain ⟨m, hm⟩ : ∃ m, pm = p ^ m := ⟨_, hpm_eq.trans (Sylow.card_eq_multiplicity P)⟩
     have h2_dvd : 2 ∣ p ^ m - 1 := by
-      rw [← even_iff_two_dvd, Nat.even_sub (Nat.one_le_pow _ _ (by linarith only [h_odd.1]))]
-      exact iff_of_false (fun h_e ↦ ne_of_gt h_odd.1 <| (Nat.Prime.even_iff Fact.out).mp (Nat.even_pow.mp h_e).1) (by norm_num)
+      rw [← even_iff_two_dvd, Nat.even_sub (Nat.one_le_pow _ _ (by linarith only [h_odd.out]))]
+      exact iff_of_false (fun h_e ↦ ne_of_gt h_odd.out <| (Nat.Prime.even_iff Fact.out).mp (Nat.even_pow.mp h_e).1) (by norm_num)
     obtain ⟨k, hk⟩ : ∃ k, p ^ m = k * 2 + 1 := by obtain ⟨c, hc⟩ := h2_dvd; exact ⟨c, by omega⟩
     refine Or.inr <| Or.inl ⟨m, m_ge_one_of_pow_ge_three p m (by linarith only [hm, hpm]), ?_⟩
     apply recognition_PSL_general
@@ -680,7 +680,7 @@ theorem dickson_branch2_z1_ge_2 (G : Subgroup (PGLOf (K p))) [Finite G]
     rw [card_eq_pm_z1_np' p G P, h.1, h.2, ← hpm_eq, hm]
     have : p ^ (2 * m) = (p ^ m) ^ 2 := by rw [← Nat.pow_mul, mul_comm 2, Nat.pow_mul]
     rw [this]
-    obtain ⟨k, hk⟩ : ∃ k, p ^ m = k + 1 := ⟨p ^ m - 1, by have := Nat.one_le_pow m p (by linarith only [h_odd.1]); omega⟩
+    obtain ⟨k, hk⟩ : ∃ k, p ^ m = k + 1 := ⟨p ^ m - 1, by have := Nat.one_le_pow m p (by linarith only [h_odd.out]); omega⟩
     rw [hk, show k + 1 - 1 = k from rfl]
     have : (k + 1) ^ 2 - 1 = k * (k + 2) := by
       rw [show (k + 1) ^ 2 = k * (k + 2) + 1 by ring, Nat.add_sub_cancel]

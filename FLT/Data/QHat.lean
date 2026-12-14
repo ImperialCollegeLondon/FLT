@@ -65,7 +65,7 @@ namespace ZHat
 
 set_option backward.isDefEq.respectTransparency.types false in
 instance : DFunLike ZHat ℕ+ (fun (N : ℕ+) ↦ ZMod N) where
-  coe z := z.1
+  coe z := z.val
   coe_injective M N := by simp_all
 
 /-- The canonical "reduce mod M" map from `ZHat` to `ℤ/Mℤ`. -/
@@ -78,7 +78,8 @@ def toZMod (M : ℕ+) : ZHat →+* ZMod M where
 
 lemma toZMod_def (M : ℕ+) (X : ZHat) : X.toZMod M = X M := rfl
 
-lemma prop (z : ZHat) (D N : ℕ+) (h : (D : ℕ) ∣ N) : ZMod.castHom h (ZMod D) (z N) = z D := z.2 ..
+lemma prop (z : ZHat) (D N : ℕ+) (h : (D : ℕ) ∣ N) : ZMod.castHom h (ZMod D) (z N) = z D :=
+  z.property ..
 
 @[ext]
 lemma ext (x y : ZHat) (h : ∀ n : ℕ+, x n = y n) : x = y :=

@@ -199,7 +199,7 @@ theorem WeierstrassCurve.one_lt_valuation_j (E : WeierstrassCurve k) [E.IsEllipt
     [E.HasSplitMultiplicativeReduction 𝒪[k]] :
     1 < valuation k E.j := by
   rw [E.valuation_j_eq]
-  exact (one_lt_inv₀ (zero_lt_iff.mpr E.valuation_Δ_ne_zero)).mpr E.valuation_Δ_lt_one
+  exact (one_lt_inv₀ (pos_iff_ne_zero.mpr E.valuation_Δ_ne_zero)).mpr E.valuation_Δ_lt_one
 
 /-- The Tate parameter of an elliptic curve `E`, given by a minimal Weierstrass equation with
 split multiplicative reduction over a nonarchimedean local field `k`: the unique element

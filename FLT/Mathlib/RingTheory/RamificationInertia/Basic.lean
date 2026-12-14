@@ -35,8 +35,8 @@ theorem ramificationIdx_mul_inertiaDeg_eq_finrank_of_isLocalRing
   have hmax : IsLocalRing.maximalIdeal S ∈ p.primesOver S := by
     rw [IsLocalRing.primesOver_eq S hp0]; rfl
   have : (IsLocalRing.maximalIdeal S).LiesOver p := hmax.2
-  have heq (q : p.primesOver S) : q.1 = IsLocalRing.maximalIdeal S :=
-    IsLocalRing.eq_maximalIdeal (q.2.1.isMaximal (ne_bot_of_mem_primesOver hp0 q.2))
+  have heq (q : p.primesOver S) : q.val = IsLocalRing.maximalIdeal S :=
+    IsLocalRing.eq_maximalIdeal (q.property.1.isMaximal (ne_bot_of_mem_primesOver hp0 q.property))
   have : Subsingleton (p.primesOver S) := ⟨fun q q' ↦ Subtype.ext ((heq q).trans (heq q').symm)⟩
   rw [← sum_ramification_inertia_eq_finrank p S,
     Fintype.sum_subsingleton _ (⟨IsLocalRing.maximalIdeal S, hmax⟩ : p.primesOver S)]

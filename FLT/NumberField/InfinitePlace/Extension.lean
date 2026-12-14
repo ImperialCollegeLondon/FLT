@@ -125,7 +125,7 @@ def isExtensionEquivSum (f : K →+* ℂ) :
     { g : L →+* ℂ // IsExtension f g } ≃
       { g : L →+* ℂ // IsMixedExtension f g } ⊕ { g : L →+* ℂ // IsUnmixedExtension f g } :=
   (Equiv.sumCompl
-    (fun g => ComplexEmbedding.IsReal f ∧ ¬ComplexEmbedding.IsReal g.1)).symm.trans <|
+    (fun g => ComplexEmbedding.IsReal f ∧ ¬ComplexEmbedding.IsReal g.val)).symm.trans <|
     Equiv.sumCongr
       (Equiv.subtypeSubtypeEquivSubtypeInter _ (fun g => _ ∧ ¬ComplexEmbedding.IsReal g))
       ((Equiv.subtypeSubtypeEquivSubtypeInter _
@@ -154,40 +154,41 @@ variable (K) in
 /-- Any infinite place `w` of `L` is an extension of its restriction to `K`. -/
 abbrev toExtension : (w.comap (algebraMap K L)).Extension L := ⟨w, rfl⟩
 
-theorem coe_toExtension (w : InfinitePlace L) : (toExtension K w).1 = w := rfl
+theorem coe_toExtension (w : InfinitePlace L) : (toExtension K w).val = w := rfl
 
 namespace Extension
 
 variable {v : InfinitePlace K} (w : v.Extension L)
 
 theorem isComplex_of_isComplex (hv : v.IsComplex) :
-    w.1.IsComplex := by
+    w.val.IsComplex := by
   rw [isComplex_iff, ComplexEmbedding.isReal_iff, RingHom.ext_iff, not_forall] at hv ⊢
   let ⟨x, hx⟩ := hv
   use algebraMap K L x
-  rw [← w.2, ← mk_embedding w.1, comap_mk] at hx
-  cases embedding_mk_eq (w.1.embedding.comp (algebraMap K L)) with
+  rw [← w.property, ← mk_embedding w.val, comap_mk] at hx
+  cases embedding_mk_eq (w.val.embedding.comp (algebraMap K L)) with
   | inl hl => simp_all
   | inr hr => aesop
 
-theorem isReal_base (hw : w.1.IsReal) :
+theorem isReal_base (hw : w.val.IsReal) :
     v.IsReal := by
   simp_all only [← not_isComplex_iff_isReal]
   exact mt w.isComplex_of_isComplex hw
 
-theorem mk_embedding : mk (w.1.embedding.comp (algebraMap K L)) = v := by
-  rw [← comap_mk, w.1.mk_embedding, w.2]
+theorem mk_embedding : mk (w.val.embedding.comp (algebraMap K L)) = v := by
+  rw [← comap_mk, w.val.mk_embedding, w.property]
 
 theorem isExtension_or_isExtension_conjugate :
-    IsExtension v.embedding w.1.embedding ∨ IsExtension v.embedding (conjugate w.1.embedding) := by
-  cases embedding_mk_eq (w.1.embedding.comp (algebraMap K L)) with
+    IsExtension v.embedding w.val.embedding ∨
+      IsExtension v.embedding (conjugate w.val.embedding) := by
+  cases embedding_mk_eq (w.val.embedding.comp (algebraMap K L)) with
   | inl hl =>
     convert Or.inl <| hl ▸ congrArg InfinitePlace.embedding w.mk_embedding
   | inr hr =>
     convert! Or.inr <| hr ▸ congrArg InfinitePlace.embedding w.mk_embedding
 
-theorem isExtension_conjugate_of_not_isExtension (h : ¬IsExtension v.embedding w.1.embedding) :
-    IsExtension v.embedding (conjugate w.1.embedding) :=
+theorem isExtension_conjugate_of_not_isExtension (h : ¬IsExtension v.embedding w.val.embedding) :
+    IsExtension v.embedding (conjugate w.val.embedding) :=
   w.isExtension_or_isExtension_conjugate.resolve_left h
 
 variable (L)
@@ -203,9 +204,9 @@ If `w` is an infinite place of `L` lying above the infinite place `v` of
 `IsLift w` encodes the first case.
 -/
 class IsLift where
-  isExtension' : IsExtension v.embedding w.1.embedding
+  isExtension' : IsExtension v.embedding w.val.embedding
 
-theorem IsLift.isExtension [w.IsLift L v] : IsExtension v.embedding w.1.embedding :=
+theorem IsLift.isExtension [w.IsLift L v] : IsExtension v.embedding w.val.embedding :=
   IsLift.isExtension'
 
 /--
@@ -217,10 +218,10 @@ If `w` is an infinite place of `L` lying above the infinite place `v` of
 `IsConjugateLift w` encodes the second case.
 -/
 class IsConjugateLift where
-  isExtension' : IsExtension v.embedding (conjugate w.1.embedding)
+  isExtension' : IsExtension v.embedding (conjugate w.val.embedding)
 
 theorem IsConjugateLift.isExtension [w.IsConjugateLift L v] :
-    IsExtension v.embedding (conjugate w.1.embedding) := IsConjugateLift.isExtension'
+    IsExtension v.embedding (conjugate w.val.embedding) := IsConjugateLift.isExtension'
 
 theorem isLift_or_isConjugateLift (v : InfinitePlace K) (w : v.Extension L) :
     w.IsLift L v ∨ w.IsConjugateLift L v := by
@@ -246,43 +247,43 @@ variable {L v}
 
 /-- Construct a `v.RamifiedExtension L` term from a `w : v.Extension L` such that
 `w.1.IsRamified K`. -/
-def Extension.toRamifiedExtension {w : v.Extension L} (h : w.1.IsRamified K) :
-    v.RamifiedExtension L := ⟨w.1, ⟨w.2, h⟩⟩
+def Extension.toRamifiedExtension {w : v.Extension L} (h : w.val.IsRamified K) :
+    v.RamifiedExtension L := ⟨w.val, ⟨w.property, h⟩⟩
 
 /-- Construct a `v.UnramifiedExtension L` term from a `w : v.Extension L` such that
 `w.1.IsUnramified K`. -/
-def Extension.toUnramifiedExtension {w : v.Extension L} (h : w.1.IsUnramified K) :
-    v.UnramifiedExtension L := ⟨w.1, ⟨w.2, h⟩⟩
+def Extension.toUnramifiedExtension {w : v.Extension L} (h : w.val.IsUnramified K) :
+    v.UnramifiedExtension L := ⟨w.val, ⟨w.property, h⟩⟩
 
 namespace RamifiedExtension
 
-theorem comap_eq (w : v.RamifiedExtension L) : w.1.comap (algebraMap K L) = v := w.2.1
+theorem comap_eq (w : v.RamifiedExtension L) : w.val.comap (algebraMap K L) = v := w.property.1
 
-theorem isRamified (w : v.RamifiedExtension L) : w.1.IsRamified K := w.2.2
+theorem isRamified (w : v.RamifiedExtension L) : w.val.IsRamified K := w.property.2
 
-theorem isReal_comap (w : v.RamifiedExtension L) : (w.1.comap (algebraMap K L)).IsReal :=
+theorem isReal_comap (w : v.RamifiedExtension L) : (w.val.comap (algebraMap K L)).IsReal :=
   (isRamified_iff.1 w.isRamified).2
 
 instance : Coe (v.RamifiedExtension L) (v.Extension L) where
-  coe w := ⟨w.1, w.2.1⟩
+  coe w := ⟨w.val, w.property.1⟩
 
 theorem isReal (w : v.RamifiedExtension L) : v.IsReal :=
   w.comap_eq ▸ w.isReal_comap
 
 theorem isComplex (w : v.RamifiedExtension L) :
-    (w.1 : InfinitePlace L).IsComplex :=
+    (w.val : InfinitePlace L).IsComplex :=
   (isRamified_iff.1 w.isRamified).1
 
 end RamifiedExtension
 
 namespace UnramifiedExtension
 
-theorem comap_eq (w : UnramifiedExtension L v) : w.1.comap (algebraMap K L) = v := w.2.1
+theorem comap_eq (w : UnramifiedExtension L v) : w.val.comap (algebraMap K L) = v := w.property.1
 
-theorem isUnramified (w : UnramifiedExtension L v) : w.1.IsUnramified K := w.2.2
+theorem isUnramified (w : UnramifiedExtension L v) : w.val.IsUnramified K := w.property.2
 
 instance : Coe (v.UnramifiedExtension L) (v.Extension L) where
-  coe w := ⟨w.1, w.comap_eq⟩
+  coe w := ⟨w.val, w.comap_eq⟩
 
 end UnramifiedExtension
 

@@ -118,9 +118,10 @@ section
 @[simps]
 def Subgroup.prodToSupOfRight {G : Type*} [Group G] (H K : Subgroup G) (hK : K ≤ .centralizer H) :
     H × K →* ↑(H ⊔ K) where
-  toFun hk := ⟨hk.1 * hk.2, Subgroup.mul_mem_sup hk.1.2 hk.2.2⟩
+  toFun hk := ⟨hk.1 * hk.2, Subgroup.mul_mem_sup hk.1.property hk.2.property⟩
   map_one' := by simp
-  map_mul' | ⟨h, k⟩, ⟨h', k'⟩ => by  simpa using Commute.mul_mul_mul_comm (hK k.2 _ h'.2) _ _
+  map_mul'
+    | ⟨h, k⟩, ⟨h', k'⟩ => by simpa using Commute.mul_mul_mul_comm (hK k.property _ h'.property) _ _
 
 lemma Subgroup.prodToSupOfRight_surjective
     {G : Type*} [Group G] (H K : Subgroup G) (hK : K ≤ .centralizer H) :
@@ -243,7 +244,7 @@ See `MonoidHom.eq_liftOfRightInverse` for the uniqueness lemma.
       ``` -/]
 def liftOfRightInverse' (hf : Function.RightInverse f_inv f) :
     { g : G₁ →* G₃ // f.ker ≤ g.ker } ≃ (G₂ →* G₃) where
-  toFun g := f.liftOfRightInverseAux' f_inv hf g.1 g.2
+  toFun g := f.liftOfRightInverseAux' f_inv hf g.val g.property
   invFun φ := ⟨φ.comp f, fun x hx ↦ mem_ker.mpr <| by simp [mem_ker.mp hx]⟩
   left_inv g := by
     ext
@@ -264,8 +265,8 @@ noncomputable abbrev liftOfSurjective' (hf : Function.Surjective f) :
 @[to_additive (attr := simp)]
 theorem liftOfRightInverse'_comp_apply (hf : Function.RightInverse f_inv f)
     (g : { g : G₁ →* G₃ // f.ker ≤ g.ker }) (x : G₁) :
-    (f.liftOfRightInverse' f_inv hf g) (f x) = g.1 x :=
-  f.liftOfRightInverseAux'_comp_apply f_inv hf g.1 g.2 x
+    (f.liftOfRightInverse' f_inv hf g) (f x) = g.val x :=
+  f.liftOfRightInverseAux'_comp_apply f_inv hf g.val g.property x
 
 @[to_additive (attr := simp)]
 theorem liftOfRightInverse'_comp (hf : Function.RightInverse f_inv f)
@@ -342,7 +343,7 @@ instance Subgroup.mulActionMulOppositeNormalizerQuotient {G : Type*} [Group G] (
     MulAction (Subgroup.normalizer (H : Set G))ᵐᵒᵖ (G ⧸ H) where
   smul g := Quotient.map (· * g.unop) (by
     simp [QuotientGroup.leftRel_apply, mul_assoc,
-      ← Subgroup.mem_normalizer_iff'.mp (inv_mem g.unop.2)])
+      ← Subgroup.mem_normalizer_iff'.mp (inv_mem g.unop.property)])
   mul_smul x y m := QuotientGroup.induction_on m fun z ↦ QuotientGroup.eq.mpr (by group; simp)
   one_smul m := QuotientGroup.induction_on m fun z ↦ QuotientGroup.eq.mpr (by simp)
 

@@ -978,7 +978,7 @@ abbrev rest₁ : ringHaarCharKer D_𝔸 → Dfx K D :=
 
 lemma rest₁_continuous : Continuous (rest₁ K D) :=
   Continuous.comp continuous_snd
-  (Continuous.comp (D𝔸_prodRight_units_cont K D) continuous_subtype_val)
+  (Continuous.comp (D𝔸_prodRight_units_cont K D) continuous_subtypeVal)
 
 lemma ringHaarChar_D𝔸_prodRight_units_aux (r : ℝ) (h : r > 0) :
     ∃ y, ringHaarChar ((D𝔸ProdRightUnits K D).symm (y,1)) = r := by

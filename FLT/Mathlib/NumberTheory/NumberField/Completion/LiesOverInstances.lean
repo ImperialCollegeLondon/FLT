@@ -34,7 +34,7 @@ variable [w.LiesOver v]
 /-- If `w` lies over `v`, then `w.Completion` is a `v.Completion`-algebra. -/
 noncomputable scoped instance instAlgebraCompletionOfLiesOver :
     Algebra v.Completion w.Completion :=
-  (map v.1 w.1).toAlgebra
+  (map v.val w.val).toAlgebra
 
 scoped instance : IsScalarTower K v.Completion w.Completion :=
   .of_algebraMap_eq fun x ↦ by
@@ -42,6 +42,6 @@ scoped instance : IsScalarTower K v.Completion w.Completion :=
     simp [WithAbs.algebraMap_right_apply]
 
 scoped instance : ContinuousSMul v.Completion w.Completion :=
-  continuousSMul_of_algebraMap v.Completion w.Completion (continuous_map v.1 w.1)
+  continuousSMul_of_algebraMap v.Completion w.Completion (continuous_map v.val w.val)
 
 end NumberField.LiesOver

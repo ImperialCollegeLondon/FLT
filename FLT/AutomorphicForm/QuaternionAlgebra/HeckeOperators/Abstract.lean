@@ -94,7 +94,7 @@ variable {R : Type*}
 
 instance [SMul R A] [SMulCommClass G R A] :
     SMul R (fixedPoints G A) where
-  smul r a := ⟨r • a.1, fun g ↦ by rw [smul_comm, a.2]⟩
+  smul r a := ⟨r • a.val, fun g ↦ by rw [smul_comm, a.property]⟩
 
 @[simp, norm_cast]
 lemma coe_smul [SMul R A] [SMulCommClass G R A] (r : R) (a : fixedPoints G A) :
@@ -167,12 +167,12 @@ lemma eq_finsum_quotient_out_of_bijOn' (a : fixedPoints V A)
   have he₁ : ∀ g ∈ s, g • (a : A) = (Quotient.out (QuotientGroup.mk g : G ⧸ V)) • a := by
     intro g hgs
     obtain ⟨v, hv⟩ := QuotientGroup.mk_out_eq_mul V g
-    rw [hv, mul_smul, (show (v : G) • (a : A) = a from a.2 v)]
+    rw [hv, mul_smul, (show (v : G) • (a : A) = a from a.property v)]
   exact finsum_mem_eq_of_bijOn e he₀ he₁
 
 /-- The Hecke operator T_g = [UgV] : A^V → A^U associated to the double coset UgV. -/
 noncomputable def heckeOperator.toFun (a : fixedPoints V A) : fixedPoints U A :=
-  ⟨∑ᶠ gᵢ ∈ Quotient.out '' (QuotientGroup.mk '' (U * {g}) : Set (G ⧸ V)), gᵢ • a.1, by
+  ⟨∑ᶠ gᵢ ∈ Quotient.out '' (QuotientGroup.mk '' (U * {g}) : Set (G ⧸ V)), gᵢ • a.val, by
   rintro ⟨u, huU⟩
   rw [smul_finsum_mem (h.image Quotient.out), ← eq_finsum_quotient_out_of_bijOn' a]
   · rw [finsum_mem_eq_of_bijOn (fun g ↦ u • g)]
@@ -241,7 +241,7 @@ lemma heckeOperator_eq_of_mem_normalizer
     finsum_mem_image Quotient.out_injective.injOn]
   · simp only [Set.mem_singleton_iff, finsum_cond_eq_left]
     obtain ⟨g', hg'⟩ := QuotientGroup.mk_out_eq_mul U g
-    rw [hg', mul_smul, ← Subgroup.smul_def, a.2]
+    rw [hg', mul_smul, ← Subgroup.smul_def, a.property]
   · have H₁ : (U * {g} : Set G) = {g} * U := by
       ext; simp [Subgroup.mem_normalizer_iff'.mp (inv_mem H)]
     have H₂ : (QuotientGroup.mk '' ({g} * U) : Set (G ⧸ U)) = {↑g} := by

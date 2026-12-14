@@ -54,7 +54,7 @@ namespace MulAction.FixedPoints
 variable {M A : Type*}
 
 @[to_additive (attr := ext)]
-lemma ext [SMul M A] (a b : FixedPoints M A) (h : a.1 = b.1) : a = b := by
+lemma ext [SMul M A] (a b : FixedPoints M A) (h : a.val = b.val) : a = b := by
   cases a; cases b; subst h; rfl
 
 -- TODO: don't know what I'm doing but Coe doesn't work because of semioutparam
@@ -114,7 +114,7 @@ instance addGroup [AddGroup A] [DistribSMul M A] : AddGroup (FixedPoints M A) wh
   __ := addMonoid
   neg a := ⟨-(a : A), fun m ↦ by
     rw [smul_neg, a.prop]⟩
-  zsmul n a := ⟨ZSMul.zsmul n a.1, fun m ↦ by
+  zsmul n a := ⟨ZSMul.zsmul n a.val, fun m ↦ by
   induction n with
   | zero => simp
   | succ n _ => simp_all [add_zsmul, a.prop]
@@ -146,7 +146,7 @@ variable (R : Type*) [CommRing R] in
 instance module [AddCommGroup A] [Module R A] [DistribSMul M A] [SMulCommClass M R A] :
     Module R (FixedPoints M A) where
       __ := addCommGroup M A
-      smul r a := ⟨r • a.1, fun m ↦ by rw [smul_comm, a.2]⟩
+      smul r a := ⟨r • a.val, fun m ↦ by rw [smul_comm, a.property]⟩
       one_smul a := by
         ext
         exact one_smul R (a : A)

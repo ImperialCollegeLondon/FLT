@@ -44,7 +44,7 @@ theorem exists_pow_valuation_lt [IsRankLeOne R] (q : R) (hq : valuation R q < 1)
   · exact ⟨1, by simp [h0]⟩
   · obtain ⟨s⟩ := IsRankLeOne.nonempty (R := R)
     obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one
-      (show 0 < s.emb γ by simpa using s.strictMono (zero_lt_iff.mpr γ.ne_zero))
+      (show 0 < s.emb γ by simpa using s.strictMono (pos_iff_ne_zero.mpr γ.ne_zero))
       (show s.emb (valuation R q) < 1 by simpa using s.strictMono hq)
     exact ⟨N, s.strictMono.lt_iff_lt.mp (by rwa [map_pow])⟩
 
