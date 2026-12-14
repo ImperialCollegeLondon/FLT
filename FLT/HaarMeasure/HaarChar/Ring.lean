@@ -192,7 +192,7 @@ lemma ringHaarChar_restrictedProduct (u : (Πʳ i, [A i, C i])ˣ) :
   set u := MulEquiv.restrictedProductUnits u
   apply addEquivAddHaarChar_restrictedProductCongrRight (C := (C · |>.toAddSubgroup))
     (ContinuousAddEquiv.mulLeft <| u ·)
-  refine Filter.Eventually.and u.2 u⁻¹.2 |>.mono fun i ⟨hu, hv⟩ ↦ ⟨?_, ?_, ?_⟩
+  refine Filter.Eventually.and u.property u⁻¹.property |>.mono fun i ⟨hu, hv⟩ ↦ ⟨?_, ?_, ?_⟩
   · exact fun _ ↦ (C i).mul_mem ((C i).mem_units_iff _ |>.mp hu).1
   · exact Set.injOn_of_injective (ContinuousAddEquiv.injective _)
   · exact fun c hc ↦ ⟨(u i)⁻¹ * c, (C i).mul_mem ((C i).mem_units_iff _ |>.mp hv).1 hc, by simp⟩

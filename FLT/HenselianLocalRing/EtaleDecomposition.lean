@@ -59,16 +59,16 @@ private theorem exists_etale_completeOrthogonalIdempotents_forall_liesOver_eq_au
     rw [← @AlgHom.coe_restrictScalars' R R', ← AlgHom.coe_comp]; congr 1; ext
   let P'φ := (Ideal.fiberIsoOfBijectiveResidueField hpQ).symm
     (Ideal.fiberIsoOfBijectiveResidueField hpP ⟨P', ‹_›, ‹_›⟩)
-  have : P'φ.1.LiesOver P := .trans _ Q _
-  have : (P'φ.1.comap φ.toRingHom).LiesOver P := inferInstanceAs ((P'φ.1.comap φ).LiesOver P)
-  have hP'φ : P'φ.1.comap φ.toRingHom = P' := by
+  have : P'φ.val.LiesOver P := .trans _ Q _
+  have : (P'φ.val.comap φ.toRingHom).LiesOver P := inferInstanceAs ((P'φ.val.comap φ).LiesOver P)
+  have hP'φ : P'φ.val.comap φ.toRingHom = P' := by
     apply Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpP
     rw [Ideal.comap_comap]
     convert Ideal.comap_fiberIsoOfBijectiveResidueField_symm hpQ _
     · ext; simp [φ]
     · simp; rfl
   refine ⟨R'', inferInstance, _, .comp R R' R'', Q, ‹_›, .trans _ P _, _, _, he', Fin.cons P'φ
-    Q', Fin.cases P'φ.2.1 ?_, Fin.cases P'φ.2.2 ?_, hpQ, Fin.cases ?_ ?_, ?_⟩
+    Q', Fin.cases P'φ.property.1 ?_, Fin.cases P'φ.property.2 ?_, hpQ, Fin.cases ?_ ?_, ?_⟩
   · intro P'' _ _
     by_cases heP'' : e ∈ P''.comap φ
     · obtain ⟨h₁, h₂⟩ := H' P'' (by simpa [he'0]) inferInstance inferInstance

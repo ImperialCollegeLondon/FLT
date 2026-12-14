@@ -76,7 +76,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 lemma Module.depth_le_krullDim_support [Nontrivial M] [Module.Finite R M] :
     .some (Module.depth R M) ≤ Order.krullDim (Module.support R M) := by
   have : Nonempty (Module.support R M) := by
-    rwa [Set.nonempty_coe_sort, Set.nonempty_iff_ne_empty,
+    rwa [Set.nonempty_coe_sort, ← Set.ne_empty_iff_nonempty,
       ne_eq, support_eq_empty_iff, not_subsingleton_iff_nontrivial]
   cases h : Order.krullDim (Module.support R M) with
   | bot => simpa using Order.krullDim_nonneg.trans_eq h

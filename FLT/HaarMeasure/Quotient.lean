@@ -33,8 +33,8 @@ lemma exists_continuous_and_indicator_le_of_isCompact
   obtain ⟨L, hL, hKL, hLU⟩ := exists_compact_between hK hU hKU
   have : CompactSpace L := isCompact_iff_compactSpace.mp hL
   obtain ⟨f, hf0, hf1, H⟩ := exists_continuous_zero_one_of_isClosed (X := L)
-    ((isOpen_interior (s := L)).isClosed_compl.preimage continuous_subtype_val)
-    (hK.isClosed.preimage continuous_subtype_val)
+    ((isOpen_interior (s := L)).isClosed_compl.preimage continuous_subtypeVal)
+    (hK.isClosed.preimage continuous_subtypeVal)
     (Set.disjoint_compl_left_iff_subset.mpr (Set.preimage_mono hKL))
   refine ⟨fun x ↦ if h : x ∈ L then f ⟨x, h⟩ else 0, ⟨fun V hV ↦ ?_⟩, ?_, ?_, ?_⟩
   · by_cases hV0 : 0 ∈ V
@@ -123,7 +123,7 @@ lemma Measure.ofQuotientIntegrand_mk (f : G → ℝ≥0∞) (g : G) :
 lemma Measure.ofQuotientIntegrand_indicator (s : Set G) (hs : MeasurableSet s) (g : G) :
     ofQuotientIntegrand μN (s.indicator 1) (QuotientGroup.mk g) = μN ((↑) ⁻¹' (g⁻¹ • s)) := by
   dsimp
-  rw [← lintegral_indicator_one ((hs.const_smul _).preimage measurable_subtype_coe)]
+  rw [← lintegral_indicator_one ((hs.const_smul _).preimage measurable_subtypeVal)]
   congr with x
   dsimp [Set.indicator]
   congr 1
@@ -200,7 +200,7 @@ lemma Measure.ofQuotientIntegrand_iUnion {ι : Type*} [Countable ι] (s : ι →
   · simp [Pairwise, Set.disjoint_iff, Set.eq_empty_iff_forall_notMem,
       Set.mem_smul_set_iff_inv_smul_mem] at hs' ⊢
     grind
-  · exact fun i ↦ ((hs i).const_smul _).preimage measurable_subtype_coe
+  · exact fun i ↦ ((hs i).const_smul _).preimage measurable_subtypeVal
 
 variable [SFinite μN]
 
@@ -208,7 +208,7 @@ variable [SFinite μN]
 lemma Measure.measurable_ofQuotientIntegrand (f : G → ℝ≥0∞) (hf : Measurable f) :
     Measurable (ofQuotientIntegrand μN f) := by
   refine measurable_from_quotient.mpr (Measurable.lintegral_prod_right ?_)
-  exact (hf.comp measurable_mul).comp (.prodMap measurable_id measurable_subtype_coe)
+  exact (hf.comp measurable_mul).comp (.prodMap measurable_id measurable_subtypeVal)
 
 /--
 Let `G` be a second countable locally compact topological group,

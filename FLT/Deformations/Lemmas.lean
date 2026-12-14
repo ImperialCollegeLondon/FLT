@@ -39,8 +39,8 @@ lemma IsLinearTopology.exists_ideal_isMaximal_and_isOpen
 def Units.mapₜ {M N : Type*} [Monoid M] [Monoid N] [TopologicalSpace M] [TopologicalSpace N]
     (f : M →ₜ* N) : Mˣ →ₜ* Nˣ :=
   ⟨Units.map f,
-  continuous_induced_rng.mpr (continuous_prodMk.mpr ⟨f.2.comp Units.continuous_val,
-    MulOpposite.continuous_op.comp (f.2.comp Units.continuous_coe_inv)⟩)⟩
+  continuous_induced_rng.mpr (continuous_prodMk.mpr ⟨f.continuous_toFun.comp Units.continuous_val,
+    MulOpposite.continuous_op.comp (f.continuous_toFun.comp Units.continuous_coe_inv)⟩)⟩
 
 /-- The `ContinuousAlgHom` between spaces of square matrices induced by an `ContinuousAlgHom`
 between their coefficients. This is Matrix.map as an `ContinuousAlgHom`. -/
@@ -50,13 +50,13 @@ def ContinuousAlgHom.mapMatrix
     [TopologicalSpace B] [Algebra R A] [Algebra R B] (f : A →A[R] B)
     [Fintype n] [DecidableEq n] :
     Matrix n n A →A[R] Matrix n n B :=
-  ⟨f.1.mapMatrix, Continuous.matrix_map continuous_id' f.2⟩
+  ⟨f.toAlgHom.mapMatrix, Continuous.matrix_map continuous_id' f.cont⟩
 
 /-- Coerce a `ContinuousAlgHom` to `ContinuousMonoidHom`. -/
 def ContinuousAlgHom.toContinuousMonoidHom
     {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [TopologicalSpace A]
     [TopologicalSpace B] [Algebra R A] [Algebra R B] (f : A →A[R] B) : A →ₜ* B :=
-  ⟨f.1.toMonoidHom, f.2⟩
+  ⟨f.toAlgHom.toMonoidHom, f.cont⟩
 
 @[simp]
 lemma ContinuousAlgHom.coe_toContinuousMonoidHom
@@ -79,7 +79,7 @@ lemma MonoidHom.coe_smul
 instance {α M G : Type*} [Monoid M] [Monoid G] [Monoid α] [MulDistribMulAction α G]
     [TopologicalSpace M] [TopologicalSpace G] [ContinuousConstSMul α G] :
     MulAction α (M →ₜ* G) where
-  smul a f := ⟨a • f, .const_smul f.2 _⟩
+  smul a f := ⟨a • f, .const_smul f.continuous_toFun _⟩
   one_smul _ := by ext; exact one_smul _ _
   mul_smul a b f := by ext x; change (a * b) • (f x) = a • b • (f x); simp [mul_smul]
 
@@ -256,7 +256,7 @@ instance {G K L : Type*} [Field K] [Field L] [Algebra K L] [Monoid G] [MulSemiri
     [SMulCommClass G K L]
     (E : IntermediateField K L) [Normal K E] : MulSemiringAction G E where
   smul σ x := ⟨σ • x, by
-    convert ((MulSemiringAction.toAlgHom K L σ).restrictNormal E x).2
+    convert ((MulSemiringAction.toAlgHom K L σ).restrictNormal E x).property
     exact ((MulSemiringAction.toAlgHom K L σ).restrictNormal_commutes E x).symm⟩
   one_smul _ := Subtype.ext (one_smul _ _)
   mul_smul _ _ _ := Subtype.ext (mul_smul _ _ _)
@@ -268,7 +268,7 @@ instance {G K L : Type*} [Field K] [Field L] [Algebra K L] [Monoid G] [MulSemiri
 open NumberField in
 instance {G K : Type*} [Field K] [Monoid G] [MulSemiringAction G K] :
     MulSemiringAction G (𝓞 K) where
-  smul σ x := ⟨σ • x, x.2.map (MulSemiringAction.toAlgHom ℤ K σ)⟩
+  smul σ x := ⟨σ • x, x.property.map (MulSemiringAction.toAlgHom ℤ K σ)⟩
   one_smul _ := Subtype.ext (one_smul _ _)
   mul_smul _ _ _ := Subtype.ext (mul_smul _ _ _)
   smul_zero _ := Subtype.ext (smul_zero _)
@@ -289,7 +289,7 @@ instance {K L : Type*} [Field K] [Field L] [Algebra K L] [NumberField K]
 
 instance {K L : Type*} [Field K] [Semiring L] (O : ValuationSubring K) [Algebra K L] :
     Algebra O L where
-  smul r x := r.1 • x
+  smul r x := r.val • x
   algebraMap := (algebraMap K L).comp (algebraMap O K)
   commutes' _ _ := by simp [Algebra.commutes]
   smul_def' _ _ := by simp [← Algebra.smul_def]; rfl
@@ -298,13 +298,13 @@ instance IntermediateField.smulCommClass_of_normal
     {K L G : Type*} [Field K] [Field L] [Algebra K L] (E : IntermediateField K L)
     [Monoid G] [MulSemiringAction G L] [SMulCommClass G K L] [Normal K E] :
     SMulCommClass G K E where
-  smul_comm g k e := Subtype.ext <| smul_comm g k e.1
+  smul_comm g k e := Subtype.ext <| smul_comm g k e.val
 
 instance ValuationSubring.smulCommClass
     (K L G : Type*) [Field K] [Semiring L] (O : ValuationSubring K) [Algebra K L]
     [Monoid G] [MulSemiringAction G L] [SMulCommClass G K L] :
     SMulCommClass G O L where
-  smul_comm g o l := smul_comm g o.1 l
+  smul_comm g o l := smul_comm g o.val l
 
 noncomputable
 instance Additive.instDistrbMulAction

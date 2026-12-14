@@ -222,7 +222,7 @@ attribute [-instance] instIsScalarTowerUltraProduct in
 compatible with the transition maps as `α ≤ β` ranges over open ideals.
 This is just an explicit construction of the patching module (a projective limit of components)
 as a subset of a product of components. -/
-def PatchingModule.submodule : Submodule (ι → R) (Π α : OpenIdeals R, Component R M F α.1) where
+def PatchingModule.submodule : Submodule (ι → R) (Π α : OpenIdeals R, Component R M F α.val) where
   carrier := { x | ∀ (α β : OpenIdeals R) (h : α ≤ β), componentMap R M F h (x α) = x β }
   add_mem' {v w} hv hw α β h := by
     dsimp at *
@@ -234,9 +234,9 @@ def PatchingModule.submodule : Submodule (ι → R) (Π α : OpenIdeals R, Compo
 
 omit [IsTopologicalRing R] [CompactSpace R] in
 lemma PatchingModule.isClosed_submodule :
-    IsClosed (X := Π α : OpenIdeals R, Component R M F α.1) (submodule R M F) := by
+    IsClosed (X := Π α : OpenIdeals R, Component R M F α.val) (submodule R M F) := by
   have (α β : OpenIdeals R) (h : α ≤ β) :
-      IsClosed { v : Π α : OpenIdeals R, Component R M F α.1 |
+      IsClosed { v : Π α : OpenIdeals R, Component R M F α.val |
         componentMap R M F h (v α) = v β } := by
     exact isClosed_eq (by continuity) (by continuity)
   convert isClosed_iInter fun j ↦ isClosed_iInter fun k ↦ isClosed_iInter (this j k)
@@ -259,7 +259,7 @@ instance : Module R (PatchingModule R M F) :=
 omit [IsTopologicalRing R] [CompactSpace R] in
 @[simp]
 lemma PatchingModule.smul_apply (r : R) (x : PatchingModule R M F) (α) :
-  (r • x).1 α = r • x.1 α := rfl
+  (r • x).val α = r • x.val α := rfl
 
 instance : IsScalarTower R (ι → R) (PatchingModule R M F) :=
   inferInstanceAs (IsScalarTower R (ι → R) (PatchingModule.submodule R M F))
@@ -270,13 +270,13 @@ instance : TopologicalSpace (PatchingModule R M F) :=
 instance : IsTopologicalAddGroup (PatchingModule R M F) :=
   inferInstanceAs (IsTopologicalAddGroup (PatchingModule.submodule R M F))
 
-instance (α : OpenIdeals R) : ContinuousSMul R (PatchingModule.Component R M F α.1) := by
+instance (α : OpenIdeals R) : ContinuousSMul R (PatchingModule.Component R M F α.val) := by
   refine ContinuousSMul.of_nhds_zero (by simp) ?_ (by simp)
   intro x
   obtain ⟨x, rfl⟩ := UltraProduct.πₗ_surjective (fun _ ↦ R) x
   simp only [← LinearMap.map_smul_of_tower, nhds_discrete, pure_zero, tendsto_zero,
     UltraProduct.πₗ_eq_zero, Pi.smul_apply]
-  refine eventually_of_mem (α.2.mem_nhds (zero_mem _)) fun a ha ↦ .of_forall fun i ↦ ?_
+  refine eventually_of_mem (α.property.mem_nhds (zero_mem _)) fun a ha ↦ .of_forall fun i ↦ ?_
   obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective _ (x i)
   rw [← hx, ← Quotient.mk_smul, Quotient.mk_eq_zero]
   exact Submodule.smul_mem_smul ha trivial
@@ -296,14 +296,14 @@ instance : T2Space (PatchingModule R M F) :=
 /-- The projection from the patching module onto its `α`-th component, for an open
 ideal `α` of `R`. -/
 def PatchingModule.π (α : OpenIdeals R) :
-    PatchingModule R M F →ₗ[ι → R] PatchingModule.Component R M F α.1 :=
+    PatchingModule R M F →ₗ[ι → R] PatchingModule.Component R M F α.val :=
   (LinearMap.proj α) ∘ₗ (PatchingModule.submodule R M F).subtype
 
 /-- Auxiliary linear map from indexed sequences of representatives to the product of
 components, used to construct `PatchingModule.incl`. -/
 def PatchingModule.ofPi :
     (OpenIdeals R → Π i, M i) →ₗ[OpenIdeals R → ι → R]
-      Π α : OpenIdeals R, Component R M F α.1 :=
+      Π α : OpenIdeals R, Component R M F α.val :=
   LinearMap.piMap' fun _ ↦ UltraProduct.πₗ _ _ _ ∘ₗ LinearMap.piMap' fun _ ↦ Submodule.mkQ _
 
 omit [IsTopologicalRing R] [CompactSpace R] in
@@ -331,22 +331,22 @@ def PatchingModule.incl :
 omit [IsTopologicalRing R] [CompactSpace R] in
 @[simp]
 lemma PatchingModule.incl_apply (x) (α) :
-    (PatchingModule.incl R M F x).1 α =
-    UltraProduct.πₗ (fun _ ↦ R) (fun i ↦ M i ⧸ (α.1 • ⊤ : Submodule R (M i))) F
+    (PatchingModule.incl R M F x).val α =
+    UltraProduct.πₗ (fun _ ↦ R) (fun i ↦ M i ⧸ (α.val • ⊤ : Submodule R (M i))) F
       (fun i ↦ Submodule.Quotient.mk (x i)) := rfl
 
 open Module.UniformlyBoundedRank in
 instance {α : OpenIdeals R} [Module.UniformlyBoundedRank R M]
     [∀ i, Module.Free (R ⧸ Ann R (M i)) (M i)] :
-    Finite (PatchingModule.Component R M F α.1) := by
-  let M₁ := fun i ↦ M i ⧸ (α.1 • ⊤ : Submodule R (M i))
-  have : Finite (R ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
-  have H₁ := UltraProduct.exists_bijective_of_bddAbove_card (R₀ := R ⧸ α.1) (M := M₁)
-    F (Nat.card (R ⧸ α.1) ^ bound R M).succ
-    (.of_forall fun i ↦ ⟨Module.UniformlyBoundedRank.finite_quotient_smul R M i α.1,
-      (Module.UniformlyBoundedRank.card_quotient_le R M i α.1).trans_lt (Nat.lt_succ_self _)⟩)
+    Finite (PatchingModule.Component R M F α.val) := by
+  let M₁ := fun i ↦ M i ⧸ (α.val • ⊤ : Submodule R (M i))
+  have : Finite (R ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
+  have H₁ := UltraProduct.exists_bijective_of_bddAbove_card (R₀ := R ⧸ α.val) (M := M₁)
+    F (Nat.card (R ⧸ α.val) ^ bound R M).succ
+    (.of_forall fun i ↦ ⟨Module.UniformlyBoundedRank.finite_quotient_smul R M i α.val,
+      (Module.UniformlyBoundedRank.card_quotient_le R M i α.val).trans_lt (Nat.lt_succ_self _)⟩)
   obtain ⟨i, -, hi⟩ := H₁.exists
-  have := Module.UniformlyBoundedRank.finite_quotient_smul R M i α.1
+  have := Module.UniformlyBoundedRank.finite_quotient_smul R M i α.val
   exact (LinearEquiv.ofBijective _ hi).finite_iff.mp inferInstance
 
 variable {M}
@@ -383,7 +383,8 @@ lemma PatchingModule.componentMapModule_surjective
 def PatchingModule.map :
     PatchingModule R M F →ₗ[ι → R] PatchingModule R N F :=
   LinearMap.restrict (p := submodule R M F) (q := submodule R N F)
-    ((LinearMap.piMap' fun α : OpenIdeals R ↦ componentMapModule R F f α.1).restrictScalars (ι → R))
+    ((LinearMap.piMap' fun α : OpenIdeals R ↦
+      componentMapModule R F f α.val).restrictScalars (ι → R))
     (fun x hx α β h ↦ by
       obtain ⟨a, ha⟩ := UltraProduct.πₗ_surjective (fun _ ↦ R) (x α)
       simp only [LinearMap.coe_restrictScalars, LinearMap.piMap'_apply,
@@ -397,13 +398,13 @@ def PatchingModule.map :
 omit [IsTopologicalRing R] [CompactSpace R] in
 @[simp]
 lemma PatchingModule.map_apply (x : PatchingModule R M F) (α) :
-    (map R F f x).1 α = componentMapModule R F f α.1 (x.1 α) := rfl
+    (map R F f x).val α = componentMapModule R F f α.val (x.val α) := rfl
 
 omit [IsTopologicalRing R] [CompactSpace R] in
 lemma PatchingModule.map_comp_apply (x) :
     map R F (fun i ↦ g i ∘ₗ f i) x = map R F g (map R F f x) := by
   refine Subtype.ext (funext fun α ↦ ?_)
-  obtain ⟨y, hy⟩ := ofPi_surjective x.1
+  obtain ⟨y, hy⟩ := ofPi_surjective x.val
   simp [← hy]
 
 omit [IsTopologicalRing R] [CompactSpace R] in
@@ -417,7 +418,7 @@ lemma PatchingModule.map_id :
     map R F (fun i ↦ .id (M := M i)) = .id := by
   ext x
   refine Subtype.ext (funext fun α ↦ ?_)
-  obtain ⟨y, hy⟩ := UltraProduct.πₗ_surjective (fun _ ↦ R) (x.1 α)
+  obtain ⟨y, hy⟩ := UltraProduct.πₗ_surjective (fun _ ↦ R) (x.val α)
   simp [← hy]
 
 /-- A family of linear equivalences `M i ≃ₗ[R] N i` lifts to a linear equivalence between
@@ -439,21 +440,21 @@ lemma PatchingModule.map_surjective
     (hf : ∀ i, Function.Surjective (f i)) :
     Function.Surjective (map R F f) := by
   intro x
-  let s (α : OpenIdeals R) : Set (Component R M F α.1) :=
-    componentMapModule R F f α.1 ⁻¹' {x.1 α}
+  let s (α : OpenIdeals R) : Set (Component R M F α.val) :=
+    componentMapModule R F f α.val ⁻¹' {x.val α}
   let fs (α β) (h : α ≤ β) (a : s α) : s β :=
-    ⟨componentMap R M F h a.1, by
+    ⟨componentMap R M F h a.val, by
       obtain ⟨a, ha⟩ := a
       obtain ⟨a, rfl⟩ := UltraProduct.πₗ_surjective (fun _ ↦ R) a
       simp only [LinearMap.coe_restrictScalars, Set.mem_preimage, Set.mem_singleton_iff, s] at ha ⊢
-      rw [← x.2 _ _ h, ← ha]
+      rw [← x.property _ _ h, ← ha]
       simp only [UltraProduct.map_πₗ, LinearMap.coe_restrictScalars, UltraProduct.πₗ_eq_iff]
       filter_upwards with i
       obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _ (a i)
       simp only [← hb, mapQ_apply, LinearMap.id_coe, id_eq]⟩
   have (α : OpenIdeals R) : Nonempty (s α) := by
     simp only [nonempty_subtype, Set.mem_preimage, Set.mem_singleton_iff, s]
-    exact PatchingModule.componentMapModule_surjective R F f hf α.1 (x.1 α)
+    exact PatchingModule.componentMapModule_surjective R F f hf α.val (x.val α)
   obtain ⟨v, hv⟩ := nonempty_inverseLimit_of_finite (s ·) fs (by
       intro i
       ext ⟨a, ha⟩
@@ -470,11 +471,11 @@ lemma PatchingModule.map_surjective
       simp only [← hb, mapQ_apply, LinearMap.id_coe, id_eq])
     (l := fun k ↦ ⟨maximalIdeal R ^ k, isOpen_maximalIdeal_pow'' R k⟩)
     (fun i j ↦ Ideal.pow_le_pow_right)
-    (fun α ↦ have : Finite (R ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
+    (fun α ↦ have : Finite (R ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
       exists_maximalIdeal_pow_le_of_isArtinianRing_quotient _)
-  refine ⟨⟨fun i ↦ (v i).1, fun α β h ↦ congr_arg Subtype.val (hv α β h)⟩, ?_⟩
+  refine ⟨⟨fun i ↦ (v i).val, fun α β h ↦ congr_arg Subtype.val (hv α β h)⟩, ?_⟩
   refine Subtype.ext (funext fun α ↦ ?_)
-  have : _ = _ := (v α).2
+  have : _ = _ := (v α).property
   simpa using this
 
 end Functorial
@@ -500,11 +501,11 @@ lemma PatchingModule.toConst_surjective (M) [AddCommGroup M] [Module R M] [Modul
     fun α ↦ denseRange_discrete.mpr ?_
   suffices Function.Surjective (liftComponent R (fun _ ↦ M) F M _ (fun _ ↦ .id)) by
     exact this.comp (Submodule.Quotient.mk_surjective _)
-  have : Finite (M ⧸ (α.1 • ⊤ : Submodule R M)) := by
-    have : Finite (R ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
-    have : Module.Finite (R ⧸ α.1) (M ⧸ (α.1 • ⊤ : Submodule R M)) :=
+  have : Finite (M ⧸ (α.val • ⊤ : Submodule R M)) := by
+    have : Finite (R ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
+    have : Module.Finite (R ⧸ α.val) (M ⧸ (α.val • ⊤ : Submodule R M)) :=
       .of_restrictScalars_finite R _ _
-    exact Module.finite_of_finite (R ⧸ α.1)
+    exact Module.finite_of_finite (R ⧸ α.val)
   apply UltraProduct.surjective_of_eventually_surjective
   filter_upwards with i
   rw [← LinearMap.range_eq_top, mapQ, range_liftQ, LinearMap.range_eq_top]
@@ -520,7 +521,7 @@ def PatchingModule.constEquiv [IsLocalRing R] [T2Space R] [IsNoetherianRing R]
   refine .ofBijective (toConst R F M) ⟨?_, toConst_surjective R F M⟩
   rw [injective_iff_map_eq_zero]
   intro a ha
-  have : ∀ α : OpenIdeals R, a ∈ α.1 • (⊤ : Submodule R M) := by
+  have : ∀ α : OpenIdeals R, a ∈ α.val • (⊤ : Submodule R M) := by
     simpa [toConst, incl_apply] using congr_fun (congr_arg Subtype.val ha)
   rw [← Submodule.mem_bot (R := R), ← Ideal.iInf_pow_smul_eq_bot_of_isLocalRing _
     (IsLocalRing.maximalIdeal.isMaximal R).ne_top, Submodule.mem_iInf]
@@ -580,7 +581,7 @@ def PatchingModule.mapOfIsPatchingSystem :
     (Fin (rank R M F) → R) →ₗ[R] PatchingModule R M F :=
   LinearMap.codRestrict
     ((submodule R M F).restrictScalars R)
-    (LinearMap.pi fun α ↦ (equivComponent R M F α.1 α.2).toLinearMap ∘ₗ
+    (LinearMap.pi fun α ↦ (equivComponent R M F α.val α.property).toLinearMap ∘ₗ
       (Algebra.linearMap _ _).compLeft _) fun c α β hαβ ↦ by
     simp [equivComponent, IsPatchingSystem.linearMap_compLeft]
 
@@ -615,9 +616,9 @@ lemma PatchingModule.mapOfIsPatchingSystem_bijective :
   · rw [injective_iff_map_eq_zero]
     intro x hx
     ext i
-    replace hx : ∀ α : OpenIdeals R, equivComponent R M F α.1 α.2 _ = 0 :=
+    replace hx : ∀ α : OpenIdeals R, equivComponent R M F α.val α.property _ = 0 :=
       funext_iff.mp (congr_arg Subtype.val hx)
-    replace hx : ∀ α : OpenIdeals R, ∀ i, x i ∈ α.1 := by
+    replace hx : ∀ α : OpenIdeals R, ∀ i, x i ∈ α.val := by
       simpa [funext_iff, Ideal.Quotient.eq_zero_iff_mem] using hx
     by_contra hx'
     obtain ⟨U, hU, h0U, hxU⟩ := t1Space_iff_exists_open.mp (inferInstanceAs (T1Space R)) (.symm hx')
@@ -629,7 +630,7 @@ lemma PatchingModule.mapOfIsPatchingSystem_bijective :
     refine denseRange_inverseLimit (ι := OpenIdeals R) _ _
       (fun _ _ _ ↦ continuous_of_discreteTopology) _
       fun α ↦ denseRange_discrete.mpr ?_
-    exact (equivComponent R M F α.1 α.2).surjective.comp
+    exact (equivComponent R M F α.val α.property).surjective.comp
       (Function.Surjective.comp_left Ideal.Quotient.mk_surjective)
 
 instance : Module.Free R (PatchingModule R M F) :=

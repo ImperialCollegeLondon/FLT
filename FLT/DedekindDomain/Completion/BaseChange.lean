@@ -180,11 +180,11 @@ def _root_.WithVal.semialgebraMap {R S Γ₀ Γ₀' : Type*} [CommRing R]
 /-- If w of L divides v of K, `underSemialgHom v w pf` is the canonical map `Kᵥ → L_w` lying
 above `K → L`. Here we actually use the type synonyms `WithVal K` and `WithVal L`. -/
 noncomputable def adicCompletionSemialgHom :
-    v.adicCompletion K →ₛₐ[algebraMap K L] w.1.adicCompletion L :=
-  ((adicCompletion.algEquiv L w.1).symm.toAlgHom.toSemialgHom).comp <|
-    (((WithVal.semialgebraMap (v.valuation K) (w.1.valuation L)).restrictScalars <|
+    v.adicCompletion K →ₛₐ[algebraMap K L] w.val.adicCompletion L :=
+  ((adicCompletion.algEquiv L w.val).symm.toAlgHom.toSemialgHom).comp <|
+    (((WithVal.semialgebraMap (v.valuation K) (w.val.valuation L)).restrictScalars <|
         UniformSpace.Completion.mapSemialgHom _ <|
-          adicValued.continuous_algebraMap K L v w.1 w.2).comp
+          adicValued.continuous_algebraMap K L v w.val w.property).comp
       (adicCompletion.algEquiv K v).toAlgHom.toSemialgHom)
 
 /-- The square with sides K → K_v → L_w and K → L → L_w commutes. -/
@@ -194,7 +194,7 @@ lemma adicCompletionSemialgHom_coe (x : WithVal (v.valuation K)) :
 
 /-- The map K_v → L_w is continuous. -/
 lemma adicCompletionSemialgHom_continuous : Continuous (w.adicCompletionSemialgHom K L) :=
-  (adicCompletion.continuous_ofCompletion L w.1).comp
+  (adicCompletion.continuous_ofCompletion L w.val).comp
     (UniformSpace.Completion.continuous_map.comp (adicCompletion.continuous_toCompletion K v))
 
 open WithZeroTopology in
@@ -205,7 +205,7 @@ where e is computed globally.
 -/
 lemma valued_adicCompletionSemialgHom (x) :
     Valued.v (adicCompletionSemialgHom K L w x) = Valued.v x ^
-      w.1.asIdeal.ramificationIdx A := by
+      w.val.asIdeal.ramificationIdx A := by
   revert x
   apply funext_iff.mp
   symm
@@ -214,32 +214,33 @@ lemma valued_adicCompletionSemialgHom (x) :
   · exact ((Valued.continuous_valuation_of_surjective
       (v.valuedAdicCompletion_surjective K)).pow _).comp
       (adicCompletion.continuous_ofCompletion K v)
-  · exact ((Valued.continuous_valuation_of_surjective (w.1.valuedAdicCompletion_surjective L)).comp
+  · exact ((Valued.continuous_valuation_of_surjective
+      (w.val.valuedAdicCompletion_surjective L)).comp
       (adicCompletionSemialgHom_continuous K L w)).comp
       (adicCompletion.continuous_ofCompletion K v)
   intro a
   simp only [Function.comp_apply, adicCompletion.valued_ofCompletion_apply,
-    Valued.valuedCompletion_apply, w.2, adicCompletionSemialgHom_coe,
-    WithVal.valued_toVal, ← valuation_comap A K L B w.1 _]
+    Valued.valuedCompletion_apply, w.property, adicCompletionSemialgHom_coe,
+    WithVal.valued_toVal, ← valuation_comap A K L B w.val _]
   rw [WithVal.valued_toVal]
 
 /-- The canonical map K_v → L_w sends 𝓞_v to 𝓞_w. -/
 lemma adicCompletionSemialgHom_image_adicCompletionIntegers :
     w.adicCompletionSemialgHom K L '' (v.adicCompletionIntegers K) ⊆
-      w.1.adicCompletionIntegers L := by
+      w.val.adicCompletionIntegers L := by
   rintro y ⟨x, hx, rfl⟩
   rw [SetLike.mem_coe, mem_adicCompletionIntegers] at hx ⊢
   rw [w.valued_adicCompletionSemialgHom K L]
   rwa [pow_le_one_iff]
-  exact ramificationIdx_ne_zero A B (algebraMap_injective_of_field_isFractionRing A B K L) w.1
+  exact ramificationIdx_ne_zero A B (algebraMap_injective_of_field_isFractionRing A B K L) w.val
 
 /-- The K_v-algebra structure on L_w when w | v. -/
 noncomputable
-instance : Algebra (v.adicCompletion K) (w.1.adicCompletion L) :=
+instance : Algebra (v.adicCompletion K) (w.val.adicCompletion L) :=
   (w.adicCompletionSemialgHom K L).toAlgebra
 
 /-- The K_v-action on L_w is continuous. -/
-instance : ContinuousSMul (adicCompletion K v) (adicCompletion L w.1) := by
+instance : ContinuousSMul (adicCompletion K v) (adicCompletion L w.val) := by
   constructor
   have leftCts := w.adicCompletionSemialgHom_continuous K L
   exact Continuous.mul (Continuous.fst' leftCts) continuous_snd
@@ -252,21 +253,21 @@ variable (B)
 
 /-- The canonical map `K_v → ∏_{w|v} L_w` extending K → L. -/
 noncomputable def semialgHomPi :
-    v.adicCompletion K →ₛₐ[algebraMap K L] ∀ w : v.Extension B, w.1.adicCompletion L :=
+    v.adicCompletion K →ₛₐ[algebraMap K L] ∀ w : v.Extension B, w.val.adicCompletion L :=
   Pi.semialgHom _ _ fun i ↦ i.adicCompletionSemialgHom K L
 
 /-- The canonical ring homomorphism `L ⊗_K K_v → ∏_{w|v} L_w` as an `L`-algebra map. -/
 noncomputable abbrev baseChange :
-    L ⊗[K] adicCompletion K v →ₐ[L] Π w : v.Extension B, w.1.adicCompletion L :=
+    L ⊗[K] adicCompletion K v →ₐ[L] Π w : v.Extension B, w.val.adicCompletion L :=
   (semialgHomPi K L B v).baseChangeOfAlgebraMap
 
 lemma baseChange_tmul_apply (x y w) : baseChange K L B v (x ⊗ₜ y) w =
-    (algebraMap _ (w.1.adicCompletion L) x) * (algebraMap _ (w.1.adicCompletion L) y) := rfl
+    (algebraMap _ (w.val.adicCompletion L) x) * (algebraMap _ (w.val.adicCompletion L) y) := rfl
 
 open scoped TensorProduct.RightActions in
 /-- The canonical ring homomorphism `L ⊗_K K_v → ∏_{w|v} L_w` as an `K_v`-linear map. -/
 noncomputable abbrev baseChangeRight :
-    L ⊗[K] adicCompletion K v →ₐ[adicCompletion K v] Π w : v.Extension B, w.1.adicCompletion L :=
+    L ⊗[K] adicCompletion K v →ₐ[adicCompletion K v] Π w : v.Extension B, w.val.adicCompletion L :=
   (semialgHomPi K L B v).baseChangeRightOfAlgebraMap
 
 section ModuleTopology
@@ -314,19 +315,19 @@ lemma baseChangeRight_surjective [FiniteDimensional K L] :
 open scoped TensorProduct.RightActions in
 /-- ∏_{w|v} L_w is a finite K_v-module. -/
 instance [FiniteDimensional K L] :
-    Module.Finite (adicCompletion K v) (Π w : v.Extension B, w.1.adicCompletion L) :=
+    Module.Finite (adicCompletion K v) (Π w : v.Extension B, w.val.adicCompletion L) :=
   .of_surjective (baseChangeRight K L B v).toLinearMap (baseChangeRight_surjective K L B v)
 
 /-- L_w is a finite K_v-module if w | v. -/
 instance [FiniteDimensional K L] (w : v.Extension B) :
-    Module.Finite (adicCompletion K v) (adicCompletion L w.1) :=
-  Module.Finite.of_pi (fun (w : Extension B v) => w.1.adicCompletion L) w
+    Module.Finite (adicCompletion K v) (adicCompletion L w.val) :=
+  Module.Finite.of_pi (fun (w : Extension B v) => w.val.adicCompletion L) w
 
 /-- L_w has the K_v-module topology. -/
 instance instIsModuleTopology [FiniteDimensional K L] (w : v.Extension B) :
-    IsModuleTopology (v.adicCompletion K) (w.1.adicCompletion L) := by
+    IsModuleTopology (v.adicCompletion K) (w.val.adicCompletion L) := by
   let Kv := adicCompletion K v
-  let Lw := adicCompletion L w.1
+  let Lw := adicCompletion L w.val
   let iso : ((Fin (Module.finrank Kv Lw)) → Kv) ≃L[Kv] Lw :=
     ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun Kv)
   apply IsModuleTopology.iso iso
@@ -334,7 +335,7 @@ instance instIsModuleTopology [FiniteDimensional K L] (w : v.Extension B) :
 /-- ∏_{w|v} L_w has the K_v-module topology. -/
 instance instIsModuleTopologyPi [FiniteDimensional K L] :
     -- the claim that L_w has the module topology.
-    IsModuleTopology (v.adicCompletion K) (Π (w : v.Extension B), w.1.adicCompletion L) := by
+    IsModuleTopology (v.adicCompletion K) (Π (w : v.Extension B), w.val.adicCompletion L) := by
   let := Extension.finite A K L B v
   exact IsModuleTopology.instPi
 
@@ -497,9 +498,9 @@ lemma range_tensorAdicCompletionIntegersTo_eq_closure_range_algebraMap
 omit [Algebra A L] [IsScalarTower A B L] in
 /-- The `B`-subalgebra `∏_{w|v} 𝓞_w` of `∏_{w|v} L_w` is the closure of the image of `B`. -/
 lemma pi_adicCompletionIntegers_eq_closure_range_algebraMap :
-    (Set.univ.pi (fun (w : Extension B v) ↦ (w.1.adicCompletionIntegers L).carrier)) =
+    (Set.univ.pi (fun (w : Extension B v) ↦ (w.val.adicCompletionIntegers L).carrier)) =
       closure (Set.range (algebraMap B _)) := by
-  let val := fun (w : Extension B v) ↦ w.1
+  let val := fun (w : Extension B v) ↦ w.val
   have hinj : Function.Injective val := Subtype.val_injective
   rw [← closureAlgebraMapIntegers_eq_prodIntegers L _ hinj]
   rfl
@@ -523,8 +524,8 @@ lemma isClosed_baseChange_image_closure_range_algebraMap [FiniteDimensional K L]
   rfl
 
 instance : MulActionHomClass
-    (L ⊗[K] adicCompletion K v →ₐ[L] (w : Extension B v) → adicCompletion L w.1) B
-    (L ⊗[K] adicCompletion K v) ((w : Extension B v) → adicCompletion L w.1) where
+    (L ⊗[K] adicCompletion K v →ₐ[L] (w : Extension B v) → adicCompletion L w.val) B
+    (L ⊗[K] adicCompletion K v) ((w : Extension B v) → adicCompletion L w.val) where
   map_smulₛₗ φ b x := by
     rw [← IsScalarTower.algebraMap_smul L, AlgHom.map_smul_of_tower,
       IsScalarTower.algebraMap_smul, id_def]
@@ -533,9 +534,9 @@ open scoped TensorProduct.RightActions in
 /-- The image of `B ⊗[A] 𝓞_v` in `∏_w L_w` is `∏_w 𝓞_w`. -/
 theorem range_baseChange_comp_tensorAdicCompletionTo_eq_pi [FiniteDimensional K L] :
     Set.range (baseChange K L B v ∘ tensorAdicCompletionIntegersTo K L B v) =
-    Set.univ.pi (fun w ↦ (w.1.adicCompletionIntegers L).carrier) := by
+    Set.univ.pi (fun w ↦ (w.val.adicCompletionIntegers L).carrier) := by
   have hrange :
-    Set.range (algebraMap B ((w : Extension B v) → adicCompletion L w.1)) =
+    Set.range (algebraMap B ((w : Extension B v) → adicCompletion L w.val)) =
       (baseChange K L B v) '' (Set.range (algebraMap B (L ⊗[K] adicCompletion K v))) := by
     ext x
     simp [Algebra.algebraMap_eq_smul_one]
@@ -551,22 +552,22 @@ variable {B} (w : v.Extension B)
 
 /-- The restriction of `adicCompletionSemialgHom` to a map `𝓞_v → 𝓞_w`. -/
 noncomputable def adicCompletionIntegersRingHom :
-    v.adicCompletionIntegers K →+* w.1.adicCompletionIntegers L :=
+    v.adicCompletionIntegers K →+* w.val.adicCompletionIntegers L :=
   RingHom.restrict (w.adicCompletionSemialgHom K L) _ _
     fun x hx ↦ w.adicCompletionSemialgHom_image_adicCompletionIntegers K L ⟨x, hx, rfl⟩
 
 /-- If `w` is an extension of `v`, then `𝓞_w` is naturally an `𝓞_v`-algebra. -/
-noncomputable instance : Algebra (v.adicCompletionIntegers K) (w.1.adicCompletionIntegers L) :=
+noncomputable instance : Algebra (v.adicCompletionIntegers K) (w.val.adicCompletionIntegers L) :=
   (w.adicCompletionIntegersRingHom K L).toAlgebra
 
 lemma integer_algebraMap_apply (x : v.adicCompletionIntegers K) :
-    algebraMap (v.adicCompletionIntegers K) (w.1.adicCompletionIntegers L) x =
+    algebraMap (v.adicCompletionIntegers K) (w.val.adicCompletionIntegers L) x =
       (w.adicCompletionSemialgHom K L) x.val := rfl
 
 variable {v} in
 /-- If `w` is an extension of `v`, then `L_w` is naturally an `𝓞_v`-algebra. -/
-noncomputable instance : Algebra (v.adicCompletionIntegers K) (w.1.adicCompletion L) :=
-  Algebra.compHom (w.1.adicCompletion L) (algebraMap _ (adicCompletion K v))
+noncomputable instance : Algebra (v.adicCompletionIntegers K) (w.val.adicCompletion L) :=
+  Algebra.compHom (w.val.adicCompletion L) (algebraMap _ (adicCompletion K v))
 
 end Extension
 
@@ -579,13 +580,13 @@ instance : IsBiscalar B (v.adicCompletionIntegers K) (tensorAdicCompletionIntege
     rfl
 
 instance {w : v.Extension B} : IsScalarTower (adicCompletionIntegers K v) (adicCompletion K v)
-    (w.1.adicCompletion L) := Submonoid.instIsScalarTowerSubtypeMem (adicCompletionIntegers K v)
+    (w.val.adicCompletion L) := Submonoid.instIsScalarTowerSubtypeMem (adicCompletionIntegers K v)
 
 open scoped TensorProduct.RightActions in
 /-- The `O_v`-linear map from `B ⊗[A] 𝓞ᵥ` to `Π v ∣ w, L_w` -/
 noncomputable def tensorAdicCompletionIntegersToPiRight :
     B ⊗[A] v.adicCompletionIntegers K →ₐ[v.adicCompletionIntegers K]
-        Π w : v.Extension B, w.1.adicCompletion L :=
+        Π w : v.Extension B, w.val.adicCompletion L :=
   ((baseChangeRight K L B v).restrictScalars _).comp
     ((tensorAdicCompletionIntegersTo K L B v).changeScalars _)
 
@@ -596,14 +597,14 @@ variable (w : v.Extension B)
 open scoped TensorProduct.RightActions in
 /-- The map `B ⊗ 𝓞_v → L_w` for `w` an extension of `v` given by the algebra maps. -/
 noncomputable def tensorAdicCompletionIntegersToAdicCompletion :
-    B ⊗[A] (adicCompletionIntegers K v) →ₐ[adicCompletionIntegers K v] adicCompletion L w.1 :=
+    B ⊗[A] (adicCompletionIntegers K v) →ₐ[adicCompletionIntegers K v] adicCompletion L w.val :=
   Pi.evalAlgHom _ _ w |>.comp (tensorAdicCompletionIntegersToPiRight K L B v)
 
 open scoped TensorProduct.RightActions in
 /-- The range of `adicCompletionIntegers.tensorToAdicCompletion` is `𝓞_w`. -/
 lemma tensorAdicCompletionIntegersToAdicCompletion_range_eq_integers [FiniteDimensional K L] :
     Set.range (w.tensorAdicCompletionIntegersToAdicCompletion K L B v) =
-      adicCompletionIntegers L w.1 := by
+      adicCompletionIntegers L w.val := by
   ext x
   have memrange := (range_baseChange_comp_tensorAdicCompletionTo_eq_pi K L B v)
   rw [Set.ext_iff] at memrange
@@ -634,13 +635,13 @@ open scoped TensorProduct.RightActions in
 -- reference to underlying fields being completed, but this is sufficient for our
 -- purposes.
 noncomputable instance (priority := 1001) [Module.Finite A B] [FiniteDimensional K L] :
-    Module.Finite (adicCompletionIntegers K v) (adicCompletionIntegers L w.1) := by
-  let integerSubmodule : Submodule (adicCompletionIntegers K v) (adicCompletion L w.1) :=
-    let : Algebra (v.adicCompletionIntegers K) (w.1.adicCompletionIntegers L).toSubring :=
-      inferInstanceAs (Algebra (adicCompletionIntegers K v) (adicCompletionIntegers L w.1))
-    have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.1)
-        (adicCompletion L w.1) := .of_algebraMap_smul fun _ _ ↦ rfl
-    (adicCompletionIntegers L w.1).toSubmodule.restrictScalars
+    Module.Finite (adicCompletionIntegers K v) (adicCompletionIntegers L w.val) := by
+  let integerSubmodule : Submodule (adicCompletionIntegers K v) (adicCompletion L w.val) :=
+    let : Algebra (v.adicCompletionIntegers K) (w.val.adicCompletionIntegers L).toSubring :=
+      inferInstanceAs (Algebra (adicCompletionIntegers K v) (adicCompletionIntegers L w.val))
+    have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.val)
+        (adicCompletion L w.val) := .of_algebraMap_smul fun _ _ ↦ rfl
+    (adicCompletionIntegers L w.val).toSubmodule.restrictScalars
       (adicCompletionIntegers K v)
   have heq : (w.tensorAdicCompletionIntegersToAdicCompletion K L B v).toLinearMap.range =
       integerSubmodule := by
@@ -669,28 +670,28 @@ lemma _root_.WithZero.ofAdd_neg_ofNat_pow (n : ℕ) :
 
 /-- The maximal ideal of `𝒪_w` lies over the maximal ideal of `𝒪_v`. -/
 lemma liesOver_completionIdeal :
-    (w.1.completionIdeal L).LiesOver (v.completionIdeal K) where
+    (w.val.completionIdeal L).LiesOver (v.completionIdeal K) where
   over := by
     rw [Ideal.under_def]
     ext x
     rw [Ideal.mem_comap, mem_completionIdeal_iff, mem_completionIdeal_iff,
       integer_algebraMap_apply, valued_adicCompletionSemialgHom K L, pow_lt_one_iff]
-    exact ramificationIdx_ne_zero A B (algebraMap_injective_of_field_isFractionRing A B K L) w.1
+    exact ramificationIdx_ne_zero A B (algebraMap_injective_of_field_isFractionRing A B K L) w.val
 
 /-- The local ramification index of `L_w/K_v` equals the global ramification index of `w/v`. -/
 theorem ramificationIdx_eq_ramificationIdx :
-    (w.1.completionIdeal L).ramificationIdx (v.adicCompletionIntegers K) =
-      w.1.asIdeal.ramificationIdx A := by
+    (w.val.completionIdeal L).ramificationIdx (v.adicCompletionIntegers K) =
+      w.val.asIdeal.ramificationIdx A := by
   have := liesOver_completionIdeal K L w
-  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.1)
-      (adicCompletion L w.1) := .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletion K v) (adicCompletion L w.1) :=
+  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.val)
+      (adicCompletion L w.val) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletion K v) (adicCompletion L w.val) :=
     .of_algebraMap_smul fun _ _ ↦ rfl
-  have : FaithfulSMul (adicCompletionIntegers K v) (adicCompletionIntegers L w.1) :=
-    FaithfulSMul.of_field_isFractionRing _ _ (adicCompletion K v) (adicCompletion L w.1)
+  have : FaithfulSMul (adicCompletionIntegers K v) (adicCompletionIntegers L w.val) :=
+    FaithfulSMul.of_field_isFractionRing _ _ (adicCompletion K v) (adicCompletion L w.val)
   -- `Ideal.ramificationIdx'` is the one characterised by `map p ≤ P ^ n` and `¬ map p ≤ P ^ (n+1)`,
   -- so we check that characterisation for the global ramification index of `w/v`.
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx (v.completionIdeal K) (w.1.completionIdeal L)
+  rw [← Ideal.ramificationIdx'_eq_ramificationIdx (v.completionIdeal K) (w.val.completionIdeal L)
       (v.completionIdeal_ne_bot K)]
   apply Ideal.ramificationIdx'_spec
   · rw [Ideal.map_le_iff_le_comap]
@@ -714,30 +715,30 @@ theorem ramificationIdx_eq_ramificationIdx :
 
 /-- The local inertia degree of `L_w/K_v` equals the global inertia degree of `w/v`. -/
 theorem inertiaDeg_eq_inertiaDeg :
-    w.1.asIdeal.inertiaDeg A =
-      Ideal.inertiaDeg (w.1.completionIdeal L) (v.adicCompletionIntegers K) :=
-  letI := Algebra.compHom (adicCompletionIntegers L w.1) (algebraMap A B)
-  have : IsScalarTower A B (adicCompletionIntegers L w.1) :=
+    w.val.asIdeal.inertiaDeg A =
+      Ideal.inertiaDeg (w.val.completionIdeal L) (v.adicCompletionIntegers K) :=
+  letI := Algebra.compHom (adicCompletionIntegers L w.val) (algebraMap A B)
+  have : IsScalarTower A B (adicCompletionIntegers L w.val) :=
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : IsScalarTower A (adicCompletionIntegers K v) (adicCompletionIntegers L w.1) := by
+  have : IsScalarTower A (adicCompletionIntegers K v) (adicCompletionIntegers L w.val) := by
     apply IsScalarTower.of_algebraMap_eq
     intro x
     ext
     rw [Algebra.compHom_algebraMap_eq, RingHom.coe_comp, Function.comp_apply,
       algebraMap_completionIntegers, integer_algebraMap_apply, algebraMap_completionIntegers,
-      IsScalarTower.algebraMap_apply B L (adicCompletion L w.1),
+      IsScalarTower.algebraMap_apply B L (adicCompletion L w.val),
       ← IsScalarTower.algebraMap_apply A B L, IsScalarTower.algebraMap_apply A K L]
     symm
     apply SemialgHom.commutes
   have := liesOver_completionIdeal K L w
   -- Both sides are computed by comparing them with the inertia degree of `𝔪_w` over `A`, using
   -- that inertia degrees are multiplicative in the towers `A ⊆ B ⊆ 𝒪_w` and `A ⊆ 𝒪_v ⊆ 𝒪_w`.
-  calc w.1.asIdeal.inertiaDeg A
-      = Ideal.inertiaDeg (w.1.completionIdeal L) A := by
-        rw [Ideal.inertiaDeg_tower w.1.asIdeal (w.1.completionIdeal L),
+  calc w.val.asIdeal.inertiaDeg A
+      = Ideal.inertiaDeg (w.val.completionIdeal L) A := by
+        rw [Ideal.inertiaDeg_tower w.val.asIdeal (w.val.completionIdeal L),
           inertiaDeg_asIdeal_completionIdeal, mul_one]
-    _ = Ideal.inertiaDeg (w.1.completionIdeal L) (v.adicCompletionIntegers K) := by
-        rw [Ideal.inertiaDeg_tower (v.completionIdeal K) (w.1.completionIdeal L),
+    _ = Ideal.inertiaDeg (w.val.completionIdeal L) (v.adicCompletionIntegers K) := by
+        rw [Ideal.inertiaDeg_tower (v.completionIdeal K) (w.val.completionIdeal L),
           inertiaDeg_asIdeal_completionIdeal, one_mul]
 
 -- We use Ideal.ramificationIdx_mul_inertiaDeg_eq_finrank_of_isLocalRing here to show this, but we
@@ -746,19 +747,19 @@ theorem inertiaDeg_eq_inertiaDeg :
 -- - equality holds for L/K if L is K-cartesian (Prop 3.6.2.4)
 -- - so for example if K is complete and discretely-valued (Cor 2.4.3.11).
 theorem ramificationIdx_mul_inertiaDeg_eq_finrank [FiniteDimensional K L] [Module.Finite A B] :
-    w.1.asIdeal.ramificationIdx A * w.1.asIdeal.inertiaDeg A =
-      Module.finrank (adicCompletion K v) (adicCompletion L w.1) := by
-  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.1)
-      (adicCompletion L w.1) := .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletion K v) (adicCompletion L w.1) :=
+    w.val.asIdeal.ramificationIdx A * w.val.asIdeal.inertiaDeg A =
+      Module.finrank (adicCompletion K v) (adicCompletion L w.val) := by
+  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletionIntegers L w.val)
+      (adicCompletion L w.val) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower (adicCompletionIntegers K v) (adicCompletion K v) (adicCompletion L w.val) :=
     .of_algebraMap_smul fun _ _ ↦ rfl
   -- should any of these be more global instances?
-  have : FaithfulSMul (adicCompletionIntegers K v) (adicCompletionIntegers L w.1) :=
-    FaithfulSMul.of_field_isFractionRing _ _ (adicCompletion K v) (adicCompletion L w.1)
+  have : FaithfulSMul (adicCompletionIntegers K v) (adicCompletionIntegers L w.val) :=
+    FaithfulSMul.of_field_isFractionRing _ _ (adicCompletion K v) (adicCompletion L w.val)
   rw [IsFractionRing.finrank_eq (adicCompletionIntegers K v) (adicCompletion K v)
-      (adicCompletionIntegers L w.1) (adicCompletion L w.1),
-    ← Ideal.ramificationIdx_mul_inertiaDeg_eq_finrank_of_isLocalRing (adicCompletionIntegers L w.1)
-      (p := v.completionIdeal K) (v.completionIdeal_ne_bot K),
+      (adicCompletionIntegers L w.val) (adicCompletion L w.val),
+    ← Ideal.ramificationIdx_mul_inertiaDeg_eq_finrank_of_isLocalRing
+      (adicCompletionIntegers L w.val) (p := v.completionIdeal K) (v.completionIdeal_ne_bot K),
     ramificationIdx_eq_ramificationIdx, inertiaDeg_eq_inertiaDeg K L w]
 
 end RamificationInertia
@@ -792,14 +793,14 @@ theorem baseChange_bijective : Function.Bijective (baseChange K L B v) := by
 
 /-- The L-algebra isomorphism `L ⊗[K] K_v ≅ ∏_{w|v} L_w`. -/
 noncomputable def baseChangeAlgEquiv :
-    L ⊗[K] v.adicCompletion K ≃ₐ[L] Π w : v.Extension B, w.1.adicCompletion L :=
+    L ⊗[K] v.adicCompletion K ≃ₐ[L] Π w : v.Extension B, w.val.adicCompletion L :=
   AlgEquiv.ofBijective (baseChange K L B v) <| baseChange_bijective K L B v
 
 set_option backward.isDefEq.respectTransparency false in
 open scoped TensorProduct.RightActions in
 /-- The continuous L-algebra isomorphism `L ⊗[K] K_v ≅ ∏_{w|v} L_w`. -/
 noncomputable def baseChangeContinuousAlgEquiv :
-    L ⊗[K] v.adicCompletion K ≃A[L] Π w : v.Extension B, w.1.adicCompletion L :=
+    L ⊗[K] v.adicCompletion K ≃A[L] Π w : v.Extension B, w.val.adicCompletion L :=
   have : IsBiscalar L (v.adicCompletion K) (baseChangeAlgEquiv K L B v).toAlgHom :=
     inferInstanceAs (IsBiscalar L (v.adicCompletion K) (baseChange K L B v))
   IsModuleTopology.continuousAlgEquivOfIsBiscalar (v.adicCompletion K)
@@ -807,7 +808,7 @@ noncomputable def baseChangeContinuousAlgEquiv :
 
 /-- The `B`-module isomorphism `B ⊗[A] K_v ≅ ∏_{w|v} L_w`. -/
 noncomputable def integerBaseChangeLinearEquiv :
-    B ⊗[A] v.adicCompletion K ≃ₗ[B] ∀ w : v.Extension B, w.1.adicCompletion L :=
+    B ⊗[A] v.adicCompletion K ≃ₗ[B] ∀ w : v.Extension B, w.val.adicCompletion L :=
   (linearEquivTensorProductModuleLeft A K L B (v.adicCompletion K)).symm.trans
     ((baseChangeAlgEquiv K L B v).toLinearEquiv.restrictScalars B)
 

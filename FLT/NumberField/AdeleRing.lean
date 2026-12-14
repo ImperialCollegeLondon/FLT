@@ -514,7 +514,7 @@ variable (K : Type*) [Field K] [NumberField K]
 
 namespace Rat.FiniteAdeleRing
 
-local instance {p : Nat.Primes} : Fact p.1.Prime := ⟨p.2⟩
+local instance {p : Nat.Primes} : Fact p.val.Prime := ⟨p.property⟩
 
 -- shortcut for next declaration, needed after mathlib#34045
 variable (i : HeightOneSpectrum (𝓞 ℚ)) in
@@ -681,7 +681,7 @@ lemma Rat.AdeleRing.mem_fundamentalDomain (a : AdeleRing (𝓞 ℚ) ℚ) :
       rfl
     · rw [map_sub, ← add_sub_assoc]
       refine sub_mem ?_ (coe_algebraMap_mem (𝓞 ℚ) ℚ p r)
-      convert! (f p).2
+      convert! (f p).property
       rw [RestrictedProduct.ext_iff] at hf
       convert! (hf p).symm
       rw [map_neg, ← sub_eq_add_neg, Eq.comm]
@@ -706,11 +706,11 @@ lemma Rat.AdeleRing.fundamentalDomain_traversal {a b : AdeleRing (𝓞 ℚ) ℚ}
     · obtain ⟨x, hx⟩ := (Set.mem_prod.1 hb).2
       change b.2 v ∈ _
       rw [← hx]
-      exact (x v).2
+      exact (x v).property
     · obtain ⟨x, hx⟩ := (Set.mem_prod.1 ha).2
       change a.2 v ∈ _
       rw [← hx]
-      exact (x v).2
+      exact (x v).property
   · intro v
     apply_fun RingHom.fst (InfiniteAdeleRing ℚ) _ at hq
     rw [map_add, ← eq_sub_iff_add_eq] at hq
@@ -759,7 +759,7 @@ theorem Rat.AdeleRing.isAddFundamentalDomain :
         -- a tactic should do this dumb calculation
         refine ⟨?_, ?_⟩
         · rintro ⟨f, rfl⟩ v
-          exact (f v).2
+          exact (f v).property
         · intro h
           use fun v ↦ ⟨x v, h v⟩
           rfl

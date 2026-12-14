@@ -268,7 +268,7 @@ noncomputable def preweight.fdRep (n : ℕ) (w : preweight n) :
   V := FGModuleCat.of ℂ (Fin w.d → ℂ)
   ρ := {
     toFun := fun A ↦ .of <| FGModuleCat.ofHom {
-      toFun := fun x ↦ (w.rho A).1 *ᵥ x
+      toFun := fun x ↦ (w.rho A).val *ᵥ x
       map_add' := fun _ _ ↦ Matrix.mulVec_add ..
       map_smul' := fun _ _ ↦ by simpa using Matrix.mulVec_smul .. }
     map_one' := by aesop

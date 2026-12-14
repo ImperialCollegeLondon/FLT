@@ -138,12 +138,12 @@ noncomputable def localUnit {v : HeightOneSpectrum A} (α : (v.adicCompletion K)
 
 lemma localUnit_eval_of_eq {v : HeightOneSpectrum A} (α : (v.adicCompletion K)ˣ)
     [DecidableEq (HeightOneSpectrum A)] :
-    (localUnit K α).1 v = α := by
+    (localUnit K α).val v = α := by
   simp [localUnit]
 
 lemma localUnit_eval_of_ne {v : HeightOneSpectrum A} (α : (v.adicCompletion K)ˣ)
     [DecidableEq (HeightOneSpectrum A)] (w : HeightOneSpectrum A) (hw : w ≠ v) :
-    (localUnit K α).1 w = 1 := by
+    (localUnit K α).val w = 1 := by
   simp [localUnit, hw]
 
 end FiniteAdeleRing

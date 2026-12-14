@@ -75,7 +75,7 @@ private lemma monomial_mem (s : Finset R) {n : ℕ} (a : Sym {x // x ∈ s} n) :
       x ∈ Ideal.span (s : Set R) := by
     intro x hx
     obtain ⟨y, _, rfl⟩ := Multiset.mem_map.mp hx
-    exact Ideal.subset_span (Finset.mem_coe.mpr y.2)
+    exact Ideal.subset_span (Finset.mem_coe.mpr y.property)
   have h := multiset_prod_mem_pow hmem
   rwa [Multiset.card_map, Sym.card_coe] at h
 
@@ -130,7 +130,7 @@ private lemma length_span_range_le {M : Type*} [AddCommGroup M] [Module R M]
   have hfsurj : Function.Surjective f := by
     intro y
     have hy : (y : M) ∈ LinearMap.range (Fintype.linearCombination R w) := by
-      rw [Fintype.range_linearCombination R w]; exact y.2
+      rw [Fintype.range_linearCombination R w]; exact y.property
     obtain ⟨c, hc⟩ := hy
     exact ⟨c, Subtype.ext hc⟩
   have hg : Function.Surjective (Submodule.liftQ _ f hker) := by

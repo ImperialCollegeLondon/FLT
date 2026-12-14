@@ -25,7 +25,7 @@ variable (R K : Type*) [CommRing R] [Field K] [IsDedekindDomain R] [Algebra R K]
   [IsFractionRing R K]
 
 lemma prop (x : FiniteAdeleRing R K) :
-    ∀ᶠ v in .cofinite, x v ∈ v.adicCompletionIntegers K := x.2
+    ∀ᶠ v in .cofinite, x v ∈ v.adicCompletionIntegers K := x.property
 
 /-- The structure map `Π 𝒪ᵥ → 𝔸ᶠ` as a ring hom. -/
 noncomputable abbrev structureMap :
@@ -194,8 +194,8 @@ lemma singleContinuousAlgebraMap_comp_evalContinuousLinearMap (j : HeightOneSpec
 variable {R K} in
 set_option backward.isDefEq.respectTransparency false in
 lemma exists_mul_mem_integralAdeles (x : 𝔸ᶠ[R, K]) :
-    ∃ a : 𝔸ᶠ[R, K]ˣ, a.1 ∈ FiniteAdeleRing.integralAdeles R K ∧
-      a * x ∈ FiniteAdeleRing.integralAdeles R K ∧ Set.Finite {x | a.1 x ≠ 1} := by
+    ∃ a : 𝔸ᶠ[R, K]ˣ, a.val ∈ FiniteAdeleRing.integralAdeles R K ∧
+      a * x ∈ FiniteAdeleRing.integralAdeles R K ∧ Set.Finite {x | a.val x ≠ 1} := by
   classical
   choose a b hb hab using fun (v : HeightOneSpectrum R) ↦
     IsFractionRing.div_surjective (v.adicCompletionIntegers K) (x v)

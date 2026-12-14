@@ -61,7 +61,7 @@ def ValuativeRel.integerBallIdeal (γ : (ValueGroupWithZero K)ˣ) :
     calc valuation K ((r • x : (valuation K).integer) : K)
         = valuation K (r : K) * valuation K (x : K) := by
           rw [show ((r • x : (valuation K).integer) : K) = (r : K) * (x : K) from rfl, map_mul]
-      _ ≤ 1 * valuation K (x : K) := mul_le_mul_left r.2 _
+      _ ≤ 1 * valuation K (x : K) := mul_le_mul_left r.property _
       _ = valuation K (x : K) := one_mul _
       _ < γ := hx
 

@@ -38,10 +38,10 @@ instance : CoeOut (InverseLimit G f) ((i : ι) → G i) where
   coe x := x.val
 
 @[simp]
-lemma prop : ∀ (i j : _) (h : i ≤ j), f i j h (x.1 j) = x.1 i := x.2
+lemma prop : ∀ (i j : _) (h : i ≤ j), f i j h (x.val j) = x.val i := x.property
 
 @[ext]
-lemma ext_lemma (h : ∀ i, x.1 i = y.1 i) : x = y := by
+lemma ext_lemma (h : ∀ i, x.val i = y.val i) : x = y := by
   simp only [InverseLimit_def]
   ext i
   exact h i
@@ -55,7 +55,7 @@ variable [∀ i j h, OneHomClass (T h) (G j) (G i)]
 @[to_additive] instance instOne : One (InverseLimit G f) where
   one := ⟨fun _ ↦ 1, by simp⟩
 
-@[to_additive (attr := simp)] theorem one_def : (1 : InverseLimit G f).1 = 1 := rfl
+@[to_additive (attr := simp)] theorem one_def : (1 : InverseLimit G f).val = 1 := rfl
 
 end ZeroOne
 
@@ -63,10 +63,10 @@ section AddMul
 variable [∀ i, Mul (G i)] [∀ i j h, MulHomClass (T h) (G j) (G i)]
 
 @[to_additive] instance : Mul (InverseLimit G f) where
-  mul x y := ⟨fun (i : ι) ↦ (x.1 i) * (y.1 i), by simp⟩
+  mul x y := ⟨fun (i : ι) ↦ (x.val i) * (y.val i), by simp⟩
 
 @[to_additive (attr := simp)] theorem mul_def :
-    (x * y).1 = (x.1 * y.1) := rfl
+    (x * y).val = (x.val * y.val) := rfl
 
 end AddMul
 
@@ -86,9 +86,9 @@ section SMul
 variable [∀ i, SMul R (G i)] [∀ i j h, MulActionHomClass (T h) R (G j) (G i)]
 
 @[to_additive] instance : SMul R (InverseLimit G f) where
-  smul r x := ⟨fun (i : ι) ↦ (r • (x.1 i)), by simp⟩
+  smul r x := ⟨fun (i : ι) ↦ (r • (x.val i)), by simp⟩
 
-@[to_additive (attr := simp)] theorem smul_def (r : R) : (r • x).1 = (r • x.1) := rfl
+@[to_additive (attr := simp)] theorem smul_def (r : R) : (r • x).val = (r • x.val) := rfl
 
 end SMul
 
@@ -110,11 +110,11 @@ variable [instMonoidG : ∀ i, Monoid (G i)] [∀ i j h, MonoidHomClass (T h) (G
 @[to_additive] instance : Monoid (InverseLimit G f) where
   one_mul := one_mul
   mul_one := mul_one
-  npow n x := ⟨x.1 ^ n, by simp⟩
+  npow n x := ⟨x.val ^ n, by simp⟩
   npow_zero x := by simp_rw [HPow.hPow, Pow.pow]; ext i; simp
-  npow_succ n x := by ext i; simp only [mul_def]; exact pow_succ (x.1 i) n
+  npow_succ n x := by ext i; simp only [mul_def]; exact pow_succ (x.val i) n
 
-@[to_additive (attr := simp)] theorem npow_def (n : ℕ) : (x ^ n).1 = (x.1 ^ n) := rfl
+@[to_additive (attr := simp)] theorem npow_def (n : ℕ) : (x ^ n).val = (x.val ^ n) := rfl
 
 end Monoid
 
@@ -128,7 +128,7 @@ variable [instGroupG : ∀ i, Group (G i)] [∀ i j h, MonoidHomClass (T h) (G j
 set_option backward.isDefEq.respectTransparency.types false in
 @[to_additive] instance : Group (InverseLimit G f) where
   inv x := ⟨x⁻¹, by simp⟩
-  div a b := ⟨a.1 / b.1, by simp⟩
+  div a b := ⟨a.val / b.val, by simp⟩
   zpow n x := ⟨x^n, by simp⟩
   div_eq_mul_inv a b := by
     ext i
@@ -137,17 +137,17 @@ set_option backward.isDefEq.respectTransparency.types false in
   zpow_succ' n x := by
     ext i
     rw [mul_def]
-    exact (instGroupG i).zpow_succ' n (x.1 i)
+    exact (instGroupG i).zpow_succ' n (x.val i)
   zpow_neg' n x := by
     ext i
-    exact (instGroupG i).zpow_neg' n (x.1 i)
+    exact (instGroupG i).zpow_neg' n (x.val i)
   inv_mul_cancel a := by ext i; simp
 
-@[to_additive (attr := simp)] theorem inv_def : x⁻¹.1 = x.1⁻¹ := rfl
+@[to_additive (attr := simp)] theorem inv_def : x⁻¹.val = x.val⁻¹ := rfl
 
-@[to_additive (attr := simp)] theorem div_def : (x / y).1 = (x.1 / y.1) := rfl
+@[to_additive (attr := simp)] theorem div_def : (x / y).val = (x.val / y.val) := rfl
 
-@[to_additive (attr := simp)] theorem zpow_def (n : ℤ) : (x ^ n).1 = (x.1 ^ n) := rfl
+@[to_additive (attr := simp)] theorem zpow_def (n : ℤ) : (x ^ n).val = (x.val ^ n) := rfl
 
 end Group
 
@@ -172,7 +172,7 @@ instance : MulZeroOneClass (InverseLimit G f) where
 instance [Nontrivial ι] [∀ i, Nontrivial (G i)] : Nontrivial (InverseLimit G f) where
   exists_pair_ne := ⟨0, 1, by
     intro h
-    have hh (i) : (0 : InverseLimit G f).1 i = (1 : InverseLimit G f).1 i := by rw [h]
+    have hh (i) : (0 : InverseLimit G f).val i = (1 : InverseLimit G f).val i := by rw [h]
     simp at hh
   ⟩
 
@@ -200,25 +200,25 @@ variable [instGroupWithZeroG : ∀ i, GroupWithZero (G i)]
   [∀ i j h, MonoidWithZeroHomClass (T h) (G j) (G i)]
 
 instance : DivInvMonoid (InverseLimit G f) where
-  inv x := ⟨x.1⁻¹, by simp⟩
-  div x y := ⟨x.1 / y.1, by simp⟩
-  zpow n x := ⟨x.1 ^ n, by simp⟩
+  inv x := ⟨x.val⁻¹, by simp⟩
+  div x y := ⟨x.val / y.val, by simp⟩
+  zpow n x := ⟨x.val ^ n, by simp⟩
   div_eq_mul_inv x y := by
     ext i
     exact div_eq_mul_inv ..
   zpow_zero' x := by simp_rw [HPow.hPow, Pow.pow, zpow_zero]; rfl
   zpow_succ' n x := by
     ext i
-    exact (instGroupWithZeroG i).zpow_succ' n (x.1 i)
+    exact (instGroupWithZeroG i).zpow_succ' n (x.val i)
   zpow_neg' n x := by
     ext i
-    exact (instGroupWithZeroG i).zpow_neg' n (x.1 i)
+    exact (instGroupWithZeroG i).zpow_neg' n (x.val i)
 
-@[simp] theorem inv₀_def : x⁻¹.1 = x.1⁻¹ := rfl
+@[simp] theorem inv₀_def : x⁻¹.val = x.val⁻¹ := rfl
 
-@[simp] theorem div₀_def : (x / y).1 = (x.1 / y.1) := rfl
+@[simp] theorem div₀_def : (x / y).val = (x.val / y.val) := rfl
 
-@[simp] theorem zpow₀_def (n : ℤ) : (x ^ n).1 = (x.1 ^ n) := rfl
+@[simp] theorem zpow₀_def (n : ℤ) : (x ^ n).val = (x.val ^ n) := rfl
 
 end GroupWithZero
 
@@ -243,7 +243,7 @@ instance : AddMonoidWithOne (InverseLimit G f) where
   one := ⟨1, by intros; simp⟩
 
 @[simp] theorem natCast_def (n : ℕ) :
-    (n : InverseLimit G f).1 = n := rfl
+    (n : InverseLimit G f).val = n := rfl
 
 end AddMonoidWithOne
 
@@ -264,7 +264,7 @@ instance : AddGroupWithOne (InverseLimit G f) where
   natCast_succ := Nat.cast_succ
 
 theorem intCast_def (n : ℤ) :
-    (n : InverseLimit G f).1 i = n := rfl
+    (n : InverseLimit G f).val i = n := rfl
 
 end AddGroupWithOne
 
@@ -385,9 +385,9 @@ variable (G f) in
 monoid homomorphism see `toComponentMonoidHom`, for the ring homomorphism see `toComponentRingHom`
 and for the linear map see `toComponentLinearMap`.
 -/
-def toComponent (i : ι) : InverseLimit G f → G i := fun (z : InverseLimit G f) ↦ z.1 i
+def toComponent (i : ι) : InverseLimit G f → G i := fun (z : InverseLimit G f) ↦ z.val i
 
-lemma toComponent_def : toComponent G f i = fun (z : InverseLimit G f) ↦ z.1 i := rfl
+lemma toComponent_def : toComponent G f i = fun (z : InverseLimit G f) ↦ z.val i := rfl
 
 variable (G f) in
 /--

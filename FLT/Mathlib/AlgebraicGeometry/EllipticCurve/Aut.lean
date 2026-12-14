@@ -156,7 +156,7 @@ def autGroupMulEquiv [DecidableEq K] [E.IsElliptic] (hj₀ : E.j ≠ 0) (hj₁�
   mulEquivMultiplicativeZModTwo ⟨E.negVariableChange, E.negVariableChange_smul_self⟩
     (fun h ↦ E.negVariableChange_ne_one (congrArg Subtype.val h))
     fun C ↦ (E.eq_one_or_eq_negVariableChange_of_smul_eq hj₀ hj₁₇₂₈
-      (E.mem_autGroup.mp C.2)).imp Subtype.ext Subtype.ext
+      (E.mem_autGroup.mp C.property)).imp Subtype.ext Subtype.ext
 
 end WeierstrassCurve
 

@@ -112,7 +112,7 @@ theorem dihedralRecognition (G : Type*) [Group G] [Fintype G] (n : ℕ) (hn : n 
   have ha2 : a ^ 2 = 1 := by rw [← pow_orderOf_eq_one a, h_invol a ha]
   obtain ⟨b', hb'⟩ := hH_cyclic.exists_generator
   let b := (b' : G)
-  have hb_mem : b ∈ H := b'.2
+  have hb_mem : b ∈ H := b'.property
 
   have hb_order : orderOf b = n := by
     rw [← hH_card, ← orderOf_eq_card_of_forall_mem_zpowers hb']
@@ -556,7 +556,7 @@ lemma card_sylow3_of_non_normal_order3 (G : Type*) [Group G] [Fintype G]
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
 
     have hk1 : k = 1 := by
-      have h1 : 3 ^ k ∣ 12 := by rw [← hk, ← hN]; exact P.1.card_subgroup_dvd_card
+      have h1 : 3 ^ k ∣ 12 := by rw [← hk, ← hN]; exact P.toSubgroup.card_subgroup_dvd_card
 
       have h_le_two : k ≤ 2 := by
         by_contra! hc
@@ -704,7 +704,7 @@ lemma center_eq_bot_of_hasCyclicPartition (G : Type*) [Group G] [Fintype G] (N :
 
   have h_card_norm : Nat.card (Subgroup.normalizer (SetLike.coe Hi)) = N := by
     rw [h_norm_top, ← hN]
-    exact Nat.card_congr ⟨fun x ↦ x.1, fun x ↦ ⟨x, trivial⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+    exact Nat.card_congr ⟨fun x ↦ x.val, fun x ↦ ⟨x, trivial⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
   obtain ⟨Hi', hHi'_eq, _, _, hHi'_norm_card⟩ := hH_ex i
   have h_lt : (configs.get i).f * (configs.get i).d < N := h_small _ (List.get_mem configs i)
   rw [← hHi'_norm_card, ← Option.some_inj.mp (hHi_eq.symm.trans hHi'_eq), h_card_norm] at h_lt
@@ -1118,10 +1118,10 @@ lemma exists_orderOf_15_of_card_15 (H : Type*) [Group H] [Fintype H]
       rw [← Subgroup.mem_bot, ← h_bot, Subgroup.mem_inf]
       exact ⟨(show (p':H) * ((q':H) * (p':H)⁻¹ * (q':H)⁻¹) = (p':H) * q' * (p':H)⁻¹ * (q':H)⁻¹ by
         group) ▸
-              P.mul_mem p'.2 (hP_norm.conj_mem (p':H)⁻¹ (P.inv_mem p'.2) (q':H)),
+              P.mul_mem p'.property (hP_norm.conj_mem (p':H)⁻¹ (P.inv_mem p'.property) (q':H)),
             (show ((p':H) * q' * (p':H)⁻¹) * (q':H)⁻¹ = (p':H) * q' * (p':H)⁻¹ * (q':H)⁻¹ by group)
                 ▸
-              Q.mul_mem (hQ_norm.conj_mem (q':H) q'.2 (p':H)) (Q.inv_mem q'.2)⟩
+              Q.mul_mem (hQ_norm.conj_mem (q':H) q'.property (p':H)) (Q.inv_mem q'.property)⟩
     rw [commute_iff_eq]
     calc (p' : H) * q'
       _ = ((p' : H) * q' * (p' : H)⁻¹ * (q' : H)⁻¹) * ((q' : H) * (p' : H)) := by group
@@ -1388,8 +1388,8 @@ lemma card_sylow2_ne_one_of_simple_60 (G : Type*) [Group G] [Fintype G]
   rcases hP_normal.eq_bot_or_eq_top with h_bot | h_top
 
   · rw [h_bot,
-      Nat.card_eq_one_iff_unique.mpr ⟨⟨fun x y ↦ Subtype.ext (by rw [Subgroup.mem_bot.mp x.2,
-          Subgroup.mem_bot.mp y.2])⟩, ⟨1, Subgroup.one_mem ⊥⟩⟩] at hP_card
+      Nat.card_eq_one_iff_unique.mpr ⟨⟨fun x y ↦ Subtype.ext (by rw [Subgroup.mem_bot.mp x.property,
+          Subgroup.mem_bot.mp y.property])⟩, ⟨1, Subgroup.one_mem ⊥⟩⟩] at hP_card
     omega
 
   · rw [h_top, Nat.card_congr ⟨Subtype.val, fun g ↦ ⟨g, Subgroup.mem_top g⟩, fun _ ↦ rfl,
@@ -1439,8 +1439,8 @@ lemma card_sylow2_eq_five_of_simple_60 (G : Type*) [Group G] [Fintype G]
     obtain ⟨K, hK_normal, hK_card⟩ := exists_normal_complement_of_sylow2_15 G hN hn
     rcases hK_normal.eq_bot_or_eq_top with rfl | rfl
 
-    · rw [Nat.card_eq_one_iff_unique.mpr ⟨⟨fun x y ↦ Subtype.ext (by rw [Subgroup.mem_bot.mp x.2,
-        Subgroup.mem_bot.mp y.2])⟩, ⟨1, Subgroup.one_mem ⊥⟩⟩] at hK_card
+    · rw [Nat.card_eq_one_iff_unique.mpr ⟨⟨fun x y ↦ Subtype.ext (by rw [Subgroup.mem_bot.mp x.property,
+        Subgroup.mem_bot.mp y.property])⟩, ⟨1, Subgroup.one_mem ⊥⟩⟩] at hK_card
       omega
 
     · rw [Nat.card_congr ⟨Subtype.val, fun g ↦ ⟨g, Subgroup.mem_top g⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,

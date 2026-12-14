@@ -38,7 +38,7 @@ instance : Nonempty 𝓕.setsᵒᵈ := ⟨⊤, by simp⟩
 variable {R : ι → Type*} {A : ι → Type*} [Π i, SetLike (A i) (R i)] {C : Π i, A i}
 
 instance instDirectedSystem :
-    DirectedSystem (fun (S : 𝓕.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.1])
+    DirectedSystem (fun (S : 𝓕.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.val])
       (fun _ _ h ↦ RestrictedProduct.inclusion _ _ <| monotone_principal h) where
   map_self _ _ := rfl
   map_map _ _ _ _ _ _ := rfl
@@ -55,7 +55,7 @@ variable {A : Type*} [CommRing A] {ι : Type*} {R : ι → Type*} {ℱ : Filter 
 
 open Set Filter RestrictedProduct
 
-instance : DirectedSystem (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.1])
+instance : DirectedSystem (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.val])
     fun _ _ h ↦ (inclusionLinearMap A R C <| monotone_principal h) :=
   RestrictedProduct.instDirectedSystem
 
@@ -87,7 +87,7 @@ instance instIsDirectLimit {I : Type*} [Preorder I] [Nonempty I] [IsDirected I (
     injection hmij
   surj r := by
     dsimp [inclusionLinearMap]
-    have : { i : ι | r.1 i ∈ (C i : Set (R i)) } ∈ (iInf 𝓖) := hℱ ▸ r.property
+    have : { i : ι | r.val i ∈ (C i : Set (R i)) } ∈ (iInf 𝓖) := hℱ ▸ r.property
     obtain ⟨j, hj⟩ := (Filter.mem_iInf_of_directed h𝓖.directed_ge _).mp this
     use j
     apply RestrictedProduct.exists_inclusion_eq_of_eventually _ _ _ hj
@@ -97,11 +97,11 @@ instance instIsDirectLimit {I : Type*} [Preorder I] [Nonempty I] [IsDirected I (
     dsimp [inclusionLinearMap, RestrictedProduct.inclusion, RestrictedProduct.inclusion]
     exact Subtype.ext rfl
 
-instance instIsDirectLimit' : IsDirectLimit (M := fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.1])
+instance instIsDirectLimit' : IsDirectLimit (M := fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [R i, C i]_[𝓟 S.val])
     ((fun _ _ h ↦ inclusionLinearMap A R C <| monotone_principal h))
-    (fun S ↦ inclusionLinearMap A R C <| Filter.le_principal_iff.2 S.2) := by
+    (fun S ↦ inclusionLinearMap A R C <| Filter.le_principal_iff.2 S.property) := by
   apply instIsDirectLimit
   exact eq_iInf_of_mem_iff_exists_mem (fun {s} ↦ ⟨fun h ↦ ⟨⟨s, h⟩, subset_refl s⟩,
-    fun ⟨i, hi⟩ ↦ Filter.mem_of_superset i.2 hi⟩)
+    fun ⟨i, hi⟩ ↦ Filter.mem_of_superset i.property hi⟩)
 
 end RestrictedProduct

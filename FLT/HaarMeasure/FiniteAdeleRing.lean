@@ -50,7 +50,7 @@ lemma modularCharacter_eq [∀ i, IsTopologicalGroup (G i)] [∀ i, LocallyCompa
   simp only [modularCharacter_eq_mulEquivHaarChar]
   convert mulEquivHaarChar_restrictedProductCongrRight (C := C)
     (fun i ↦ MulDistribMulAction.toContinuousMulEquiv (ConjAct.toConjAct (g i)) _) (by
-    filter_upwards [g.2] with i (hi : g i ∈ C i)
+    filter_upwards [g.property] with i (hi : g i ∈ C i)
     refine (MulDistribMulAction.toContinuousMulEquiv (ConjAct.toConjAct (g i)) _).bijOn fun a ↦ ?_
     simp [ConjAct.smul_def, hi, Subgroup.mul_mem_cancel_left, Subgroup.mul_mem_cancel_right])
   ext a i

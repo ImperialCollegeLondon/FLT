@@ -76,7 +76,7 @@ lemma mk_count_factors_map
       rw [Associates.factors_self this, Associates.count_some this]
       simp only [Multiset.nodup_singleton, Multiset.mem_singleton, Multiset.count_eq_one_of_mem,
         mul_one]
-      rw [Ideal.count_associates_factors_eq hp_bot' w.2 w.3]
+      rw [Ideal.count_associates_factors_eq hp_bot' w.isPrime w.ne_bot]
       exact (Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count _ _ hp_bot').symm
     · have : (Associates.mk (under A w).asIdeal).count (Associates.mk p).factors = 0 :=
         Associates.count_eq_zero_of_ne (associates_irreducible _)
@@ -87,15 +87,15 @@ lemma mk_count_factors_map
       rw [eq_comm, ← ne_eq, Associates.count_ne_zero_iff_dvd hp_bot' (irreducible w),
         Ideal.dvd_iff_le, Ideal.map_le_iff_le_comap] at H
       apply hw (((Ideal.isPrime_of_prime hp).isMaximal hp_bot).eq_of_le
-        (under A w).2.ne_top H).symm
+        (under A w).isPrime.ne_top H).symm
 
 lemma ramificationIdx_ne_zero (hAB : Function.Injective (algebraMap A B))
     (w : HeightOneSpectrum B) :
     w.asIdeal.ramificationIdx A ≠ 0 := by
   have hbot : Ideal.map (algebraMap A B) (under A w).asIdeal ≠ ⊥ :=
-    (Ideal.map_eq_bot_iff_of_injective hAB).not.mpr (under A w).3
+    (Ideal.map_eq_bot_iff_of_injective hAB).not.mpr (under A w).ne_bot
   rw [← Ideal.ramificationIdx'_eq_ramificationIdx' (under A w).asIdeal w.asIdeal hbot]
-  exact Ideal.IsDedekindDomain.ramificationIdx'_ne_zero hbot w.2 Ideal.map_comap_le
+  exact Ideal.IsDedekindDomain.ramificationIdx'_ne_zero hbot w.isPrime Ideal.map_comap_le
 
 /-- If w | v then for a ∈ A we have w(a)=v(a)^e where e is the ramification index. -/
 lemma intValuation_comap (hAB : Function.Injective (algebraMap A B))
@@ -173,16 +173,16 @@ omit [IsIntegralClosure B A L] in
 /-- The primes of `B` extending `v` are precisely the primes of `B` lying over `v.asIdeal`. -/
 noncomputable def Extension.equivPrimesOver : Extension B v ≃ v.asIdeal.primesOver B :=
   have := isTorsionFree A K L B
-  { toFun w := ⟨w.1.asIdeal, w.1.isPrime, by obtain ⟨w, rfl⟩ := w; infer_instance⟩
-    invFun Q := ⟨⟨Q.1, Q.2.1, Ideal.ne_bot_of_mem_primesOver v.ne_bot Q.2⟩,
-      HeightOneSpectrum.ext Q.2.2.over.symm⟩
+  { toFun w := ⟨w.val.asIdeal, w.val.isPrime, by obtain ⟨w, rfl⟩ := w; infer_instance⟩
+    invFun Q := ⟨⟨Q.val, Q.property.1, Ideal.ne_bot_of_mem_primesOver v.ne_bot Q.property⟩,
+      HeightOneSpectrum.ext Q.property.2.over.symm⟩
     left_inv _ := Subtype.ext (HeightOneSpectrum.ext rfl)
     right_inv _ := Subtype.ext rfl }
 
 omit [IsIntegralClosure B A L] [IsFractionRing B L] in
 @[simp]
 lemma Extension.equivPrimesOver_apply (w : Extension B v) :
-    (Extension.equivPrimesOver A K L B v w : Ideal B) = w.1.asIdeal :=
+    (Extension.equivPrimesOver A K L B v w : Ideal B) = w.val.asIdeal :=
   rfl
 
 omit [IsIntegralClosure B A L] in

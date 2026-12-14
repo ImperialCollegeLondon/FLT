@@ -337,7 +337,7 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
           (QuotientGroup.mk g'' : PGLOf (K p)) = (g : PGLOf (K p)) → g''.val.mulVec y.rep = y.rep → g'' = g' :=
             by
     intro g
-    obtain ⟨g', ⟨h1, h2⟩, h3⟩ := exists_unique_normalizedLift p (g : PGLOf (K p)) y g.2.2
+    obtain ⟨g', ⟨h1, h2⟩, h3⟩ := exists_unique_normalizedLift p (g : PGLOf (K p)) y g.property.2
     exact ⟨g', h1, h2, fun g'' h1' h2' ↦ h3 g'' ⟨h1', h2'⟩⟩
   choose f hf_mk hf_y hf_uniq using h_norm
 
@@ -347,7 +347,7 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
 
     have h_fix : (QuotientGroup.mk (f g) : PGLOf (K p)) • Projectivization.mk (K p) x.rep x.rep_ne_zero =
         Projectivization.mk (K p) x.rep x.rep_ne_zero := by
-      rw [Projectivization.mk_rep x, hf_mk, g.2.1]
+      rw [Projectivization.mk_rep x, hf_mk, g.property.1]
     change Projectivization.mk (K p)
         ((f g).val.mulVec x.rep) _ = Projectivization.mk (K p) x.rep x.rep_ne_zero at h_fix
     rw [Projectivization.mk_eq_mk_iff] at h_fix
@@ -444,7 +444,7 @@ lemma normalizer_permutes_pair (G : Subgroup (PGLOf (K p))) [Fintype G]
 
   have h_fix_set : fixedPoints p (g : G).val = {x, y} :=
     fixedPoints_determined p G hG_tame (g : G).val (g : G).property
-      (fun h ↦ hg_ne (Subtype.ext (Subtype.ext h))) x y hxy g.2.1 g.2.2
+      (fun h ↦ hg_ne (Subtype.ext (Subtype.ext h))) x y hxy g.property.1 g.property.2
   have hn_mem := (Subgroup.mem_normalizer_iff.mp n.property (g : G)).mp g.property
 
   have h_prop {z : ProjectiveLine p} (hz : (((n : G) * (g : G) * (n : G)⁻¹ : G) : PGLOf (K p)) • z = z) :

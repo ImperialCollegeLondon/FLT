@@ -87,10 +87,10 @@ theorem SL2.closure_elementary_eq_top :
   have h12 : ∀ x, SL2.E12 F x ∈ H := fun x ↦ Subgroup.subset_closure (Or.inl ⟨x, rfl⟩)
   have h21 : ∀ x, SL2.E21 F x ∈ H := fun x ↦ Subgroup.subset_closure (Or.inr ⟨x, rfl⟩)
 
-  have step : ∀ (M : Matrix.SpecialLinearGroup (Fin 2) F), M.1 1 0 ≠ 0 → M ∈ H := by
+  have step : ∀ (M : Matrix.SpecialLinearGroup (Fin 2) F), M.val 1 0 ≠ 0 → M ∈ H := by
     intro M hM
-    have eq_M : M = SL2.E12 F ((M.1 0 0 - 1) / M.1 1 0) * SL2.E21 F (M.1 1 0) *
-        SL2.E12 F ((M.1 1 1 - 1) / M.1 1 0) := by
+    have eq_M : M = SL2.E12 F ((M.val 0 0 - 1) / M.val 1 0) * SL2.E21 F (M.val 1 0) *
+        SL2.E12 F ((M.val 1 1 - 1) / M.val 1 0) := by
       ext i j
       match i, j with
       | 0, 0 =>
@@ -104,13 +104,13 @@ theorem SL2.closure_elementary_eq_top :
           Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, mul_one,
           one_mul, zero_add, SL2.E12, SL2.E21]
         rw [div_mul_cancel₀ _ hM, ← mul_div_assoc, ← add_div]
-        rw [show (1 + (M.1 0 0 - 1)) * (M.1 1 1 - 1) + (M.1 0 0 - 1) = M.1 0 1 * M.1 1 0 by
+        rw [show (1 + (M.val 0 0 - 1)) * (M.val 1 1 - 1) + (M.val 0 0 - 1) = M.val 0 1 * M.val 1 0 by
           have hd := M.property
           rw [Matrix.det_fin_two] at hd
-          calc (1 + (M.1 0 0 - 1)) * (M.1 1 1 - 1) + (M.1 0 0 - 1)
-              = M.1 0 0 * M.1 1 1 - 1 := by ring
-            _ = M.1 0 0 * M.1 1 1 - (M.1 0 0 * M.1 1 1 - M.1 0 1 * M.1 1 0) := by rw [hd]
-            _ = M.1 0 1 * M.1 1 0 := by ring]
+          calc (1 + (M.val 0 0 - 1)) * (M.val 1 1 - 1) + (M.val 0 0 - 1)
+              = M.val 0 0 * M.val 1 1 - 1 := by ring
+            _ = M.val 0 0 * M.val 1 1 - (M.val 0 0 * M.val 1 1 - M.val 0 1 * M.val 1 0) := by rw [hd]
+            _ = M.val 0 1 * M.val 1 0 := by ring]
         rw [mul_div_cancel_right₀ _ hM]
       | 1, 0 =>
         simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
@@ -120,12 +120,12 @@ theorem SL2.closure_elementary_eq_top :
         simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
           Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul,
           mul_one, one_mul, zero_add, SL2.E12, SL2.E21]
-        rw [mul_comm (M.1 1 0) ((M.1 1 1 - 1) / M.1 1 0), div_mul_cancel₀ _ hM]
+        rw [mul_comm (M.val 1 0) ((M.val 1 1 - 1) / M.val 1 0), div_mul_cancel₀ _ hM]
         ring
     rw [eq_M]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (h12 _) (h21 _)) (h12 _)
 
-  by_cases hg : g.1 1 0 = 0
+  by_cases hg : g.val 1 0 = 0
   · refine (inv_mul_cancel_left (SL2.E21 F 1) g).symm ▸ Subgroup.mul_mem _
       (Subgroup.inv_mem _ (h21 1)) (step _ ?_)
     simp only [Matrix.SpecialLinearGroup.coe_mul, SL2.E21, Matrix.mul_apply, Fin.sum_univ_two,
@@ -380,7 +380,7 @@ theorem SL2_center_card (F : Type*) [Field F] [CharP F p] :
         | 1, 1 => change g.val 1 1 = g.val 0 0 * 1; exact eq_11.trans (mul_one _).symm
 
       have h_det : (g.val 0 0) ^ 2 = 1 := by
-        have hd := g.2
+        have hd := g.property
         change Matrix.det g.val = 1 at hd
         rw [hc, Matrix.det_smul] at hd
         change (g.val 0 0) ^ 2 * Matrix.det 1 = 1 at hd
@@ -445,14 +445,14 @@ theorem SL2_card (F : Type*) [Field F] [Fintype F] (hcard : Fintype.card F ≥ 2
        rw [mul_one, mul_one]⟩
 
   have h_det_kernel : Nat.card (MonoidHom.ker (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin 2) F →* Fˣ)) = Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
-    refine Nat.card_congr (Equiv.ofBijective (fun x ↦ ⟨x.1.val, congr_arg Units.val x.2⟩) ⟨?_, ?_⟩)
+    refine Nat.card_congr (Equiv.ofBijective (fun x ↦ ⟨x.val.val, congr_arg Units.val x.property⟩) ⟨?_, ?_⟩)
     · rintro ⟨m1, h1⟩ ⟨m2, h2⟩ eq
       exact Subtype.ext (Units.ext (congr_arg Subtype.val eq))
     · intro x
-      exact ⟨⟨⟨x.1, (x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1, congr_arg Subtype.val (mul_inv_cancel x), congr_arg Subtype.val (inv_mul_cancel x)⟩, Units.ext x.prop⟩, Subtype.ext rfl⟩
+      exact ⟨⟨⟨x.val, (x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).val, congr_arg Subtype.val (mul_inv_cancel x), congr_arg Subtype.val (inv_mul_cancel x)⟩, Units.ext x.prop⟩, Subtype.ext rfl⟩
 
   have h_top_card : Nat.card (⊤ : Subgroup Fˣ) = Fintype.card F - 1 := by
-    have e : (⊤ : Subgroup Fˣ) ≃ Fˣ := ⟨fun x ↦ x.1, fun x ↦ ⟨x, trivial⟩, fun _ ↦ Subtype.ext rfl, fun _ ↦ rfl⟩
+    have e : (⊤ : Subgroup Fˣ) ≃ Fˣ := ⟨fun x ↦ x.val, fun x ↦ ⟨x, trivial⟩, fun _ ↦ Subtype.ext rfl, fun _ ↦ rfl⟩
     rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_units]
 
   have h_iso := Subgroup.card_mul_index (MonoidHom.ker (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin 2) F →* Fˣ))
@@ -520,8 +520,8 @@ lemma PSL2_ZMod3_equiv_GF31 :
   let slMap : SpecialLinearGroup (Fin 2) (ZMod 3) ≃* SpecialLinearGroup (Fin 2) (GaloisField 3 1) := {
     toFun := SpecialLinearGroup.map e.toRingHom
     invFun := SpecialLinearGroup.map e.symm.toRingHom
-    left_inv := fun x ↦ Subtype.ext (Matrix.ext fun i j ↦ e.symm_apply_apply (x.1 i j))
-    right_inv := fun x ↦ Subtype.ext (Matrix.ext fun i j ↦ e.apply_symm_apply (x.1 i j))
+    left_inv := fun x ↦ Subtype.ext (Matrix.ext fun i j ↦ e.symm_apply_apply (x.val i j))
+    right_inv := fun x ↦ Subtype.ext (Matrix.ext fun i j ↦ e.apply_symm_apply (x.val i j))
     map_mul' := (SpecialLinearGroup.map e.toRingHom).map_mul
   }
   refine ⟨QuotientGroup.congr _ _ slMap ?_⟩
@@ -583,7 +583,7 @@ lemma p1Rep_p1Proj_scalar (a b : ZMod 3) (hab : ¬(a = 0 ∧ b = 0)) :
       by ext i; fin_cases i <;> decide⟩
 
 lemma sl2_mulVec_ne_zero (M : SL2F3) (v : Fin 2 → ZMod 3) (hv : v ≠ 0) :
-    M.1.mulVec v ≠ 0 := by
+    M.val.mulVec v ≠ 0 := by
   intro h
   exact hv (mulVec_injective_of_isUnit (by rw [Matrix.isUnit_iff_isUnit_det, M.prop]; exact isUnit_one) (by rw [h, mulVec_zero]))
 
@@ -602,12 +602,12 @@ lemma p1Proj_mulVec_rep_proj (M : Matrix (Fin 2) (Fin 2) (ZMod 3))
   rw [(funext fun i ↦ match i with | 0 => rfl | 1 => rfl : w = ![w 0, w 1]), hrep, mulVec_smul, p1Proj_smul _ hc]
 
 instance sl2F3MulAction : MulAction SL2F3 (Fin 4) where
-  smul M x := p1Act M.1 x
+  smul M x := p1Act M.val x
   one_smul x := by fin_cases x <;> decide
   mul_smul M N x := by
-    show p1Act (M.1 * N.1) x = p1Act M.1 (p1Act N.1 x)
+    show p1Act (M.val * N.val) x = p1Act M.val (p1Act N.val x)
     simp only [p1Act, ← mulVec_mulVec]
-    exact (p1Proj_mulVec_rep_proj M.1 _ (sl2_mulVec_ne_zero N (p1Rep x) (p1Rep_ne_zero x))).symm
+    exact (p1Proj_mulVec_rep_proj M.val _ (sl2_mulVec_ne_zero N (p1Rep x) (p1Rep_ne_zero x))).symm
 
 /-- The permutation representation `SL₂(𝔽₃) → S₄` induced by the action on `ℙ¹(𝔽₃)`. -/
 def sl2F3ToPermHom : SL2F3 →* Equiv.Perm (Fin 4) := MulAction.toPermHom _ _
@@ -618,18 +618,18 @@ def U₁ : SL2F3 := ⟨!![1, 1; 0, 1], by rw [det_fin_two]; rfl⟩
 def L₁ : SL2F3 := ⟨!![1, 0; 1, 1], by rw [det_fin_two]; rfl⟩
 
 lemma central_is_scalar (M : SL2F3) (hU : U₁ * M = M * U₁) (hL : L₁ * M = M * L₁) :
-    M.1 1 0 = 0 ∧ M.1 0 1 = 0 ∧ M.1 0 0 = M.1 1 1 := by
-  have hU00 : (U₁.1 * M.1) 0 0 = (M.1 * U₁.1) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 0
-  have hU01 : (U₁.1 * M.1) 0 1 = (M.1 * U₁.1) 0 1 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 1
-  have hL00 : (L₁.1 * M.1) 0 0 = (M.1 * L₁.1) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hL) 0) 0
+    M.val 1 0 = 0 ∧ M.val 0 1 = 0 ∧ M.val 0 0 = M.val 1 1 := by
+  have hU00 : (U₁.val * M.val) 0 0 = (M.val * U₁.val) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 0
+  have hU01 : (U₁.val * M.val) 0 1 = (M.val * U₁.val) 0 1 := congr_fun (congr_fun (congr_arg Subtype.val hU) 0) 1
+  have hL00 : (L₁.val * M.val) 0 0 = (M.val * L₁.val) 0 0 := congr_fun (congr_fun (congr_arg Subtype.val hL) 0) 0
   simp only [U₁, L₁, Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val', cons_val_zero,
     cons_val_one, empty_val', one_mul, mul_one, zero_mul, mul_zero] at hU00 hU01 hL00
-  have h2 : M.1 0 1 = 0 := (add_left_cancel hL00).symm
+  have h2 : M.val 0 1 = 0 := (add_left_cancel hL00).symm
   rw [h2, zero_add, add_zero] at hU01
   exact ⟨add_left_cancel hU00, h2, hU01.symm⟩
 
 lemma scalar_det_one_pm_one (M : SL2F3)
-    (h10 : M.1 1 0 = 0) (h01 : M.1 0 1 = 0) (h_diag : M.1 0 0 = M.1 1 1) :
+    (h10 : M.val 1 0 = 0) (h01 : M.val 0 1 = 0) (h_diag : M.val 0 0 = M.val 1 1) :
     M = 1 ∨ M = -1 := by
   have hdet := M.prop
   rw [det_fin_two, h01, h10, mul_zero, sub_zero, h_diag, ← sq] at hdet
@@ -650,22 +650,22 @@ lemma scalar_det_one_pm_one (M : SL2F3)
     | 1, 1 => ha
 
 lemma kernel_is_scalar (M : SL2F3)
-    (h0 : p1Act M.1 0 = 0) (h1 : p1Act M.1 1 = 1) (h2 : p1Act M.1 2 = 2) :
-    M.1 1 0 = 0 ∧ M.1 0 1 = 0 ∧ M.1 0 0 = M.1 1 1 := by
+    (h0 : p1Act M.val 0 = 0) (h1 : p1Act M.val 1 = 1) (h2 : p1Act M.val 2 = 2) :
+    M.val 1 0 = 0 ∧ M.val 0 1 = 0 ∧ M.val 0 0 = M.val 1 1 := by
   simp only [p1Act, p1Proj, p1Rep, mulVec, dotProduct, Fin.sum_univ_two,
     cons_val_zero, cons_val_one, mul_one, mul_zero, add_zero, zero_add] at h0 h1 h2
-  have hM10 : M.1 1 0 = 0 := by
+  have hM10 : M.val 1 0 = 0 := by
     split at h0
     · rename_i h; exact h
     · split at h0
       · contradiction
       · split at h0 <;> contradiction
-  have hM11 : M.1 1 1 ≠ 0 := by
+  have hM11 : M.val 1 1 ≠ 0 := by
     split at h1
     · contradiction
     · rename_i h; exact h
   simp only [hM11, ↓reduceIte] at h1
-  have hM01 : M.1 0 1 = 0 := by
+  have hM01 : M.val 0 1 = 0 := by
     split at h1
     · rename_i h; exact (mul_eq_zero.mp h).resolve_right hM11
     · split at h1 <;> contradiction
@@ -677,9 +677,9 @@ lemma kernel_is_scalar (M : SL2F3)
   · split at h2
     · rename_i h
       have hsq : ∀ b : ZMod 3, b ≠ 0 → b * b = 1 := by decide
-      calc M.1 0 0 = M.1 0 0 * (M.1 1 1 * M.1 1 1) := by rw [hsq _ hM11, mul_one]
-        _ = (M.1 0 0 * M.1 1 1) * M.1 1 1 := by ring
-        _ = M.1 1 1 := by rw [h, one_mul]
+      calc M.val 0 0 = M.val 0 0 * (M.val 1 1 * M.val 1 1) := by rw [hsq _ hM11, mul_one]
+        _ = (M.val 0 0 * M.val 1 1) * M.val 1 1 := by ring
+        _ = M.val 1 1 := by rw [h, one_mul]
     · contradiction
 
 lemma sl2F3_ker_eq_center : sl2F3ToPermHom.ker = Subgroup.center SL2F3 := by
@@ -687,7 +687,7 @@ lemma sl2F3_ker_eq_center : sl2F3ToPermHom.ker = Subgroup.center SL2F3 := by
     rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
     constructor
     · intro hM
-      have hact : ∀ x, p1Act M.1 x = x := fun x ↦ Equiv.ext_iff.mp hM x
+      have hact : ∀ x, p1Act M.val x = x := fun x ↦ Equiv.ext_iff.mp hM x
       have ⟨h10, h01, hd⟩ := kernel_is_scalar M (hact 0) (hact 1) (hact 2)
       rcases scalar_det_one_pm_one M h10 h01 hd with rfl | rfl
       · exact fun N ↦ by rw [one_mul, mul_one]

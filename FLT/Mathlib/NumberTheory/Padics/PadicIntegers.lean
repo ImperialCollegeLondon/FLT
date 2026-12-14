@@ -126,8 +126,8 @@ lemma smul_submodule_one_isFiniteRelIndex (hx : x ≠ 0) :
 
 -- Yaël: Do we really want this as a coercion?
 noncomputable instance : Coe ℤ_[p]⁰ ℚ_[p]ˣ where
-  coe x := .mk0 x.1 <| map_ne_zero_of_mem_nonZeroDivisors (M₀ := ℤ_[p])
-    Coe.ringHom coe_injective x.2
+  coe x := .mk0 x.val <| map_ne_zero_of_mem_nonZeroDivisors (M₀ := ℤ_[p])
+    Coe.ringHom coe_injective x.property
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Non-zero p-adic integers generate non-zero p-adic numbers as a group. -/

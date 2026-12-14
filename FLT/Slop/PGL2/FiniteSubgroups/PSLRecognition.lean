@@ -57,7 +57,7 @@ theorem sum_of_two_squares_Fq (m : ℕ) (hm : m ≥ 1) (hpm : p ^ m ≥ 5)
 
   obtain ⟨a', ha'⟩ : ∃ a' : GaloisField p m, galoisFieldRingHom p m a' = a := by
     change a ^ p ^ m = a at ha
-    obtain ⟨s, hs⟩ := Polynomial.splits_iff_exists_multiset.mp (instIsSplittingFieldZModGaloisFieldHSubPolynomialHPowNatX p m).1
+    obtain ⟨s, hs⟩ := Polynomial.splits_iff_exists_multiset.mp (instIsSplittingFieldZModGaloisFieldHSubPolynomialHPowNatX p m).splits'
     have h_eval := congr_arg (Polynomial.eval a ∘ Polynomial.map (galoisFieldRingHom p m)) hs
     simp only [Function.comp_apply, Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X,
       Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ha, sub_self,
@@ -474,7 +474,7 @@ theorem orbit_infty_eq_P1Fq_psl
   obtain ⟨k₀, P₁, hP₁⟩ := exists_conj_sylow_fixing_infty p G hG_p
 
   let G' := G.map (MulEquiv.toMonoidHom (MulAut.conj k₀))
-  let e : G ≃ G' := Equiv.ofBijective (fun x ↦ ⟨MulAut.conj k₀ x, Subgroup.mem_map_of_mem _ x.2⟩)
+  let e : G ≃ G' := Equiv.ofBijective (fun x ↦ ⟨MulAut.conj k₀ x, Subgroup.mem_map_of_mem _ x.property⟩)
     ⟨fun x y hxy ↦ Subtype.ext (MulEquiv.injective _ (Subtype.mk.inj hxy)),
      fun ⟨_, y, hy, rfl⟩ ↦ ⟨⟨y, hy⟩, rfl⟩⟩
 
