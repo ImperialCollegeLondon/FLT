@@ -797,8 +797,8 @@ between $L\otimes_K K_v$ and $\prod_{w\mid v}L_w$.
 The left-hand side is given the $K_v$-module topology, while we show that the right-hand side also
 has the $K_v$-module topology.
 \begin{theorem}
-  \label{NumberField.InfinitePlace.Completion.instIsModuleTopologyValEqComapAlgebraMap_fLT}
-  \lean{NumberField.InfinitePlace.Completion.instIsModuleTopologyValEqComapAlgebraMap_fLT}
+  \label{NumberField.InfinitePlace.Completion.instIsModuleTopologyCompletionExtension}
+  \lean{NumberField.InfinitePlace.Completion.instIsModuleTopologyCompletionExtension}
   \leanok
   If $w \mid v$ is an infinite place of $L$ lying above the infinite place $v$ of $K$, then
   $L_w$ has the $K_v$-module topology.
@@ -815,7 +815,7 @@ has the $K_v$-module topology.
   \uses{NumberField.InfinitePlace.Completion.baseChange,
     NumberField.InfinitePlace.Completion.baseChange_surjective,
     NumberField.InfinitePlace.Completion.baseChange_injective,
-    NumberField.InfinitePlace.Completion.instIsModuleTopologyValEqComapAlgebraMap_fLT}
+    NumberField.InfinitePlace.Completion.instIsModuleTopologyCompletionExtension}
   Let $v$ be an infinite place of $K$. There is a natural $L$-algebra homeomorphism
   $L\otimes_K K_v \cong_L \prod_{w\mid v}L_w$, whose restriction to $1\otimes_K K_v$ corresponds to
   the map in~\ref{NumberField.InfinitePlace.Completion.piExtension}.
