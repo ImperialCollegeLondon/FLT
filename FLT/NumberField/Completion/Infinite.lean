@@ -190,8 +190,8 @@ theorem baseChange_injective :
 omit [∀ wv : v.Extension L, Algebra v.Completion wv.1.Completion]
   [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.1.Completion]
   [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.1.Completion] in
-instance instIsModuleTopologyCompletionExtension {wv : v.Extension L} [Algebra v.Completion wv.1.Completion]
-    [ContinuousSMul v.Completion wv.1.Completion] :
+instance instIsModuleTopologyCompletionExtension {wv : v.Extension L}
+    [Algebra v.Completion wv.1.Completion] [ContinuousSMul v.Completion wv.1.Completion] :
     IsModuleTopology v.Completion wv.1.Completion :=
   IsModuleTopology.iso (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
     (Module.finrank_fin_fun v.Completion)).some
