@@ -12,7 +12,7 @@ public import FLT.Mathlib.Topology.Algebra.UniformRing
 public import FLT.Mathlib.Topology.Algebra.ContinuousAlgEquiv
 public import FLT.NumberField.InfinitePlace.Extension
 public import FLT.Mathlib.Algebra.Algebra.Pi
-public import FLT.Mathlib.NumberTheory.NumberField.Completion.LiesOverInstances
+public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 public import Mathlib.RingTheory.Henselian
 import FLT.Mathlib.Topology.Algebra.Module.FiniteDimension
 import FLT.Mathlib.Topology.MetricSpace.Pseudo.Matrix
@@ -34,7 +34,7 @@ noncomputable section
 namespace NumberField.InfinitePlace.Completion
 
 open AbsoluteValue.Completion UniformSpace.Completion SemialgHom
-open scoped NumberField.LiesOver
+
 
 variable {K L : Type*} [Field K] [Field L] [Algebra K L] {v : InfinitePlace K} {w : InfinitePlace L}
   {wv : v.Extension L}
@@ -47,7 +47,8 @@ instance {v : InfinitePlace K} : NontriviallyNormedField v.Completion where
     let ⟨x, hx⟩ := v.isNontrivial.exists_abv_gt_one
     ⟨x, by rw [AbsoluteValue.Completion.norm_coe]; exact hx⟩
 
-noncomputable instance : FiniteDimensional v.Completion wv.val.Completion :=
+instance [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    FiniteDimensional v.Completion wv.val.Completion :=
   FiniteDimensional.of_locallyCompactSpace v.Completion
 
 variable (K) in
@@ -96,6 +97,22 @@ abbrev baseChange :
     L ⊗[K] v.Completion →ₐ[L] (wv : v.Extension L) → wv.val.Completion :=
   baseChangeOfAlgebraMap (piExtension L v)
 
+/-! From here on we assume `v.Completion`-algebra structures on the completions `wv.1.Completion`
+for `wv : v.Extension L`, compatible with the `K`-algebra structures and continuous. By
+`AbsoluteValue.Completion.algebra_eq_of_liesOver` such a structure is unique, and one is provided
+by `AbsoluteValue.Completion.algebraOfLiesOver`. -/
+
+variable [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion]
+
+theorem algebraMap_pi_apply (x : v.Completion) :
+    algebraMap v.Completion ((wv : v.Extension L) → wv.val.Completion) x = piExtension L v x :=
+  funext fun wv ↦ algebraMap_apply_of_liesOver v.val wv.val.val x
+
+instance : IsBiscalar L v.Completion (baseChange L v) :=
+  (piExtension L v).isBiscalar_of_algebraMap_eq (algebraMap_pi_apply L v)
+
 /- The motivation for changing the scalars of `baseChange L v` to `v.Completion` is that
 both sides are _finite-dimensional_ `v.Completion`-modules, which have the same dimension.
 This fact is used to show that `baseChangeRight` (and therefore `baseChange`) is surjective. -/
@@ -103,7 +120,7 @@ This fact is used to show that `baseChangeRight` (and therefore `baseChange`) is
 lying above `v`, induced by `piExtension`. -/
 abbrev baseChangeRight :
     L ⊗[K] v.Completion →ₐ[v.Completion] ((wv : v.Extension L) → wv.val.Completion) :=
-  baseChangeRightOfAlgebraMap (piExtension L v)
+  (baseChange L v).changeScalars v.Completion
 
 theorem mem_placesOver_iff_comap (v : InfinitePlace K) (w : InfinitePlace L) :
     w ∈ placesOver L v ↔ w.comap (algebraMap K L) = v := by
@@ -115,8 +132,12 @@ variable [NumberField L]
 
 variable {L v}
 
+omit [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion] in
 -- A shortcut as this instance takes a while to synth
-instance : Module.Free v.Completion wv.val.Completion :=
+instance [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    Module.Free v.Completion wv.val.Completion :=
   Module.free_of_finite_type_torsion_free'
 
 variable (L v)
@@ -151,22 +172,27 @@ theorem baseChange_surjective : Function.Surjective (baseChange L v) := by
     (Basis.toMatrix_continuous Bw) Bw.toMatrix_self
   -- Therefore `α` is a basis under the image of `piExtension L v`, hence it's surjective
   rw [← isUnit_iff_ne_zero, ← Bw.det_apply, ← Module.Basis.is_basis_iff_det Bw] at h
-  rw [← baseChangeRightOfAlgebraMap_coe, ← AlgHom.coe_toLinearMap, ← LinearMap.range_eq_top,
-    ← top_le_iff, ← h.2, Submodule.span_le]
+  rw [show ⇑(baseChange L v) = baseChangeRight L v from rfl, ← AlgHom.coe_toLinearMap,
+    ← LinearMap.range_eq_top, ← top_le_iff, ← h.2, Submodule.span_le]
   rintro x ⟨i, rfl⟩
-  exact ⟨α i ⊗ₜ 1, by simp⟩
+  exact ⟨α i ⊗ₜ 1, by simp [AlgHom.changeScalars_apply]⟩
 
 variable [NumberField K]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem baseChange_injective :
     Function.Injective (baseChange L v) := by
-  rw [← baseChangeRightOfAlgebraMap_coe, ← AlgHom.coe_toLinearMap,
+  rw [show ⇑(baseChange L v) = baseChangeRight L v from rfl, ← AlgHom.coe_toLinearMap,
     LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (finrank_pi_eq_finrank_tensorProduct L v).symm]
-  simp [baseChange_surjective L v]
+  exact baseChange_surjective L v
 
-instance : IsModuleTopology v.Completion wv.val.Completion :=
+omit [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion] in
+instance instIsModuleTopologyCompletionExtension {wv : v.Extension L}
+    [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    IsModuleTopology v.Completion wv.val.Completion :=
   IsModuleTopology.iso (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
     (Module.finrank_fin_fun v.Completion)).some
 
@@ -213,7 +239,8 @@ def piEquiv :
 theorem piEquiv_smul (x : v.Completion) (y : Fin (Module.finrank K L) → v.Completion)
     (wv : v.Extension L) :
     piEquiv L v (x • y) wv = comapHom wv.property x * piEquiv L v y wv := by
-  simp_rw [(piEquiv L v).map_smul x y, Pi.smul_def, RingHom.smul_toAlgebra]
+  rw [(piEquiv L v).map_smul x y, Pi.smul_apply, Algebra.smul_def,
+    algebraMap_apply_of_liesOver v.val wv.val.val]
   rfl
 
 end NumberField.InfinitePlace.Completion
