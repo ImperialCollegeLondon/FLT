@@ -51,7 +51,7 @@ instance mulSemiringActionIntegralClosure
     {G R K : Type*} [CommRing R] [Field K] [Algebra R K] [Monoid G] [MulSemiringAction G K]
     [SMulCommClass G R K] :
     MulSemiringAction G (IntegralClosure R K) where
-  smul σ x := ⟨σ • x.1, x.2.map (MulSemiringAction.toAlgHom R K σ)⟩
+  smul σ x := ⟨σ • x.val, x.property.map (MulSemiringAction.toAlgHom R K σ)⟩
   one_smul _ := Subtype.ext (one_smul _ _)
   mul_smul _ _ _ := Subtype.ext (mul_smul _ _ _)
   smul_zero _ := Subtype.ext (smul_zero _)
@@ -77,7 +77,7 @@ lemma not_isField_integralClosure
   have : IsIntegrallyClosed R := GCDMonoid.toIsIntegrallyClosed
   have := (isIntegral_algHom_iff F F.injective).mp (Algebra.IsIntegral.isIntegral (R := R) (F x))
   obtain ⟨x, rfl⟩ := (IsIntegralClosure.isIntegral_iff (A := R)).mp this
-  exact x.2
+  exact x.property
 
 instance isInvariant_integralClosure
     {G K L : Type*} [Field K] [Field L] [Algebra K L] [Group G] [MulSemiringAction G L]
@@ -85,7 +85,7 @@ instance isInvariant_integralClosure
     Algebra.IsInvariant R (IntegralClosure R L) G where
   isInvariant := by
     rintro ⟨x, hx : IsIntegral _ _⟩ hx'
-    obtain ⟨x, rfl⟩ := Algebra.IsInvariant.isInvariant (A := K) x fun g ↦ congr($(hx' g).1)
+    obtain ⟨x, rfl⟩ := Algebra.IsInvariant.isInvariant (A := K) x fun g ↦ congr($(hx' g).val)
     rw [isIntegral_algebraMap_iff] at hx
     have : IsIntegrallyClosed R := GCDMonoid.toIsIntegrallyClosed
     obtain ⟨x, rfl⟩ := (IsIntegralClosure.isIntegral_iff (A := R)).mp hx
@@ -98,7 +98,7 @@ instance continuousSMulDiscrete_integralClosure
     ContinuousSMulDiscrete G (IntegralClosure R L) where
   isOpen_smul_eq x y := by
     simpa only [IntegralClosure, Subtype.ext_iff] using!
-      ContinuousSMulDiscrete.isOpen_smul_eq (G := G) x.1 y.1
+      ContinuousSMulDiscrete.isOpen_smul_eq (G := G) x.val y.val
 
 instance {R S : Type*} [CommRing R] [CommRing S] {I : Ideal S} [Algebra R S]
     [Nontrivial R] [IsDomain S] [Algebra.IsIntegral R S] [NeZero I] : NeZero (I.under R) :=

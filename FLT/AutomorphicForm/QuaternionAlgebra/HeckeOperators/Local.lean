@@ -62,7 +62,7 @@ lemma unipotentMulDiag_injective : Function.Injective (unipotentMulDiag α) := b
 
 /-- `!![α t₁; 0 1]⁻¹ * [α t₂; 0 1] = [1 (t₂ - t₁) / α; 0 1]`. -/
 lemma unipotentMulDiag_inv_mul_unipotentMulDiag (t₁ t₂ : v.adicCompletion F) :
-    (unipotentMulDiag α t₁)⁻¹ * unipotentMulDiag α t₂ = unipotent (α.1⁻¹ * (t₂ - t₁)) := by
+    (unipotentMulDiag α t₁)⁻¹ * unipotentMulDiag α t₂ = unipotent (α.val⁻¹ * (t₂ - t₁)) := by
   trans (diag α)⁻¹ * unipotent (t₂ - t₁ : v.adicCompletion F) * diag α
   · simp [unipotentMulDiag, unipotent_inv, sub_eq_add_neg, ← unipotent_mul, mul_assoc]
   · simp only [← map_inv]
@@ -80,20 +80,20 @@ namespace GL2.localPTameLevel
 lemma conjBy_diag_mem_iff' (p : ℕ) (x) (hx : x ∈ GL2.localPTameLevel v p)
     (α : (v.adicCompletion F)ˣ) :
     (diag α)⁻¹ * x * diag α ∈ GL2.localPTameLevel v p ↔
-      Valued.v (x 0 1) ≤ Valued.v α.1 ∧ Valued.v (x 1 0) * Valued.v α.1 < 1 := by
+      Valued.v (x 0 1) ≤ Valued.v α.val ∧ Valued.v (x 1 0) * Valued.v α.val < 1 := by
   simp only [mem_localPTameLevel, mem_localIwahoriLevel_iff_v, ne_eq, div_eq_zero_iff,
     not_or] at hx
-  trans (Valued.v α.1)⁻¹ * Valued.v (x 0 1) ≤ 1 ∧ Valued.v (x 1 0) * Valued.v α.1 < 1
+  trans (Valued.v α.val)⁻¹ * Valued.v (x 0 1) ≤ 1 ∧ Valued.v (x 1 0) * Valued.v α.val < 1
   · simp [mem_localPTameLevel, mem_localIwahoriLevel_iff_v,
       ← map_inv, Matrix.mul_apply, diag, mul_assoc, mul_left_comm (_⁻¹), hx]
   · simp [inv_mul_le_iff₀, Valuation.pos_iff]
 
 lemma adicCompletionIntegers_dvd_iff
-    {a b : v.adicCompletionIntegers F} : a ∣ b ↔ Valued.v b.1 ≤ Valued.v a.1 := by
+    {a b : v.adicCompletionIntegers F} : a ∣ b ↔ Valued.v b.val ≤ Valued.v a.val := by
   constructor
-  · rintro ⟨b, rfl⟩; simpa using mul_le_of_le_one_right zero_le b.2
+  · rintro ⟨b, rfl⟩; simpa using mul_le_of_le_one_right zero_le b.property
   · intro H
-    by_cases ha : a.1 = 0
+    by_cases ha : a.val = 0
     · simp_all
     exact ⟨⟨b / a, by simpa [mem_adicCompletionIntegers] using div_le_one_of_le₀ H zero_le⟩,
       by ext; simp [← mul_div_assoc, ha]⟩
@@ -106,9 +106,9 @@ lemma conjBy_diag_mem_iff (p : ℕ) (x) (hx : x ∈ GL2.localPTameLevel v p)
   rw [conjBy_diag_mem_iff' (hx := hx)]
   simp only [mem_localPTameLevel, mem_localIwahoriLevel_iff_v, ne_eq, div_eq_zero_iff,
     not_or] at hx
-  have : Valued.v (x 1 0) * Valued.v α.1 < 1 := by
+  have : Valued.v (x 1 0) * Valued.v α.val < 1 := by
     rw [← one_mul (1 : WithZero _)]
-    exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (by simp [hx]) α.2 zero_le zero_lt_one
+    exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (by simp [hx]) α.property zero_le zero_lt_one
   simp [this, adicCompletionIntegers_dvd_iff]
 
 end GL2.localPTameLevel
@@ -131,7 +131,7 @@ noncomputable def unipotentMulDiagU1 (t : v.adicCompletionIntegers F ⧸ (Ideal.
     rw [dvd_sub_comm]
     rintro ⟨c, hc⟩
     simpa [← AddSubgroupClass.coe_sub, hc, inv_mul_cancel_left₀, hα] using
-      GL2.localTameLevel_le_localPTameLevel _ _ (unipotent_mem_localTameLevel _ c.2)
+      GL2.localTameLevel_le_localPTameLevel _ _ (unipotent_mem_localTameLevel _ c.property)
 
 /-- Distinct t give distinct `unipotent_mul_diagU1`, i.e. we have a disjoint union. -/
 lemma unipotentMulDiagU1_injective :
@@ -139,7 +139,7 @@ lemma unipotentMulDiagU1_injective :
   rintro ⟨a⟩ ⟨b⟩ H
   refine Ideal.Quotient.eq.mpr ?_
   rw [Ideal.mem_span_singleton, dvd_sub_comm]
-  refine ⟨⟨α.1⁻¹ * (b - a), ?_⟩, by ext; simp [hα]⟩
+  refine ⟨⟨α.val⁻¹ * (b - a), ?_⟩, by ext; simp [hα]⟩
   have := QuotientGroup.eq.mp H
   simpa [unipotentMulDiag_inv_mul_unipotentMulDiag,
     mem_adicCompletionIntegers, unipotent_def] using
@@ -153,11 +153,11 @@ lemma range_unipotentMulDiagU1 :
   rw [← Set.image_univ, ← Ideal.Quotient.mk_surjective.range_eq, ← Set.range_comp]
   refine subset_antisymm (Set.range_subset_iff.mpr ?_) (Set.image_subset_iff.mpr ?_)
   · exact fun a ↦ ⟨_, Set.mul_mem_mul (GL2.localTameLevel_le_localPTameLevel _ _
-      (unipotent_mem_localTameLevel _ a.2)) rfl, rfl⟩
+      (unipotent_mem_localTameLevel _ a.property)) rfl, rfl⟩
   · simp only [Set.mul_singleton, Set.image_mul_right, Set.subset_def, Set.mem_preimage]
     intro x hx
-    have H : Valued.v (x.1 0 0) = Valued.v α.1 ∧ Valued.v (x.1 0 1) ≤ 1 ∧
-      Valued.v (x.1 1 0) < Valued.v α.1 ∧ Valued.v (x.1 1 1) = 1 := by
+    have H : Valued.v (x.val 0 0) = Valued.v α.val ∧ Valued.v (x.val 0 1) ≤ 1 ∧
+      Valued.v (x.val 1 0) < Valued.v α.val ∧ Valued.v (x.val 1 1) = 1 := by
       simpa [diag, mul_inv_eq_iff_eq_mul₀, hα, mul_inv_lt_iff₀, Valuation.pos_iff] using
         GL2.mem_localIwahoriLevel_iff_v.mp (localPTameLevel_le_localIwahoriLevel _ _ hx)
     refine ⟨⟨x 0 1 / x 1 1, by simp [mem_adicCompletionIntegers, H]⟩, QuotientGroup.eq.mpr ?_⟩

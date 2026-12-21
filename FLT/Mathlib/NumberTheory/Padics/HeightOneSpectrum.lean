@@ -20,7 +20,7 @@ Material destined for Mathlib.
 
 open IsDedekindDomain HeightOneSpectrum adicCompletion NumberField UniformSpace.Completion
 
-local instance (p : Nat.Primes) : Fact p.1.Prime := ⟨p.2⟩
+local instance (p : Nat.Primes) : Fact p.val.Prime := ⟨p.property⟩
 
 variable {R : Type*} [CommRing R] [Algebra R ℚ] [IsIntegralClosure R ℤ ℚ]
 
@@ -72,7 +72,7 @@ theorem natGenerator_eq_absNorm (v : HeightOneSpectrum R) :
 theorem intValuation_eq_padicValuation_iff_multiplicity_eq_multiplicity {x : R}
     (v : HeightOneSpectrum R) (hx : x ≠ 0) :
     intValuation v x = padicValuation (primesEquiv v) (IsIntegralClosure.intEquiv R x) ↔
-      multiplicity v.asIdeal (Ideal.span {x}) = multiplicity (primesEquiv v).1
+      multiplicity v.asIdeal (Ideal.span {x}) = multiplicity (primesEquiv v).val
         (IsIntegralClosure.intEquiv R x).natAbs := by
   simp [intValuation_eq_coe_neg_multiplicity _ hx, padicValuation, hx, padicValInt]
 

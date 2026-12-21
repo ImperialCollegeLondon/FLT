@@ -198,7 +198,7 @@ lemma exists_smul_eq_of_commute
   obtain ⟨v, hv0, hspan⟩ := hg
   have hv0' : (v : V) ≠ 0 := fun h => hv0 (Subtype.ext h)
   -- `T v` lies in the fixed space, hence is a multiple `μ • v` of `v`.
-  obtain ⟨μ, hμ⟩ := hspan ⟨T (v : V), hTfix (v : V) v.2⟩
+  obtain ⟨μ, hμ⟩ := hspan ⟨T (v : V), hTfix (v : V) v.property⟩
   have hμ' : μ • (v : V) = T (v : V) := by
     have h1 := congrArg Subtype.val hμ
     simpa using h1
@@ -286,7 +286,7 @@ lemma adjoinRange_eq_top [FiniteDimensional k V]
         rw [hμ, hμ, T.map_smul] }
   obtain ⟨a, ha⟩ := jacobson_density T' s
   have haT : T = (a : Module.End k V) := LinearMap.ext_on hs fun x hx => ha x hx
-  exact haT ▸ a.2
+  exact haT ▸ a.property
 
 /-! ## Lemma 1.6 : base change of `A = End_k(V)` -/
 

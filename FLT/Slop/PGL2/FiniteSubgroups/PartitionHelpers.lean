@@ -104,7 +104,7 @@ theorem sylow_element_order_p (G : Subgroup (PGLOf (K p))) [Finite G]
   have : Finite P' := Finite.of_equiv P (Subgroup.equivMapOfInjective _ _ Subtype.coe_injective).toEquiv
   exact isPGroup_orderOf_eq_prime p P' (P.isPGroup.map (Subgroup.subtype G))
     ⟨(g : PGLOf (K p)), Subgroup.mem_map_of_mem (Subgroup.subtype G) hg⟩
-    (fun h ↦ hg_ne <| Subtype.ext <| congr_arg (fun x : P' ↦ x.1) h)
+    (fun h ↦ hg_ne <| Subtype.ext <| congr_arg (fun x : P' ↦ x.val) h)
 
 theorem order_p_one_fixedPoint (g : PGLOf (K p)) (hg : orderOf g = p) :
     Set.ncard (fixedPoints p g) = 1 :=
@@ -179,7 +179,7 @@ theorem sylow_pairwise_trivial_intersection (G : Subgroup (PGLOf (K p))) [Finite
     have h_sup_le : (P ⊔ Q : Subgroup G) ≤ S := sup_le
       (fun y hy ↦ ⟨y, hy, 1, Q.one_mem, (mul_one y).symm⟩)
       (fun y hy ↦ ⟨1, P.one_mem, y, hy, (one_mul y).symm⟩)
-    obtain ⟨a, ha, b, hb, hx_eq⟩ := h_sup_le x.2
+    obtain ⟨a, ha, b, hb, hx_eq⟩ := h_sup_le x.property
     obtain ⟨nA, hnA⟩ := P.isPGroup ⟨a, ha⟩
     obtain ⟨nB, hnB⟩ := Q.isPGroup ⟨b, hb⟩
     use nA + nB
@@ -429,12 +429,12 @@ theorem stabilizer_conj_eq_P (G : Subgroup (PGLOf (K p))) [Finite G]
     intro g hg
     have h_comm_map := (isPGroup_comm_exponent_fixedPoint p (P.map G.subtype)
       (P.isPGroup.map (Subgroup.subtype G))
-        ⟨⟨⟨G.subtype h.val, Subgroup.mem_map_of_mem G.subtype h.2⟩, 1, fun h_eq ↦ hh_ne (Subtype.ext (Subtype.ext (congr_arg (fun x : P.map G.subtype ↦ x.val) h_eq)))⟩⟩).1
-    have h_comm : g * h.val = h.val * g := Subtype.ext (congr_arg (fun x : P.map G.subtype ↦ x.val) (h_comm_map ⟨G.subtype g, Subgroup.mem_map_of_mem G.subtype hg⟩ ⟨G.subtype h.val, Subgroup.mem_map_of_mem G.subtype h.2⟩))
+        ⟨⟨⟨G.subtype h.val, Subgroup.mem_map_of_mem G.subtype h.property⟩, 1, fun h_eq ↦ hh_ne (Subtype.ext (Subtype.ext (congr_arg (fun x : P.map G.subtype ↦ x.val) h_eq)))⟩⟩).1
+    have h_comm : g * h.val = h.val * g := Subtype.ext (congr_arg (fun x : P.map G.subtype ↦ x.val) (h_comm_map ⟨G.subtype g, Subgroup.mem_map_of_mem G.subtype hg⟩ ⟨G.subtype h.val, Subgroup.mem_map_of_mem G.subtype h.property⟩))
     rw [h_comm, mul_inv_cancel_right]
   ext ⟨g, hg⟩
   constructor <;> intro hg'
-  · exact normalizer_fixes_element_in_sylow p G hG_p P g hg h.val h.2 (fun h_eq ↦ hh_ne (Subtype.ext h_eq)) (congr_arg Subtype.val hg')
+  · exact normalizer_fixes_element_in_sylow p G hG_p P g hg h.val h.property (fun h_eq ↦ hh_ne (Subtype.ext h_eq)) (congr_arg Subtype.val hg')
   · exact Subtype.ext <| h_abelian g hg'
 
 
@@ -450,7 +450,7 @@ theorem normalizer_complement_divides_main (G : Subgroup (PGLOf (K p))) [Finite 
     intro h hh_ne
     have : Nonempty (MulAction.stabilizer (Subgroup.normalizer ((P : Subgroup G) : Set G)) h) := ⟨1⟩
     have e : ↥((P : Subgroup G).subgroupOf (Subgroup.normalizer ((P : Subgroup G) : Set G))) ≃ (P : Subgroup G) :=
-      ⟨fun x ↦ ⟨x.1.1, x.2⟩, fun x ↦ ⟨⟨x.1, Subgroup.le_normalizer x.2⟩, x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+      ⟨fun x ↦ ⟨x.val.val, x.property⟩, fun x ↦ ⟨⟨x.val, Subgroup.le_normalizer x.property⟩, x.property⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
     have h_stab : Nat.card (MulAction.stabilizer (Subgroup.normalizer ((P : Subgroup G) : Set G)) h) = Nat.card P := by
       rw [stabilizer_conj_eq_P p G hG_p P h hh_ne]; exact Nat.card_congr e
     have h_quot := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -590,7 +590,7 @@ theorem sylow_fixedPoint_injective (G : Subgroup (PGLOf (K p))) [Finite G]
     · obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp P.isPGroup
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp Q.isPGroup
       intro g
-      obtain ⟨a, ha, b, hb, hg_eq⟩ := h_pq g g.2
+      obtain ⟨a, ha, b, hb, hg_eq⟩ := h_pq g g.property
       have h_ord_div {H : Subgroup G} (x : G) (hx : x ∈ H) : orderOf (x : PGLOf (K p)) ∣ Nat.card H :=
         (show orderOf (x : PGLOf (K p)) ∣ Nat.card (Subgroup.zpowers x) by simp only [orderOf_submonoid, Nat.card_zpowers, dvd_refl]).trans
           (Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr hx))

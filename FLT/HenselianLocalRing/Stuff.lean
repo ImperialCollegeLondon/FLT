@@ -23,8 +23,8 @@ attribute [ext high] Ideal.Quotient.algHom_ext
 instance IsIdempotentElem.Corner.algebra
     {R S : Type*} [CommSemiring R] [Semiring S] [Algebra R S]
     {e : S} (he : IsIdempotentElem e) : Algebra R he.Corner where
-  smul r x := ⟨r • x.1, by
-    simp [he, Subsemigroup.mem_corner_iff, (Subsemigroup.mem_corner_iff he).mp x.2]⟩
+  smul r x := ⟨r • x.val, by
+    simp [he, Subsemigroup.mem_corner_iff, (Subsemigroup.mem_corner_iff he).mp x.property]⟩
   algebraMap :=
   { toFun r := ⟨r • e, by simp [he, Subsemigroup.mem_corner_iff, he.eq]⟩
     map_one' := by simp; rfl
@@ -32,10 +32,10 @@ instance IsIdempotentElem.Corner.algebra
       simp [he.eq, ← mul_smul, mul_comm]
     map_zero' := by simp; rfl
     map_add' a b := Subtype.ext (add_smul _ _ _) }
-  commutes' r x := Subtype.ext (show r • e * x.1 = x.1 * r • e by
-    simp [(Subsemigroup.mem_corner_iff he).mp x.2])
-  smul_def' r x := Subtype.ext (show r • x.1 = (r • e) * x.1 by
-    simp [(Subsemigroup.mem_corner_iff he).mp x.2])
+  commutes' r x := Subtype.ext (show r • e * x.val = x.val * r • e by
+    simp [(Subsemigroup.mem_corner_iff he).mp x.property])
+  smul_def' r x := Subtype.ext (show r • x.val = (r • e) * x.val by
+    simp [(Subsemigroup.mem_corner_iff he).mp x.property])
 
 instance {R R' S : Type*} [CommSemiring R] [CommSemiring R'] [Semiring S] [Algebra R S]
     [Algebra R R'] [Algebra R' S] [IsScalarTower R R' S]
@@ -45,7 +45,7 @@ instance {R R' S : Type*} [CommSemiring R] [CommSemiring R'] [Semiring S] [Algeb
 lemma IsIdempotentElem.toCorner_surjective
     {R : Type*} [CommSemiring R] {e : R} (he : IsIdempotentElem e) :
     Function.Surjective (algebraMap R he.Corner) :=
-  fun x ↦ ⟨x.1, Subtype.ext ((Subsemigroup.mem_corner_iff he).mp x.2).2⟩
+  fun x ↦ ⟨x.val, Subtype.ext ((Subsemigroup.mem_corner_iff he).mp x.property).2⟩
 
 lemma IsIdempotentElem.ker_toCorner
     {R : Type*} [CommRing R] {e : R} (he : IsIdempotentElem e) :
@@ -53,7 +53,7 @@ lemma IsIdempotentElem.ker_toCorner
   apply le_antisymm
   · intro x hx
     refine Ideal.mem_span_singleton.mpr ⟨x, ?_⟩
-    simp [show x * e = 0 from congr($(hx).1), sub_mul, mul_comm e]
+    simp [show x * e = 0 from congr($(hx).val), sub_mul, mul_comm e]
   · simpa [Ideal.span_le, sub_eq_zero, -FaithfulSMul.ker_algebraMap_eq_bot] using!
       Subtype.ext he.eq.symm
 

@@ -79,7 +79,7 @@ lemma MeasureTheory.ringHaarChar_adeles_rat (x : (𝔸 ℚ)ˣ) :
     (C := fun p ↦ (p.adicCompletionIntegers ℚ).toAddSubgroup)
     (fun p ↦
       (ContinuousAddEquiv.mulLeft (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2 p))) _
-  exact (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2).2.mono
+  exact (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2).property.mono
     (fun p hp ↦ Equiv.bijOn' _
       (fun x hx ↦ Subring.mul_mem _ ((Submonoid.mem_units_iff _ _).mp hp).1 hx)
       (fun x hx ↦ Subring.mul_mem _ ((Submonoid.mem_units_iff _ _).mp hp).2 hx))

@@ -175,31 +175,31 @@ lemma lTensor_bijective : Function.Bijective (lTensor R M N ℱ L) := by
     _ _ L <| Filter.monotone_principal x3)) M (R:=R)
   let comp := IsDirectLimit.Module.linearEquiv
     (fun _ _ h ↦ (inclusionLinearMap _ _ L (Filter.monotone_principal h)))
-    (fun S ↦ inclusionLinearMap _ _ L <| Filter.le_principal_iff.2 S.2)
-    (Module.DirectLimit.of R ℱ.setsᵒᵈ (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [N i, L i]_[𝓟 S.1])
+    (fun S ↦ inclusionLinearMap _ _ L <| Filter.le_principal_iff.2 S.property)
+    (Module.DirectLimit.of R ℱ.setsᵒᵈ (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [N i, L i]_[𝓟 S.val])
     (fun _ _ x3 ↦ (inclusionLinearMap _ _ L (Filter.monotone_principal x3))) · )
   let comp2 := IsDirectLimit.Module.linearEquiv (fun (_ : ℱ.setsᵒᵈ) _ x3 ↦
       (inclusionLinearMap _ _ _ (Filter.monotone_principal x3)))
-    (fun S ↦ inclusionLinearMap _ _ _ <| Filter.le_principal_iff.2 S.2)
+    (fun S ↦ inclusionLinearMap _ _ _ <| Filter.le_principal_iff.2 S.property)
     (Module.DirectLimit.of R _
-      (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [(M ⊗[R] N i), rangeLTensor R M N L i]_[𝓟 S.1])
+      (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ i, [(M ⊗[R] N i), rangeLTensor R M N L i]_[𝓟 S.val])
       (fun _ _ x3 ↦ (inclusionLinearMap _ _ _ (Filter.monotone_principal x3))) · )
   let comp4 := (LinearEquiv.lTensor M comp) ≪≫ₗ comp1
   let comp5 : Module.DirectLimit
-      (fun (S : ℱ.setsᵒᵈ) ↦ M ⊗[R] Πʳ (i : ι), [N i, L i]_[𝓟 S.1])
+      (fun (S : ℱ.setsᵒᵈ) ↦ M ⊗[R] Πʳ (i : ι), [N i, L i]_[𝓟 S.val])
       (fun i j h ↦
         LinearMap.lTensor M (inclusionLinearMap _ _ _ (Filter.monotone_principal h))) ≃ₗ[R]
       Module.DirectLimit
-      (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ (i : ι), [M ⊗[R] N i, (rangeLTensor R M N L i)]_[𝓟 (S.1)])
+      (fun (S : ℱ.setsᵒᵈ) ↦ Πʳ (i : ι), [M ⊗[R] N i, (rangeLTensor R M N L i)]_[𝓟 (S.val)])
       (fun _ _ x3 ↦ inclusionLinearMap _ _ _ (Filter.monotone_principal x3)) :=
     Module.DirectLimit.congr (fun (S : ℱ.setsᵒᵈ) ↦
-      (RestrictedProduct.lTensorPrincipalEquiv R M N L (S.1 : Set ι))) (by
+      (RestrictedProduct.lTensorPrincipalEquiv R M N L (S.val : Set ι))) (by
         intro i j hij
         refine TensorProduct.ext' (fun x y ↦ ?_)
         ext k
         simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
           LinearMap.lTensor_tmul, lTensorPrincipalEquiv_tmul]
-        change x ⊗ₜ[R] y k = ((lTensorPrincipalEquiv R M N L i.1) (x ⊗ₜ[R] y)) k
+        change x ⊗ₜ[R] y k = ((lTensorPrincipalEquiv R M N L i.val) (x ⊗ₜ[R] y)) k
         rw [lTensorPrincipalEquiv_tmul])
   let tensor_comm' := comp4 ≪≫ₗ comp5 ≪≫ₗ comp2.symm
   have : RestrictedProduct.lTensor R M N ℱ L = tensor_comm' := by

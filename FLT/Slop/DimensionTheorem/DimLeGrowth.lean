@@ -302,8 +302,8 @@ lemma ringKrullDim_le_zero_of_growthLE_zero
   -- Step 4: every prime is the maximal ideal, so the dimension is `0`.
   have hprime : ∀ p : PrimeSpectrum R, p.asIdeal = maximalIdeal R := by
     intro p
-    have := p.2
-    refine le_antisymm (le_maximalIdeal p.2.ne_top) ?_
+    have := p.isPrime
+    refine le_antisymm (le_maximalIdeal p.isPrime.ne_top) ?_
     have hle : maximalIdeal R ^ n ≤ p.asIdeal := hpow ▸ bot_le
     exact (Ideal.IsPrime.pow_le_iff (by omega : n ≠ 0)).mp hle
   rw [ringKrullDim, Order.krullDim_nonpos_iff_forall_isMax]
@@ -319,7 +319,7 @@ lemma ringKrullDim_le_of_forall_minimalPrimes {n : ℕ}
     ringKrullDim R ≤ (n : WithBot ℕ∞) := by
   rw [ringKrullDim, Order.krullDim, iSup_le_iff]
   intro c
-  have : c.head.asIdeal.IsPrime := c.head.2
+  have : c.head.asIdeal.IsPrime := c.head.isPrime
   obtain ⟨p, hp, hple⟩ := Ideal.exists_minimalPrimes_le (bot_le (a := c.head.asIdeal))
   have hpprime : p.IsPrime := hp.1.1
   have hmono : ∀ i : Fin (c.length + 1), p ≤ (c i).asIdeal := fun i =>
@@ -332,7 +332,7 @@ lemma ringKrullDim_le_of_forall_minimalPrimes {n : ℕ}
   have hprime' : ∀ i : Fin (c.length + 1),
       (((c i).asIdeal).map (Ideal.Quotient.mk p)).IsPrime := by
     intro i
-    have := (c i).2
+    have := (c i).isPrime
     exact Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
       (by rw [Ideal.mk_ker]; exact hmono i)
   let c' : LTSeries (PrimeSpectrum (R ⧸ p)) :=

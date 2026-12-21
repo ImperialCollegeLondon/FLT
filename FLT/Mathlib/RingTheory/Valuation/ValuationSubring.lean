@@ -25,7 +25,7 @@ theorem ValuationSubring.valued_eq_one_of_isUnit {K : Type*} [Field K] {Γ₀ : 
     [LinearOrderedCommGroupWithZero Γ₀] [hv : Valued K Γ₀] (x : hv.v.valuationSubring)
     (hx : IsUnit x) : Valued.v x.val = 1 := by
   obtain ⟨u, hu⟩ := hx
-  apply le_antisymm ((hv.v.mem_valuationSubring_iff _).1 x.2)
+  apply le_antisymm ((hv.v.mem_valuationSubring_iff _).1 x.property)
   rw [← Valued.v.map_one (R := K), ← Submonoid.coe_one, ← u.mul_inv, hu,
     Submonoid.coe_mul, Valued.v.map_mul]
   nth_rw 2 [← mul_one (Valued.v x.val)]

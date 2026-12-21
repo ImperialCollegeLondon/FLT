@@ -200,8 +200,8 @@ def cupPair (n : ℕ) : (m : ℕ) →
         F p.1 p.2 }
   | 0 => ⟨cupZeroSucc f hp n, continuous_cupZeroSucc_uncurry f hp n⟩
   | m + 1 =>
-    ⟨cupSucc (cupPair n m).1 (cupPair n m).2,
-      continuous_cupSucc_uncurry (cupPair n m).1 (cupPair n m).2⟩
+    ⟨cupSucc (cupPair n m).val (cupPair n m).property,
+      continuous_cupSucc_uncurry (cupPair n m).val (cupPair n m).property⟩
 
 end
 
@@ -211,7 +211,7 @@ reindexing along `r = m + n`. -/
 def cupComplex (m n r : ℕ) (hr : r = m + n) :
     (TopRep.resolution' (.of ρ1)).X m ⟶
       iHom ((TopRep.resolution' (.of ρ2)).X n) ((TopRep.resolution' (.of ρ3)).X r) :=
-  (TopRep.ofHom (cupPair f hp n m).1 :
+  (TopRep.ofHom (cupPair f hp n m).val :
       _ ⟶ ((TopRep.of ρ2).resolution'.X n).iHom (TopRep.resolutionX (.of ρ3) (n + 1 + m))) ≫
     eqToHom (by subst hr; rw [show n + 1 + m = m + n + 1 from by omega])
 
@@ -220,11 +220,11 @@ section
 variable {ρ1 ρ2 ρ3}
 
 @[simp]
-lemma cupPair_zero (n : ℕ) : (cupPair f hp n 0).1 = cupZeroSucc f hp n := rfl
+lemma cupPair_zero (n : ℕ) : (cupPair f hp n 0).val = cupZeroSucc f hp n := rfl
 
 lemma cupPair_succ_apply (n m : ℕ) (σ : ↥(resolutionX (of ρ1) (m + 1 + 1)))
     (τ : ↥(resolutionX (of ρ2) (n + 1))) (x : G) :
-    (cupPair f hp n (m + 1)).1 σ τ x = (cupPair f hp n m).1 (σ x) τ := rfl
+    (cupPair f hp n (m + 1)).val σ τ x = (cupPair f hp n m).val (σ x) τ := rfl
 
 /-- Cupping with a constant `0`-cochain acts through the functorial extension of `f v`. -/
 lemma cupZeroSucc_const_apply (n : ℕ) (v : M1) (τ : ↥(resolutionX (of ρ2) (n + 1))) :
@@ -234,47 +234,47 @@ lemma cupZeroSucc_const_apply (n : ℕ) (v : M1) (τ : ↥(resolutionX (of ρ2) 
 `d (σ ∪ τ) = (d σ) ∪ τ + (-1) ^ m • (σ ∪ d τ)`. -/
 lemma cupPair_d_comm (n m : ℕ) (σ : ↥(resolutionX (of ρ1) (m + 1)))
     (τ : ↥(resolutionX (of ρ2) (n + 1))) :
-    (d (of ρ3) (n + 1 + m)).hom ((cupPair f hp n m).1 σ τ) =
-      (cupPair f hp n (m + 1)).1 ((d (of ρ1) (m + 1)).hom σ) τ +
+    (d (of ρ3) (n + 1 + m)).hom ((cupPair f hp n m).val σ τ) =
+      (cupPair f hp n (m + 1)).val ((d (of ρ1) (m + 1)).hom σ) τ +
         (-1 : ℤ) ^ m • resolutionXCast (.of ρ3) (by omega : n + 1 + 1 + m = n + 1 + m + 1)
-          ((cupPair f hp (n + 1) m).1 σ ((d (of ρ2) (n + 1)).hom τ)) := by
+          ((cupPair f hp (n + 1) m).val σ ((d (of ρ2) (n + 1)).hom τ)) := by
   induction m with
   | zero =>
     ext x : 1
-    change (cupPair f hp n 0).1 σ τ -
+    change (cupPair f hp n 0).val σ τ -
         (d (of ρ3) n).hom (resolutionCLM ρ2 ρ3 (f (σ x)) n (τ x)) =
-      (cupPair f hp n 0).1 ((d (of ρ1) 1).hom σ x) τ +
+      (cupPair f hp n 0).val ((d (of ρ1) 1).hom σ x) τ +
         (-1 : ℤ) ^ 0 • (resolutionXCast (.of ρ3) (by omega : n + 1 + 1 + 0 = n + 1 + 0 + 1)
-          ((cupPair f hp (n + 1) 0).1 σ ((d (of ρ2) (n + 1)).hom τ))) x
+          ((cupPair f hp (n + 1) 0).val σ ((d (of ρ2) (n + 1)).hom τ))) x
     have h1 : (d (of ρ1) 1).hom σ x = σ - ContinuousMap.const G (σ x) := by
       rw [d_hom_succ_apply, d_hom_zero]
     -- The reindexing cast on the left is along a definitional equality, so it evaluates away.
     have h2 : (resolutionXCast (.of ρ3) (by omega : n + 1 + 1 + 0 = n + 1 + 0 + 1)
-        ((cupPair f hp (n + 1) 0).1 σ ((d (of ρ2) (n + 1)).hom τ))) x =
+        ((cupPair f hp (n + 1) 0).val σ ((d (of ρ2) (n + 1)).hom τ))) x =
         resolutionCLM ρ2 ρ3 (f (σ x)) (n + 1) ((d (of ρ2) (n + 1)).hom τ x) := rfl
-    have h3 : (cupPair f hp n 0).1 (ContinuousMap.const G (σ x)) τ =
+    have h3 : (cupPair f hp n 0).val (ContinuousMap.const G (σ x)) τ =
         resolutionCLM ρ2 ρ3 (f (σ x)) (n + 1) τ := by
       rw [cupPair_zero, cupZeroSucc_const_apply]
-    rw [h1, h2, resolutionCLM_comp_d, map_sub ((cupPair f hp n 0).1),
+    rw [h1, h2, resolutionCLM_comp_d, map_sub ((cupPair f hp n 0).val),
       sub_apply, h3, d_hom_succ_apply, map_sub, pow_zero, one_smul]
     abel
   | succ m ih =>
     ext x : 1
-    change (cupPair f hp n (m + 1)).1 σ τ -
-        (d (of ρ3) (n + 1 + m)).hom ((cupPair f hp n m).1 (σ x) τ) =
-      (cupPair f hp n (m + 1)).1 ((d (of ρ1) (m + 1 + 1)).hom σ x) τ +
+    change (cupPair f hp n (m + 1)).val σ τ -
+        (d (of ρ3) (n + 1 + m)).hom ((cupPair f hp n m).val (σ x) τ) =
+      (cupPair f hp n (m + 1)).val ((d (of ρ1) (m + 1 + 1)).hom σ x) τ +
         (-1 : ℤ) ^ (m + 1) • (resolutionXCast (.of ρ3)
           (by omega : n + 1 + 1 + (m + 1) = n + 1 + (m + 1) + 1)
-          ((cupPair f hp (n + 1) (m + 1)).1 σ ((d (of ρ2) (n + 1)).hom τ))) x
+          ((cupPair f hp (n + 1) (m + 1)).val σ ((d (of ρ2) (n + 1)).hom τ))) x
     have h1 : (d (of ρ1) (m + 1 + 1)).hom σ x = σ - (d (of ρ1) (m + 1)).hom (σ x) :=
       d_hom_succ_apply _ _ σ x
     have h2 : (resolutionXCast (.of ρ3)
         (by omega : n + 1 + 1 + (m + 1) = n + 1 + (m + 1) + 1)
-        ((cupPair f hp (n + 1) (m + 1)).1 σ ((d (of ρ2) (n + 1)).hom τ))) x =
+        ((cupPair f hp (n + 1) (m + 1)).val σ ((d (of ρ2) (n + 1)).hom τ))) x =
         resolutionXCast (.of ρ3) (by omega : n + 1 + 1 + m = n + 1 + m + 1)
-          ((cupPair f hp (n + 1) m).1 (σ x) ((d (of ρ2) (n + 1)).hom τ)) :=
+          ((cupPair f hp (n + 1) m).val (σ x) ((d (of ρ2) (n + 1)).hom τ)) :=
       resolutionXCast_apply _ _ _ x
-    rw [ih, h1, h2, map_sub ((cupPair f hp n (m + 1)).1), sub_apply,
+    rw [ih, h1, h2, map_sub ((cupPair f hp n (m + 1)).val), sub_apply,
       pow_succ, mul_comm, mul_smul, neg_one_smul]
     abel
 
@@ -320,11 +320,11 @@ lemma cupCochain_coe (m n r : ℕ) (hr : r = m + n) (σ : (homogeneousCochains (
     (τ : (homogeneousCochains (.of ρ2)).X n) :
     (cupCochain f hp m n r hr σ τ : ↥((of ρ3).resolution'.X r)) =
       resolutionXCast (.of ρ3) (by omega : n + 1 + m = r + 1)
-        ((cupPair f hp n m).1 σ.1 τ.1) := by
+        ((cupPair f hp n m).val σ.val τ.val) := by
   subst hr
   exact eqToHom_iHom_apply ρ3 ((TopRep.of ρ2).resolution'.X n)
     (show n + 1 + m = m + n + 1 by omega)
-    (by rw [show n + 1 + m = m + n + 1 from by omega]) ((cupPair f hp n m).1 σ.1) τ.1
+    (by rw [show n + 1 + m = m + n + 1 from by omega]) ((cupPair f hp n m).val σ.val) τ.val
 
 variable {ρ1 ρ2 ρ3} in
 lemma cupCochain_apply_zero (m n r : ℕ) (hr : r = m + n)
@@ -373,16 +373,16 @@ noncomputable def cupKerCLM (m n r : ℕ) (hr : r = m + n)
     (σ : ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ1)).d m (m + 1)))) :
     ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ2)).d n (n + 1))) →L[k]
       ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ3)).d r (r + 1))) :=
-  (cupCochain f hp m n r hr σ.1 : ↥((homogeneousCochains (.of ρ2)).X n) →L[k]
+  (cupCochain f hp m n r hr σ.val : ↥((homogeneousCochains (.of ρ2)).X n) →L[k]
       ↥((homogeneousCochains (.of ρ3)).X r)).restrict
     fun _ hτ ↦ LinearMap.mem_ker.2 (d_cupCochain_eq_zero f hp m n r hr
-      (LinearMap.mem_ker.mp σ.2) (LinearMap.mem_ker.mp hτ))
+      (LinearMap.mem_ker.mp σ.property) (LinearMap.mem_ker.mp hτ))
 
 variable {ρ1 ρ2 ρ3} in
 lemma cupKerCLM_apply_coe (m n r : ℕ) (hr : r = m + n)
     (σ : ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ1)).d m (m + 1))))
     (τ : ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ2)).d n (n + 1)))) :
-    (cupKerCLM f hp m n r hr σ τ).1 = cupCochain f hp m n r hr σ.1 τ.1 := rfl
+    (cupKerCLM f hp m n r hr σ τ).val = cupCochain f hp m n r hr σ.val τ.val := rfl
 
 variable {ρ1 ρ2 ρ3} in
 /-- The cup product with a doubly-applied differential vanishes. -/
@@ -451,19 +451,19 @@ lemma continuous_cupKerCLM_uncurry (m n r : ℕ) (hr : r = m + n) :
   refine continuous_induced_rng.2 (continuous_induced_rng.2 ?_)
   change Continuous fun p : ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ1)).d m (m + 1))) ×
       ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ2)).d n (n + 1))) ↦
-    (cupCochain f hp m n r hr p.1.1 p.2.1 : ↥((TopRep.of ρ3).resolution'.X r))
+    (cupCochain f hp m n r hr p.1.val p.2.val : ↥((TopRep.of ρ3).resolution'.X r))
   have h2 : (fun p : ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ1)).d m (m + 1))) ×
       ↥(TopModuleCat.ker ((homogeneousCochains (.of ρ2)).d n (n + 1))) ↦
-      (cupCochain f hp m n r hr p.1.1 p.2.1 : ↥((TopRep.of ρ3).resolution'.X r))) =
+      (cupCochain f hp m n r hr p.1.val p.2.val : ↥((TopRep.of ρ3).resolution'.X r))) =
       fun p ↦ resolutionXCast (.of ρ3) (by omega : n + 1 + m = r + 1)
-        ((cupPair f hp n m).1 p.1.1.1 p.2.1.1) := by
+        ((cupPair f hp n m).val p.1.val.val p.2.val.val) := by
     funext p
-    exact cupCochain_coe f hp m n r hr p.1.1 p.2.1
+    exact cupCochain_coe f hp m n r hr p.1.val p.2.val
   rw [h2]
   exact (resolutionXCast (.of ρ3) (by omega : n + 1 + m = r + 1)).continuous.comp
-    ((cupPair f hp n m).2.comp
-      (((continuous_subtype_val.comp continuous_subtype_val).comp continuous_fst).prodMk
-        ((continuous_subtype_val.comp continuous_subtype_val).comp continuous_snd)))
+    ((cupPair f hp n m).property.comp
+      (((continuous_subtypeVal.comp continuous_subtypeVal).comp continuous_fst).prodMk
+        ((continuous_subtypeVal.comp continuous_subtypeVal).comp continuous_snd)))
 
 variable {ρ1 ρ2 ρ3} in
 /-- The cup product bundled as a morphism from the kernel of the differential into the
@@ -474,8 +474,9 @@ noncomputable def cupKerHom (f : ρ1 →ⁱL ρ2.linHom ρ3) (hp : Continuous fu
       TopModuleCat.linHom (TopModuleCat.ker ((homogeneousCochains (.of ρ2)).d n (n + 1)))
         (TopModuleCat.ker ((homogeneousCochains (.of ρ3)).d r (r + 1))) :=
   TopModuleCat.homOfBilinear (cupKerCLM f hp m n r hr)
-    (fun σ1 σ2 τ ↦ Subtype.ext (congr($(map_add (cupCochain f hp m n r hr).hom σ1.1 σ2.1) τ.1)))
-    (fun c σ τ ↦ Subtype.ext (congr($(map_smul (cupCochain f hp m n r hr).hom c σ.1) τ.1)))
+    (fun σ1 σ2 τ ↦ Subtype.ext
+      (congr($(map_add (cupCochain f hp m n r hr).hom σ1.val σ2.val) τ.val)))
+    (fun c σ τ ↦ Subtype.ext (congr($(map_smul (cupCochain f hp m n r hr).hom c σ.val) τ.val)))
     (continuous_cupKerCLM_uncurry f hp m n r hr)
 
 /-- The cup product of two cocycles, as a cocycle: by the Leibniz rule `cup_d_comm`, the
@@ -490,7 +491,7 @@ noncomputable abbrev cupCocyclesAux (f : ρ1 →ⁱL ρ2.linHom ρ3)
   ((homogeneousCochains (.of ρ3)).cyclesIsoKer r (r + 1) (by simp)).inv.hom
     ⟨cupCochain f hp m n r hr σ' τ',
       LinearMap.mem_ker.2 (d_cupCochain_eq_zero f hp m n r hr
-        (LinearMap.mem_ker.mp σ'.2) (LinearMap.mem_ker.mp τ'.2))⟩
+        (LinearMap.mem_ker.mp σ'.property) (LinearMap.mem_ker.mp τ'.property))⟩
 
 /-- The cup product pairing on the cycles of the homogeneous cochain complexes, transporting
 `cupKerHom` along the identification `cyclesIsoKer` of the cycles with the kernel models. -/
@@ -529,14 +530,14 @@ lemma cokerπ_cupKerCLM_bdryKer_left (m n r : ℕ) (hr : r = m + n)
       rw [h0]
       exact Subtype.ext (by
         rw [cupKerCLM_apply_coe]
-        simpa using cupCochain_zero_apply f hp 0 n r hr τ.1)
+        simpa using cupCochain_zero_apply f hp 0 n r hr τ.val)
     rw [h1]
     exact (TopModuleCat.cokerπ (bdryKer (TopRep.of ρ3) r)).hom.map_zero
   | succ i =>
     obtain rfl : r = i + n + 1 := by omega
     rw [TopModuleCat.cokerπ_eq_zero_iff]
-    exact ⟨cupCochain f hp i n (i + n) rfl y τ.1, Subtype.ext
-      (d_cupCochain_of_d_eq_zero f hp i n (i + n) rfl y (LinearMap.mem_ker.mp τ.2)).symm⟩
+    exact ⟨cupCochain f hp i n (i + n) rfl y τ.val, Subtype.ext
+      (d_cupCochain_of_d_eq_zero f hp i n (i + n) rfl y (LinearMap.mem_ker.mp τ.property)).symm⟩
 
 variable {ρ1 ρ2 ρ3} in
 /-- Cupping a cocycle with a coboundary dies in the quotient by the coboundaries. -/
@@ -555,13 +556,13 @@ lemma cokerπ_cupKerCLM_bdryKer_right (m n r : ℕ) (hr : r = m + n)
   | succ i =>
     obtain rfl : r = m + i + 1 := by omega
     rw [TopModuleCat.cokerπ_eq_zero_iff]
-    refine ⟨(-1 : ℤ) ^ m • cupCochain f hp m i (m + i) rfl σ.1 y, Subtype.ext ?_⟩
+    refine ⟨(-1 : ℤ) ^ m • cupCochain f hp m i (m + i) rfl σ.val y, Subtype.ext ?_⟩
     change (homogeneousCochains (TopRep.of ρ3)).d (m + i) (m + i + 1)
-        ((-1 : ℤ) ^ m • cupCochain f hp m i (m + i) rfl σ.1 y) =
-      cupCochain f hp m (i + 1) (m + i + 1) (by omega) σ.1
+        ((-1 : ℤ) ^ m • cupCochain f hp m i (m + i) rfl σ.val y) =
+      cupCochain f hp m (i + 1) (m + i + 1) (by omega) σ.val
         ((homogeneousCochains (TopRep.of ρ2)).d i (i + 1) y)
     rw [map_zsmul]
-    exact (cupCochain_d_of_d_eq_zero f hp m i (m + i) rfl y (LinearMap.mem_ker.mp σ.2)).symm
+    exact (cupCochain_d_of_d_eq_zero f hp m i (m + i) rfl y (LinearMap.mem_ker.mp σ.property)).symm
 
 /-- The cup product on continuous group cohomology induced by an intertwining map
 `f : ρ1 →ⁱL linHom ρ2 ρ3`: descend the kernel-model cup product `cupKerHom` to the quotients

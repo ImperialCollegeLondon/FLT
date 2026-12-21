@@ -73,10 +73,10 @@ def MulEquiv.restrictedProductUnits {ι : Type*} {ℱ : Filter ι}
     {A : Π i, S i} :
     (Πʳ i, [M i, A i]_[ℱ])ˣ ≃*
       Πʳ i, [(M i)ˣ, (Submonoid.ofClass (A i)).units]_[ℱ] where
-        toFun u := ⟨fun i ↦ ⟨u.1 i, u⁻¹.1 i, congr($u.mul_inv i), congr($u.inv_mul i)⟩,
-          by filter_upwards [u.val.2, u⁻¹.val.2] using fun i hi hi' ↦ ⟨hi, hi'⟩⟩
-        invFun ui := ⟨⟨fun i ↦ ui i, by filter_upwards [ui.2] using fun i hi ↦ hi.1⟩,
-          ⟨fun i ↦ ui⁻¹ i, by filter_upwards [ui⁻¹.2] using fun i hi ↦ hi.1⟩,
+        toFun u := ⟨fun i ↦ ⟨u.val i, u⁻¹.val i, congr($u.mul_inv i), congr($u.inv_mul i)⟩,
+          by filter_upwards [u.val.property, u⁻¹.val.property] using fun i hi hi' ↦ ⟨hi, hi'⟩⟩
+        invFun ui := ⟨⟨fun i ↦ ui i, by filter_upwards [ui.property] using fun i hi ↦ hi.1⟩,
+          ⟨fun i ↦ ui⁻¹ i, by filter_upwards [ui⁻¹.property] using fun i hi ↦ hi.1⟩,
           by ext i; exact (ui i).mul_inv,
           by ext i; exact (ui i).inv_mul⟩
         left_inv u := by ext; rfl
@@ -471,7 +471,7 @@ def Equiv.restrictedProductProd :
               map (fun i (t : A i × B i) ↦ t.2) (by simp +contextual [Set.MapsTo]) x)
   invFun yz :=
     ⟨fun i ↦ (yz.1 i, yz.2 i), by
-    filter_upwards [yz.1.2, yz.2.2] with i using Set.mk_mem_prod⟩
+    filter_upwards [yz.1.property, yz.2.property] with i using Set.mk_mem_prod⟩
   left_inv x := by ext <;> rfl
   right_inv y := by ext <;> rfl
 
@@ -564,7 +564,7 @@ lemma flatten_equiv_apply (x) (i : ι) :
 
 @[simp]
 lemma flatten_equiv_symm_apply (x) (i : ι₂) (j : f ⁻¹' {i}) :
-    (flattenEquiv C hf).symm x i j = x j.1 :=
+    (flattenEquiv C hf).symm x i j = x j.val :=
   rfl
 
 variable (hf : Filter.Tendsto f Filter.cofinite Filter.cofinite)
@@ -583,7 +583,7 @@ lemma flatten_equiv'_apply (x) (i : ι) :
 
 @[simp]
 lemma flatten_equiv'_symm_apply (x) (i : ι₂) (j : f ⁻¹' {i}) :
-    (flattenEquiv' C hf).symm x i j = x j.1 :=
+    (flattenEquiv' C hf).symm x i j = x j.val :=
   rfl
 
 end flatten
@@ -608,14 +608,14 @@ section type
 -/
 def principalEquivProd : Πʳ i, [R i, A i]_[𝓟 S] ≃
     (Π i : S, A i) × (Π i : (Sᶜ : Set ι), R i) where
-  toFun x := (fun i ↦ ⟨x i, x.2 i.2⟩, fun i ↦ x i)
+  toFun x := (fun i ↦ ⟨x i, x.property i.property⟩, fun i ↦ x i)
   invFun y := ⟨fun i ↦ if hi : i ∈ S then y.1 ⟨i, hi⟩ else y.2 ⟨i, hi⟩,
   by aesop⟩
   left_inv x := by ext; simp
   right_inv x := by
     ext i
     · simp
-    · simp [dite_eq_right i.2]
+    · simp [dite_eq_right i.property]
 
 end type
 

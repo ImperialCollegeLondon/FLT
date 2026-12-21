@@ -70,7 +70,7 @@ and the product of `Stab(x)`-fixed points over each orbit representative `x`. -/
 def MulAction.etaleSubalgebraEquiv
     (σ : X → L ≃ₐ[K] L) (hσ : ∀ a b, orbitRel (L ≃ₐ[K] L) X a b → σ a • a = σ b • b) :
     (X →[L ≃ₐ[K] L] L) ≃ₐ[K]
-      Π i : Set.range (fun i ↦ σ i • i), fixedField (stabilizer (L ≃ₐ[K] L) i.1) where
+      Π i : Set.range (fun i ↦ σ i • i), fixedField (stabilizer (L ≃ₐ[K] L) i.val) where
   __ := MulAction.homEquivProdFixedPoints σ hσ
   map_mul' f g := by ext i; rfl
   map_add' f g := by ext i; rfl
@@ -84,12 +84,12 @@ open MulAction IntermediateField in
 Note that `G` is not necessarily normal here. -/
 noncomputable
 def InfiniteGalois.quotientEquivFixedFieldEmb [IsGalois K L] (G : ClosedSubgroup (L ≃ₐ[K] L)) :
-    ((L ≃ₐ[K] L) ⧸ G.1) ≃ (fixedField G.1 →ₐ[K] L) where
+    ((L ≃ₐ[K] L) ⧸ G.toSubgroup) ≃ (fixedField G.toSubgroup →ₐ[K] L) where
   toFun := Quotient.lift (fun σ ↦ σ.toAlgHom.comp (IntermediateField.val _)) (by
     rintro _ σ ⟨τ, rfl⟩
     ext x
     change σ _ = σ _
-    simpa using x.2 ⟨_, τ.2⟩)
+    simpa using x.property ⟨_, τ.property⟩)
   invFun f := QuotientGroup.mk (.ofBijective (f.liftNormal L) (AlgHom.normal_bijective K L L _))
   left_inv := Quotient.ind fun σ ↦ show _ = QuotientGroup.mk σ by
     simp only [Quotient.lift_mk, QuotientGroup.eq]
@@ -186,7 +186,7 @@ lemma InfiniteGalois.evalMulActionHom_bijective [Algebra.Etale K A] [IsGalois K 
     simpa using! hσ ⟨_, Ideal.Quotient.mk _ x, rfl⟩
   choose! F' hF' using hemb
   let F : ((A →ₐ[K] L) →[(L ≃ₐ[K] L)] L) → A :=
-    fun f ↦ (IsArtinianRing.equivPi A).symm fun 𝔪 ↦ F' 𝔪.1 f
+    fun f ↦ (IsArtinianRing.equivPi A).symm fun 𝔪 ↦ F' 𝔪.asIdeal f
   have H₁ : Function.LeftInverse F (AlgHom.evalMulActionHom (L ≃ₐ[K] L) K A L) := by
     intros a
     apply (IsArtinianRing.equivPi A).injective
@@ -221,7 +221,7 @@ instance finiteIndex_fixingSubgroup {K L : Type*} [Field K] [Field L] [Algebra K
     (E : IntermediateField K L) [FiniteDimensional K E] : E.fixingSubgroup.FiniteIndex := by
   let f : (L ≃ₐ[K] L) ⧸ E.fixingSubgroup → E →ₐ[K] L := Quotient.lift
     (fun f ↦ f.toAlgHom.comp E.val)
-    (by rintro _ τ ⟨σ, rfl⟩; ext x; exact DFunLike.congr_arg τ (σ.2 x))
+    (by rintro _ τ ⟨σ, rfl⟩; ext x; exact DFunLike.congr_arg τ (σ.property x))
   have : Function.Injective f := by
     rintro ⟨σ⟩ ⟨τ⟩ (H : σ.toAlgHom.comp E.val = τ.toAlgHom.comp E.val)
     refine Quotient.sound ⟨⟨.op (τ⁻¹ * σ), fun x ↦ ?_⟩, by simp⟩

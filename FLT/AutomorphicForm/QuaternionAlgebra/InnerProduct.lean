@@ -54,7 +54,7 @@ lemma LevelStruct.star_χA (ℒ : LevelStruct F R) (u) :
 def LevelStruct.innerSummand (ℒ : LevelStruct F R)
     (f g : ℒ.form D ℂ) (a : Dˣ＼GL₂(𝔸 F)／ℒ.UA) : ℂ :=
   (ℒ.ΔIndex D a : ℂ)⁻¹ *
-  Quotient.lift (fun i ↦ starRingEnd ℂ (f.1 i) * g.1 i) (by
+  Quotient.lift (fun i ↦ starRingEnd ℂ (f.val i) * g.val i) (by
     intro x y e
     obtain ⟨_, ⟨d, rfl⟩, u, hu, rfl⟩ := DoubleCoset.rel_iff.mp e
     lift u to ℒ.UA using hu
@@ -169,8 +169,8 @@ lemma LevelStruct.inner_eq_of_map_le_map
     (hUV : ℒ.map (algebraMap R ℂ) ≤ ℒ'.map (algebraMap R' ℂ))
     (f g : ℒ'.form D ℂ) :
     ℒ'.inner f g = ℒ.inner
-      ⟨f.1, by grw [← form_map (R' := ℂ), hUV]; exact (form_map _).ge f.2⟩
-      ⟨g.1, by grw [← form_map (R' := ℂ), hUV]; exact (form_map _).ge g.2⟩ := by
+      ⟨f.val, by grw [← form_map (R' := ℂ), hUV]; exact (form_map _).ge f.property⟩
+      ⟨g.val, by grw [← form_map (R' := ℂ), hUV]; exact (form_map _).ge g.property⟩ := by
   classical
   symm
   let φ : Dˣ＼GL₂(𝔸 F)／ℒ.UA → Dˣ＼GL₂(𝔸 F)／ℒ'.UA := DoubleCoset.map _ _ _ _ (.id _) le_rfl
@@ -184,13 +184,13 @@ lemma LevelStruct.inner_eq_of_map_le_map
   rw [Finset.mul_sum]
   congr 1 with x
   obtain ⟨x, rfl⟩ := Quotient.mk_surjective x
-  trans ∑ i with φ i = ⟦x⟧, (ΔIndex D ℒ i : ℂ)⁻¹ * (starRingEnd ℂ (f.1 x) * g.1 x)
+  trans ∑ i with φ i = ⟦x⟧, (ΔIndex D ℒ i : ℂ)⁻¹ * (starRingEnd ℂ (f.val x) * g.val x)
   · refine Finset.sum_congr rfl fun y hy ↦ ?_
     obtain ⟨y, rfl⟩ := Quotient.mk_surjective y
     obtain ⟨_, ⟨d, rfl⟩, u, hu, rfl⟩ :=
       DoubleCoset.eq.mp ((Finset.mem_filter_univ _).mp hy:)
-    have Hf := ℒ'.apply_mul_eq_χA_smul _ f.2 ⟨u, hu⟩ y
-    have Hg := ℒ'.apply_mul_eq_χA_smul _ g.2 ⟨u, hu⟩ y
+    have Hf := ℒ'.apply_mul_eq_χA_smul _ f.property ⟨u, hu⟩ y
+    have Hg := ℒ'.apply_mul_eq_χA_smul _ g.property ⟨u, hu⟩ y
     dsimp at Hf Hg
     simp [mul_assoc, innerSummand, Hf, Hg, ℒ'.star_χA, Algebra.smul_def,
       -mul_eq_mul_left_iff, mul_left_comm _ (starRingEnd ℂ _),
@@ -219,7 +219,7 @@ lemma LevelStruct.inner_eq_of_le
     (ℒ ℒ' : LevelStruct F R)
     (hUV : ℒ ≤ ℒ')
     (f g : ℒ'.form D ℂ) :
-    ℒ'.inner f g = ℒ.inner ⟨f.1, form_anti hUV f.2⟩ ⟨g.1, form_anti hUV g.2⟩ :=
+    ℒ'.inner f g = ℒ.inner ⟨f.val, form_anti hUV f.property⟩ ⟨g.val, form_anti hUV g.property⟩ :=
   LevelStruct.inner_eq_of_map_le_map ℒ ℒ' (by gcongr) f g
 
 lemma LevelStruct.inner_eq {R' : Type*} [CommRing R'] [Algebra R' ℂ]
@@ -322,7 +322,7 @@ lemma LevelStruct.inner_def_of_mem (ℒ : LevelStruct F R)
   inner_eq ..
 
 lemma LevelStruct.inner_coe (ℒ : LevelStruct F R)
-    (f g : ℒ.form D ℂ) : ⟪f.1, g.1⟫ = ⟪f, g⟫ := rfl
+    (f g : ℒ.form D ℂ) : ⟪f.val, g.val⟫ = ⟪f, g⟫ := rfl
 
 lemma LevelStruct.inner_def (ℒ : LevelStruct F R)
     (f g : ℒ.form D ℂ) : ⟪f, g⟫ = ℒ.inner f g :=
@@ -483,16 +483,16 @@ variable {D 𝒮}
 
 /-- The eigenspace parametrised by an `Eigenform`. -/
 def Eigenform.eigenspace (𝒻 : Eigenform D 𝒮) : Submodule ℂ S(U, ℂ) :=
-  ⨅ x, (Module.toModuleEnd ℂ S(U, ℂ) x).eigenspace (𝒻.1 x)
+  ⨅ x, (Module.toModuleEnd ℂ S(U, ℂ) x).eigenspace (𝒻.val x)
 
 instance : DecidableEq (Eigenform D 𝒮) := Classical.decEq _
 
 lemma Eigenform.mem_eigenspace_iff {𝒻 : Eigenform D 𝒮} {g : S(U, ℂ)} :
-    g ∈ 𝒻.eigenspace ↔ ∀ T, T • g = 𝒻.1 T • g := by simp [Eigenform.eigenspace]
+    g ∈ 𝒻.eigenspace ↔ ∀ T, T • g = 𝒻.val T • g := by simp [Eigenform.eigenspace]
 
 /-- The `Tₚ`-eigenvalue of an eigenform. -/
 abbrev Eigenform.eigenvalue (𝒻 : Eigenform D 𝒮) (v) (hvS : v ∉ 𝒮.S) (hvQ : v ∉ 𝒮.Q) : ℂ :=
-  𝒻.1 ⟨T D 𝒮 v hvS hvQ, Algebra.subset_adjoin ⟨_, _, _, rfl⟩⟩
+  𝒻.val ⟨T D 𝒮 v hvS hvQ, Algebra.subset_adjoin ⟨_, _, _, rfl⟩⟩
 
 open Algebra in
 @[elab_as_elim]
@@ -533,7 +533,8 @@ lemma Eigenform.eigenvalue_injective :
 lemma Eigenform.eigenSpace_ne_bot (𝒻 : Eigenform D 𝒮) :
     𝒻.eigenspace ≠ ⊥ := by
   simp only [ne_eq, Submodule.eq_bot_iff, not_forall]
-  exact ⟨𝒻.2.choose, mem_eigenspace_iff.mpr 𝒻.2.choose_spec.2, 𝒻.2.choose_spec.1⟩
+  exact ⟨𝒻.property.choose, mem_eigenspace_iff.mpr 𝒻.property.choose_spec.2,
+    𝒻.property.choose_spec.1⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma Eigenform.exists (φ : ∀ v ∉ 𝒮.S, v ∉ 𝒮.Q → ℂ) (μ : S(U, ℂ)) (hμ : μ ≠ 0)
@@ -560,10 +561,10 @@ lemma Eigenform.exists (φ : ∀ v ∉ 𝒮.S, v ∉ 𝒮.Q → ℂ) (μ : S(U, 
   let aφ : anemic D 𝒮 →ₐ[R] ℂ :=
   { toFun := (a ·)
     map_one' := H _ (by simp) _ (by simp)
-    map_mul' T₁ T₂ := H _ (mul_mem T₁.2 T₂.2) _ (by
-      simp only [mul_smul, SetLike.coe_mem, ha]; rw [smul_comm, ha _ T₁.2, smul_comm])
+    map_mul' T₁ T₂ := H _ (mul_mem T₁.property T₂.property) _ (by
+      simp only [mul_smul, SetLike.coe_mem, ha]; rw [smul_comm, ha _ T₁.property, smul_comm])
     map_zero' := H _ (by simp) _ (by simp)
-    map_add' T₁ T₂ := H _ (add_mem T₁.2 T₂.2) _ (by simp [add_smul, ha])
+    map_add' T₁ T₂ := H _ (add_mem T₁.property T₂.property) _ (by simp [add_smul, ha])
     commutes' r := H _ (by simp) _ (by simp) }
   exact ⟨⟨aφ, μ, hμ, by simpa⟩, fun v hvS hvQ ↦ H _
     (Algebra.subset_adjoin ⟨v, hvS, hvQ, rfl⟩) _ (hμ' ..), by simpa [mem_eigenspace_iff]⟩
@@ -588,8 +589,8 @@ theorem _root_.DirectSum.IsInternal.reindex {ι κ M S : Type*} [DecidableEq ι]
       · obtain ⟨i, rfl⟩ := hi; exact congr($e i)
       · simp [hf₂ _ hi]
     · refine ⟨.mk _ (a.support.map ⟨f, hf⟩) fun i ↦ (Equiv.refl _).subtypeEquiv
-        (fun _ ↦ by rw! [hf₁]; congr!; exact (Finset.mem_map.mp i.2).choose_spec.2)
-        (a (Finset.mem_map.mp i.2).choose), ?_⟩
+        (fun _ ↦ by rw! [hf₁]; congr!; exact (Finset.mem_map.mp i.property).choose_spec.2)
+        (a (Finset.mem_map.mp i.property).choose), ?_⟩
       ext i
       dsimp [φ]
       simp only [Equiv.subtypeEquiv_apply, Equiv.refl_apply]
@@ -606,7 +607,7 @@ theorem _root_.DirectSum.IsInternal.reindex {ι κ M S : Type*} [DecidableEq ι]
   convert hA
   ext i a
   by_cases hi : i ∈ Set.range f; swap
-  · obtain rfl : a = 0 := by ext1; exact hf₂ _ hi _ a.2
+  · obtain rfl : a = 0 := by ext1; exact hf₂ _ hi _ a.property
     simp
   obtain ⟨i, rfl⟩ := hi
   dsimp [φ]
@@ -621,10 +622,11 @@ theorem Eigenform.isInternal :
   classical
   refine (LinearMap.IsSymmetric.directSum_isInternal_of_pairwise_commute
     (n := { v | v ∉ 𝒮.S ∧ v ∉ 𝒮.Q })
-    (T := fun v ↦ Module.toModuleEnd ℂ ((U₁ 𝒮).toStruct.form D ℂ) (T D 𝒮 v.1 v.2.1 v.2.2))
-    (fun v ↦ isSymmetric_toModuleEnd_T _ _ _ v.2.1 v.2.2)
+    (T := fun v ↦ Module.toModuleEnd ℂ ((U₁ 𝒮).toStruct.form D ℂ)
+      (T D 𝒮 v.val v.property.1 v.property.2))
+    (fun v ↦ isSymmetric_toModuleEnd_T _ _ _ v.property.1 v.property.2)
     (fun v w _ ↦ by ext1; simp [← mul_smul, mul_comm])).reindex (κ := Eigenform D 𝒮)
-      (B := Eigenform.eigenspace) (fun 𝒻 v ↦ 𝒻.eigenvalue v.1 v.2.1 v.2.2) ?_ ?_ ?_
+      (B := Eigenform.eigenspace) (fun 𝒻 v ↦ 𝒻.eigenvalue v.val v.property.1 v.property.2) ?_ ?_ ?_
   · intro 𝒻 𝒻' e
     exact Eigenform.eigenvalue_injective (by ext v hvS hvQ; exact congr($e ⟨v, hvS, hvQ⟩))
   · intro 𝒻
@@ -652,14 +654,14 @@ instance : Fintype (Eigenform D 𝒮) := (Cardinal.lt_aleph0_iff_fintype.mp
   ((Eigenform.cardinalMk_le D 𝒮).trans_lt (by simp))).some
 
 /-- The subring of `ℂ` generated by the eigenvalues of an eigenform. -/
-abbrev Eigenform.integers (𝒻 : Eigenform D 𝒮) : Subalgebra R ℂ := 𝒻.1.range
+abbrev Eigenform.integers (𝒻 : Eigenform D 𝒮) : Subalgebra R ℂ := 𝒻.val.range
 
 /-- The induced map of an `Eigenform` from an hecke algebra to its integers. -/
-abbrev Eigenform.toIntegers (𝒻 : Eigenform D 𝒮) : anemic D 𝒮 →ₐ[R] 𝒻.integers := 𝒻.1.rangeRestrict
+abbrev Eigenform.toIntegers (𝒻 : Eigenform D 𝒮) : anemic D 𝒮 →ₐ[R] 𝒻.integers := 𝒻.val.rangeRestrict
 
 /-- The (minimal) prime corresponding to an eigenform. -/
 def Eigenform.prime (𝒻 : Eigenform D 𝒮) : PrimeSpectrum (anemic D 𝒮) :=
-  ⟨RingHom.ker 𝒻.1.toRingHom, RingHom.ker_isPrime _⟩
+  ⟨RingHom.ker 𝒻.val.toRingHom, RingHom.ker_isPrime _⟩
 
 /-- `𝕋/𝔭(f) = 𝒪(f)` -/
 def Eigenform.primeQuotient (𝒻 : Eigenform D 𝒮) :
@@ -670,7 +672,7 @@ lemma Eigenform.primeQuotient_mk (𝒻 : Eigenform D 𝒮) (x : anemic D 𝒮) :
     𝒻.primeQuotient (Ideal.Quotient.mk _ x) = 𝒻.toIntegers x := rfl
 
 lemma Eigenform.toIntegers_surjective (𝒻 : Eigenform D 𝒮) :
-    Function.Surjective 𝒻.toIntegers := 𝒻.1.rangeRestrict_surjective
+    Function.Surjective 𝒻.toIntegers := 𝒻.val.rangeRestrict_surjective
 
 instance : Algebra.IsIntegral R (HeckeAlgebra D 𝒮) :=
   .of_injective (Subalgebra.val _) Subtype.val_injective
@@ -714,7 +716,7 @@ lemma toProdEigenform_injective : Function.Injective (toProdEigenform D 𝒮) :=
   | add x y hx hy _ _ => simp only [smul_add, *]
   | mem 𝒻 f hf =>
     refine (Eigenform.mem_eigenspace_iff.mp hf x).trans ?_
-    simp [show 𝒻.1 x = 0 from congr(($hx 𝒻).1)]
+    simp [show 𝒻.val x = 0 from congr(($hx 𝒻).val)]
 
 instance : IsReduced (anemic D 𝒮) :=
   isReduced_of_injective _ (toProdEigenform_injective D 𝒮)
@@ -748,7 +750,7 @@ lemma _root_.AlgHom.map_zero {R S T : Type*} [CommSemiring R] [Semiring S] [Semi
 
 lemma Eigenform.pi_lift_injective :
     Function.Injective ((AlgHom.pi fun 𝒻 ↦
-    Algebra.TensorProduct.lift (.id _ _) 𝒻.1 fun _ _ ↦ .all _ _) :
+    Algebra.TensorProduct.lift (.id _ _) 𝒻.val fun _ _ ↦ .all _ _) :
       ℂ ⊗[R] anemic D 𝒮 →ₐ[ℂ] (Eigenform D 𝒮 → ℂ)) := by
   refine (injective_iff_map_eq_zero _).mpr fun a e ↦ ?_
   refine Algebra.TensorProduct.lTensor_injective (S := ℂ) ℂ _
@@ -765,7 +767,7 @@ lemma Eigenform.pi_lift_injective :
   | add x y hx hy _ _ => simp only [*, map_add, zero_add]
   | mem 𝒻 f hf =>
   trans ((U₁ 𝒮).toStruct.formTensorScalar D ℂ ℂ).symm
-    ((Algebra.TensorProduct.lift (AlgHom.id ℂ ℂ) 𝒻.1 fun _ _ ↦ .all _ _) a • f); swap
+    ((Algebra.TensorProduct.lift (AlgHom.id ℂ ℂ) 𝒻.val fun _ _ ↦ .all _ _) a • f); swap
   · have := congr($e 𝒻)
     simp_all
   clear e
@@ -842,14 +844,14 @@ variable (D 𝒮) in
 one for each eigenform. -/
 def tensorEquivPi : ℂ ⊗[R] anemic D 𝒮 ≃ₐ[ℂ] (Eigenform D 𝒮 → ℂ) := by
   refine .ofBijective (AlgHom.pi fun 𝒻 ↦
-    Algebra.TensorProduct.lift (.id _ _) 𝒻.1 fun _ _ ↦ .all _ _) ⟨Eigenform.pi_lift_injective, ?_⟩
+    Algebra.TensorProduct.lift (.id _ _) 𝒻.val fun _ _ ↦ .all _ _) ⟨Eigenform.pi_lift_injective, ?_⟩
   rw [← AlgHom.range_eq_top, ← (Pi.subalgebraEquiv _ _).injective.eq_iff, Pi.subalgebraEquiv_top,
     ← le_bot_iff]
   exact fun 𝒻 𝒻' H ↦ Subtype.ext (AlgHom.ext fun x ↦ by simpa using H _ ⟨1 ⊗ₜ x, rfl⟩)
 
 @[simp]
 lemma tensorEquivPi_tmul_apply (z T 𝒻) :
-    tensorEquivPi D 𝒮 (z ⊗ₜ T) 𝒻 = z • 𝒻.1 T := rfl
+    tensorEquivPi D 𝒮 (z ⊗ₜ T) 𝒻 = z • 𝒻.val T := rfl
 
 /-- The eigenforms corresponds exactly to maps from `𝕋` to `ℂ`. -/
 def Eigenform.equivAlgHom : Eigenform D 𝒮 ≃ (anemic D 𝒮 →ₐ[R] ℂ) :=
@@ -893,7 +895,7 @@ lemma Eigenform.exists_le_of_isPrime (P : Ideal (anemic D 𝒮)) (hP : P.under R
   have : P.map (Algebra.TensorProduct.includeRight : _ →ₐ[R] ℂ ⊗[R] anemic D 𝒮) ≠ ⊤ := by
     rwa [← Ideal.Quotient.nontrivial_iff,
       ← (Algebra.TensorProduct.tensorQuotientEquiv R _ _ _).nontrivial_congr]
-  have : P.map (AlgHom.pi fun 𝒻 ↦ 𝒻.1 : anemic D 𝒮 →ₐ[R] (Eigenform D 𝒮 → ℂ)) ≠ ⊤ := by
+  have : P.map (AlgHom.pi fun 𝒻 ↦ 𝒻.val : anemic D 𝒮 →ₐ[R] (Eigenform D 𝒮 → ℂ)) ≠ ⊤ := by
     rw [ne_eq, ← (Ideal.comap_injective_of_surjective (tensorEquivPi D 𝒮).toRingEquiv
       (tensorEquivPi D 𝒮).surjective).eq_iff]
     convert! this using 2

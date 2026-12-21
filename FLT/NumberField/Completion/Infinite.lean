@@ -39,21 +39,21 @@ open AbsoluteValue.Completion UniformSpace.Completion SemialgHom
 variable {K L : Type*} [Field K] [Field L] [Algebra K L] {v : InfinitePlace K} {w : InfinitePlace L}
   {wv : v.Extension L}
 
-instance : wv.1.1.LiesOver v.1 where
-  under_eq := by simp [AbsoluteValue.under_def, ← wv.2, InfinitePlace.comap]
+instance : wv.val.val.LiesOver v.val where
+  under_eq := by simp [AbsoluteValue.under_def, ← wv.property, InfinitePlace.comap]
 
 instance {v : InfinitePlace K} : NontriviallyNormedField v.Completion where
   non_trivial :=
     let ⟨x, hx⟩ := v.isNontrivial.exists_abv_gt_one
     ⟨x, by rw [AbsoluteValue.Completion.norm_coe]; exact hx⟩
 
-instance [Algebra v.Completion wv.1.Completion] [ContinuousSMul v.Completion wv.1.Completion] :
-    FiniteDimensional v.Completion wv.1.Completion :=
+instance [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    FiniteDimensional v.Completion wv.val.Completion :=
   FiniteDimensional.of_locallyCompactSpace v.Completion
 
 variable (K) in
 theorem denseRange_algebraMap_subtype_pi (p : InfinitePlace K → Prop) [NumberField K] :
-    DenseRange <| algebraMap K ((v : Subtype p) → v.1.Completion) := by
+    DenseRange <| algebraMap K ((v : Subtype p) → v.val.Completion) := by
   apply DenseRange.comp (g := Subtype.restrict p)
     (f := algebraMap K ((v : InfinitePlace K) → v.Completion))
   · exact Subtype.surjective_restrict (β := fun v => v.Completion) p |>.denseRange
@@ -64,26 +64,26 @@ theorem denseRange_algebraMap_subtype_pi (p : InfinitePlace K → Prop) [NumberF
 above the infinite place `v` of `K`. -/
 abbrev comapHom (h : w.comap (algebraMap K L) = v) :
     v.Completion →ₛₐ[algebraMap K L] w.Completion :=
-  have : w.1.LiesOver v.1 := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
-  RingHom.toSemialgHom (AbsoluteValue.Completion.map v.1 w.1) fun r x ↦ by
+  have : w.val.LiesOver v.val := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
+  RingHom.toSemialgHom (AbsoluteValue.Completion.map v.val w.val) fun r x ↦ by
     rw [Algebra.smul_def, Algebra.smul_def, map_mul]
     congr 1
     simp [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply]
 
 theorem comapHom_cont (h : w.comap (algebraMap K L) = v) : Continuous (comapHom h) :=
-  have : w.1.LiesOver v.1 := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
-  AbsoluteValue.Completion.continuous_map v.1 w.1
+  have : w.val.LiesOver v.val := ⟨by simp [AbsoluteValue.under_def, ← h, InfinitePlace.comap]⟩
+  AbsoluteValue.Completion.continuous_map v.val w.val
 
 variable (L v)
 
 /-- The map from `v.Completion` to the product of all completions of `L` lying above `v`. -/
 def piExtension :
-    v.Completion →ₛₐ[algebraMap K L] (wv : v.Extension L) → wv.1.Completion :=
-  Pi.semialgHom _ _ fun wv ↦ comapHom wv.2
+    v.Completion →ₛₐ[algebraMap K L] (wv : v.Extension L) → wv.val.Completion :=
+  Pi.semialgHom _ _ fun wv ↦ comapHom wv.property
 
 @[simp]
 theorem piExtension_apply (x : v.Completion) :
-    piExtension L v x = fun wv ↦ comapHom wv.2 x := rfl
+    piExtension L v x = fun wv ↦ comapHom wv.property x := rfl
 
 open scoped TensorProduct.RightActions
 
@@ -94,7 +94,7 @@ instance : IsModuleTopology v.Completion (L ⊗[K] v.Completion) := ⟨rfl⟩
 /-- The `L`-algebra map `L ⊗[K] v.Completion` to the product of all completions of `L` lying
 above `v`, induced by `piExtension`. -/
 abbrev baseChange :
-    L ⊗[K] v.Completion →ₐ[L] (wv : v.Extension L) → wv.1.Completion :=
+    L ⊗[K] v.Completion →ₐ[L] (wv : v.Extension L) → wv.val.Completion :=
   baseChangeOfAlgebraMap (piExtension L v)
 
 /-! From here on we assume `v.Completion`-algebra structures on the completions `wv.1.Completion`
@@ -102,13 +102,13 @@ for `wv : v.Extension L`, compatible with the `K`-algebra structures and continu
 `AbsoluteValue.Completion.algebra_eq_of_liesOver` such a structure is unique, and one is provided
 by `AbsoluteValue.Completion.algebraOfLiesOver`. -/
 
-variable [∀ wv : v.Extension L, Algebra v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.1.Completion]
+variable [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion]
 
 theorem algebraMap_pi_apply (x : v.Completion) :
-    algebraMap v.Completion ((wv : v.Extension L) → wv.1.Completion) x = piExtension L v x :=
-  funext fun wv ↦ algebraMap_apply_of_liesOver v.1 wv.1.1 x
+    algebraMap v.Completion ((wv : v.Extension L) → wv.val.Completion) x = piExtension L v x :=
+  funext fun wv ↦ algebraMap_apply_of_liesOver v.val wv.val.val x
 
 instance : IsBiscalar L v.Completion (baseChange L v) :=
   (piExtension L v).isBiscalar_of_algebraMap_eq (algebraMap_pi_apply L v)
@@ -119,7 +119,7 @@ This fact is used to show that `baseChangeRight` (and therefore `baseChange`) is
 /-- The `v.Completion`-algebra map `L ⊗[K] v.Completion` to the product of all completions of `L`
 lying above `v`, induced by `piExtension`. -/
 abbrev baseChangeRight :
-    L ⊗[K] v.Completion →ₐ[v.Completion] ((wv : v.Extension L) → wv.1.Completion) :=
+    L ⊗[K] v.Completion →ₐ[v.Completion] ((wv : v.Extension L) → wv.val.Completion) :=
   (baseChange L v).changeScalars v.Completion
 
 theorem mem_placesOver_iff_comap (v : InfinitePlace K) (w : InfinitePlace L) :
@@ -132,19 +132,19 @@ variable [NumberField L]
 
 variable {L v}
 
-omit [∀ wv : v.Extension L, Algebra v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.1.Completion] in
+omit [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion] in
 -- A shortcut as this instance takes a while to synth
-instance [Algebra v.Completion wv.1.Completion] [ContinuousSMul v.Completion wv.1.Completion] :
-    Module.Free v.Completion wv.1.Completion :=
+instance [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    Module.Free v.Completion wv.val.Completion :=
   Module.free_of_finite_type_torsion_free'
 
 variable (L v)
 
 open scoped Classical in
 theorem finrank_prod_eq_finrank [NumberField K] :
-    Module.finrank v.Completion ((wv : Extension L v) → wv.1.Completion) =
+    Module.finrank v.Completion ((wv : Extension L v) → wv.val.Completion) =
       Module.finrank K L := by
   classical
   rw [Module.finrank_pi_fintype v.Completion, ← sum_inertiaDeg_eq_finrank K L v,
@@ -152,7 +152,7 @@ theorem finrank_prod_eq_finrank [NumberField K] :
     ← Finset.sum_subtype (placesOver L v).toFinset (by simpa using mem_placesOver_iff_comap L v)]
 
 theorem finrank_pi_eq_finrank_tensorProduct [NumberField K] :
-    Module.finrank v.Completion ((w : v.Extension L) → w.1.Completion) =
+    Module.finrank v.Completion ((w : v.Extension L) → w.val.Completion) =
       Module.finrank v.Completion (L ⊗[K] v.Completion) := by
   rw [(TensorProduct.RightActions.Algebra.TensorProduct.comm
        K v.Completion L).symm.toLinearEquiv.finrank_eq,
@@ -163,7 +163,7 @@ set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 theorem baseChange_surjective : Function.Surjective (baseChange L v) := by
   -- Let `Bw` be a `K_v` basis of `Π v | w, L_w`
-  let Bw := Module.finBasis v.Completion ((w : v.Extension L) → w.1.Completion)
+  let Bw := Module.finBasis v.Completion ((w : v.Extension L) → w.val.Completion)
   -- `L` is dense inside Π v | w, L_w
   have := denseRange_algebraMap_subtype_pi _ fun w : InfinitePlace L => w.comap (algebraMap K L) = v
   -- So there exists a vector `α ∈ L^d` whose matrix wrt `Bw` gets close to `1` (has non-zero det)
@@ -187,12 +187,12 @@ theorem baseChange_injective :
       (finrank_pi_eq_finrank_tensorProduct L v).symm]
   exact baseChange_surjective L v
 
-omit [∀ wv : v.Extension L, Algebra v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.1.Completion]
-  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.1.Completion] in
+omit [∀ wv : v.Extension L, Algebra v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, IsScalarTower K v.Completion wv.val.Completion]
+  [∀ wv : v.Extension L, ContinuousSMul v.Completion wv.val.Completion] in
 instance instIsModuleTopologyCompletionExtension {wv : v.Extension L}
-    [Algebra v.Completion wv.1.Completion] [ContinuousSMul v.Completion wv.1.Completion] :
-    IsModuleTopology v.Completion wv.1.Completion :=
+    [Algebra v.Completion wv.val.Completion] [ContinuousSMul v.Completion wv.val.Completion] :
+    IsModuleTopology v.Completion wv.val.Completion :=
   IsModuleTopology.iso (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
     (Module.finrank_fin_fun v.Completion)).some
 
@@ -200,7 +200,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The `L`-algebra homeomorphism between `L ⊗[K] v.Completion` and the product of all completions
 of `L` lying above `v`. -/
 def baseChangeEquiv :
-    L ⊗[K] v.Completion ≃A[L] (wv : v.Extension L) → wv.1.Completion :=
+    L ⊗[K] v.Completion ≃A[L] (wv : v.Extension L) → wv.val.Completion :=
   let e := AlgEquiv.ofBijective _ ⟨baseChange_injective L v, baseChange_surjective L v⟩
   have : IsBiscalar L v.Completion e.toAlgHom :=
     inferInstanceAs (IsBiscalar L v.Completion (baseChange L v))
@@ -212,7 +212,7 @@ instance : IsBiscalar L v.Completion (baseChangeEquiv L v).toAlgHom :=
 
 @[simp]
 theorem baseChangeEquiv_tmul (l : L) (x : v.Completion) :
-    baseChangeEquiv L v (l ⊗ₜ[K] x) = fun wv : v.Extension L => l * comapHom wv.2 x := by
+    baseChangeEquiv L v (l ⊗ₜ[K] x) = fun wv : v.Extension L => l * comapHom wv.property x := by
   change baseChange L v (l ⊗ₜ[K] x) = _
   ext wv
   simp [SemialgHom.baseChange_of_algebraMap_tmul, AbsoluteValue.Completion.algebraMap_def,
@@ -223,7 +223,7 @@ open TensorProduct.AlgebraTensorModule in
 of `L` lying above `v`, where `d = [K : L]`. -/
 def piEquiv :
     (Fin (Module.finrank K L) → v.Completion) ≃L[v.Completion]
-      (wv : v.Extension L) → wv.1.Completion := by
+      (wv : v.Extension L) → wv.val.Completion := by
   -- `L ⊗ Kᵥ ≃ₗ[Kᵥ] Kᵥ ⊗ L`
   let e₁ := (TensorProduct.RightActions.Algebra.TensorProduct.comm K v.Completion L).symm
      |>.toLinearEquiv
@@ -238,9 +238,9 @@ def piEquiv :
 
 theorem piEquiv_smul (x : v.Completion) (y : Fin (Module.finrank K L) → v.Completion)
     (wv : v.Extension L) :
-    piEquiv L v (x • y) wv = comapHom wv.2 x * piEquiv L v y wv := by
+    piEquiv L v (x • y) wv = comapHom wv.property x * piEquiv L v y wv := by
   rw [(piEquiv L v).map_smul x y, Pi.smul_apply, Algebra.smul_def,
-    algebraMap_apply_of_liesOver v.1 wv.1.1]
+    algebraMap_apply_of_liesOver v.val wv.val.val]
   rfl
 
 end NumberField.InfinitePlace.Completion

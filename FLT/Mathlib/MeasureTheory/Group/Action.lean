@@ -95,13 +95,13 @@ instance : MeasurableMul H where
 @[to_additive]
 lemma isMulLeftInvariant_subtypeVal (μ : Measure G) [μ.IsMulLeftInvariant]
   (hH : MeasurableSet (H : Set G)) : (μ.comap Subtype.val : Measure H).IsMulLeftInvariant :=
-  have hφ : MeasurableEmbedding H.subtype := MeasurableEmbedding.subtype_coe hH
+  have hφ : MeasurableEmbedding H.subtype := MeasurableEmbedding.subtypeVal hH
   hφ.isMulLeftInvariant_comap μ
 
 @[to_additive]
 lemma isMulRightInvariant_subtypeVal (μ : Measure G) [μ.IsMulRightInvariant]
     (hH : MeasurableSet (H : Set G)) : (μ.comap Subtype.val : Measure H).IsMulRightInvariant :=
-  have hφ : MeasurableEmbedding H.subtype := MeasurableEmbedding.subtype_coe hH
+  have hφ : MeasurableEmbedding H.subtype := MeasurableEmbedding.subtypeVal hH
   hφ.isMulRightInvariant_comap μ
 
 @[to_additive index_mul_addHaar_addSubgroup_eq_addHaar_addSubgroup]
@@ -109,13 +109,13 @@ lemma index_mul_haar_subgroup_eq_haar_subgroup [H.IsFiniteRelIndex K] (hHK : H �
     (hH : MeasurableSet (H : Set G)) (hK : MeasurableSet (K : Set G)) (μ : Measure G)
     [μ.IsMulLeftInvariant] : H.relIndex K * μ H = μ K := by
   have := isMulLeftInvariant_subtypeVal μ hK
-  have := Subgroup.index_mul_measure (H.subgroupOf K) (measurable_subtype_coe hH)
+  have := Subgroup.index_mul_measure (H.subgroupOf K) (measurable_subtypeVal hH)
     (μ.comap Subtype.val)
   rw [MeasurableEmbedding.comap_apply, MeasurableEmbedding.comap_apply] at this
   · simp only [image_univ, Subtype.range_coe_subtype, SetLike.setOfPred_mem_eq] at this
     unfold subgroupOf at this
     rwa [coe_comap, coe_subtype, Set.image_preimage_eq_of_subset (by simpa)] at this
-  · exact .subtype_coe hK
-  · exact .subtype_coe hK
+  · exact .subtypeVal hK
+  · exact .subtypeVal hK
 
 end MeasureTheory

@@ -107,8 +107,8 @@ lemma TwoSidedIdeal.eq_bot_of_map_comap_eq_bot [hA : IsSimpleRing A]
     rcases eq_or_ne (a j) 0 with hj | hj
     · aesop
     · rw [Finset.sum_insert hjs] at h
-      have : span {a j} = ⊤ := hA.1.2 _|>.resolve_left fun h ↦ hj <| (mem_bot A).mp <|
-        (SetLike.ext_iff.mp h (a j)).mp <| subset_span (by simp)
+      have : span {a j} = ⊤ := hA.simple.eq_bot_or_eq_top _|>.resolve_left fun h ↦ hj <|
+        (mem_bot A).mp <| (SetLike.ext_iff.mp h (a j)).mp <| subset_span (by simp)
       have h' : ∀ (x : A) (hx : x ∈ span {a j}), ∃ (ι : Type) (_ : Fintype ι) (xL : ι → A)
           (xR : ι → A), x = ∑ i, xL i * a j * xR i := fun x hx ↦ by
         induction hx using span_induction with
@@ -153,13 +153,13 @@ lemma TwoSidedIdeal.eq_bot_of_map_comap_eq_bot [hA : IsSimpleRing A]
         simpa [sub_eq_zero] using ih j hj
       simp_rw [isCentral_A.center_eq_bot, Algebra.mem_bot, Set.mem_range] at this
       choose k hk using this
-      set key : B := 𝓑 j + ∑ i ∈ s.attach, k i i.2 • 𝓑 i
+      set key : B := 𝓑 j + ∑ i ∈ s.attach, k i i.property • 𝓑 i
       have hkey : key = 0 := by
         refine (map_eq_zero_iff _ f.toRingHom.injective).mp ?_
         refine eq_bot_iff.mp hAB <| TwoSidedIdeal.mem_map_of_mem <|
           (TwoSidedIdeal.mem_comap _).mpr ?_
         rw [← Finset.sum_attach] at hT'2
-        conv at hT'2 => enter [2, 2, 2, x]; rw [← hk x.1 x.2]
+        conv at hT'2 => enter [2, 2, 2, x]; rw [← hk x.val x.property]
         convert hT'1 using 1
         rw [hT'2, map_add]
         simp +zetaDelta [Algebra.algebraMap_eq_smul_one, ← smul_tmul']
@@ -187,7 +187,7 @@ lemma TensorProduct.map_comap_eq [IsSimpleRing A] [Algebra.IsCentral K A] [hB : 
   · obtain rfl | I_ne_bot := eq_or_ne I ⊥
     · exact bot_le
     rw [TwoSidedIdeal.map]
-    have hI : I.comap f = ⊤ := hB.1.2 _ |>.resolve_left fun r => by
+    have hI : I.comap f = ⊤ := hB.simple.eq_bot_or_eq_top _ |>.resolve_left fun r => by
       refine I_ne_bot <| TwoSidedIdeal.eq_bot_of_map_comap_eq_bot (hAB := ?_)
       rw [r, TwoSidedIdeal.map_bot]
     rw [hI, TwoSidedIdeal.coe_top, TwoSidedIdeal.le_iff]
@@ -208,7 +208,7 @@ instance TensorProduct.simple {A B : Type*} [Ring A] [IsSimpleRing A] [Algebra K
     IsSimpleRing (A ⊗[K] B) := by
   let f : B →ₐ[K] A ⊗[K] B := Algebra.TensorProduct.includeRight
   refine ⟨⟨fun I ↦ ?_⟩⟩
-  rcases isSimple_B.1.2 (I.comap f) with h | h
+  rcases isSimple_B.simple.eq_bot_or_eq_top (I.comap f) with h | h
   · left
     rw [← TensorProduct.map_comap_eq K _ _ I, h, TwoSidedIdeal.map, TwoSidedIdeal.span_eq_bot]
     simp

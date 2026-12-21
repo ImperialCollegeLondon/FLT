@@ -120,7 +120,8 @@ variable {F R D} (ℒ : LocalLevelStruct F R)
 
 lemma LocalLevelStruct.exists_mul_eq (x : ℒ.toStruct.U) (v : HeightOneSpectrum (𝓞 F)) :
     ∃ a : ℒ.toStruct.U, ∃ b : ℒ.US v, GL2.toAdicCompletion v a = 1 ∧ x = a * ℒ.incl v b := by
-  refine ⟨x / ℒ.incl v ⟨GL2.toAdicCompletion v x, x.2 _⟩, ⟨GL2.toAdicCompletion v x, x.2 _⟩, ?_, ?_⟩
+  refine ⟨x / ℒ.incl v ⟨GL2.toAdicCompletion v x, x.property _⟩,
+    ⟨GL2.toAdicCompletion v x, x.property _⟩, ?_, ?_⟩
   · rw [Subgroup.coe_div, map_div, div_eq_one]
     simp [incl]
   · simp
@@ -148,14 +149,14 @@ def LocalLevelStruct.heckeOperator (v : HeightOneSpectrum (𝓞 F)) (hv : ℒ.χ
     obtain ⟨a, b, ha, rfl⟩ := ℒ.exists_mul_eq a v
     simp only [LinearMap.coe_comp, Submodule.coe_subtype, Function.comp_apply, mul_smul, map_mul,
       LocalLevelStruct.χ_incl, hv, MonoidHom.one_apply, mul_one]
-    refine congr(a • $((f _).2 b)).trans ?_
+    refine congr(a • $((f _).property b)).trans ?_
     dsimp [f]
     erw [AbstractHeckeOperator.heckeOperator_apply']
     rw [Finset.smul_sum, Finset.smul_sum]
     congr with x y
     have H : y * a * GL2.finiteAdeleIncl v x.out = y * GL2.finiteAdeleIncl v x.out * a := by
       simp only [mul_assoc]; rw [GL2.mul_comm_of_toAdicCompletion_eq_one _ _ _ ha]
-    exact congr(c.1 $H).trans congr($(c.2 a) (y * GL2.finiteAdeleIncl v x.out))
+    exact congr(c.val $H).trans congr($(c.property a) (y * GL2.finiteAdeleIncl v x.out))
 
 set_option backward.isDefEq.respectTransparency false in
 lemma LocalLevelStruct.heckeOperator_mul_comm_of_ne
@@ -202,7 +203,7 @@ lemma LocalLevelStruct.heckeOperator_eq_finsetSum (v : HeightOneSpectrum (𝓞 F
     (hs : Set.BijOn QuotientGroup.mk (s : Set GL₂(v.adicCompletion F))
         (QuotientGroup.mk '' (ℒ.US v * {g}) : Set (GL₂(v.adicCompletion F) ⧸ ℒ.US v)))
     (f : ℒ.toStruct.form D M) :
-    (ℒ.heckeOperator D M v hv g f).1 = ∑ i ∈ s, i • f.1 := by
+    (ℒ.heckeOperator D M v hv g f).val = ∑ i ∈ s, i • f.val := by
   ext g
   dsimp [heckeOperator]
   rw [AbstractHeckeOperator.heckeOperator_eq_finsetSum _ _ s hs]
@@ -221,13 +222,13 @@ abbrev LocalLevelStruct.heckeOperatorL (v : HeightOneSpectrum (𝓞 F)) (hv : �
       (R := S) (A := WeightTwoAutomorphicForm F D M)
       (QuotientGroup.mk_image_finite_of_compact_of_open (ℒ.isCompact_US _) (ℒ.isOpen_US _))
     ext1
-    exact congr($(f.map_smul m ⟨x, _⟩).1)
+    exact congr($(f.map_smul m ⟨x, _⟩).val)
 
 set_option backward.isDefEq.respectTransparency false in
 lemma LocalLevelStruct.heckeOperator_eq_of_mem_normalizer
     (v : HeightOneSpectrum (𝓞 F)) (hv : ℒ.χ v = 1)
     (g : GL₂(v.adicCompletion F)) (hg : g ∈ Subgroup.normalizer (ℒ.US v)) (x) :
-    (ℒ.heckeOperator D M v hv g x).1 = g • x := by
+    (ℒ.heckeOperator D M v hv g x).val = g • x := by
   dsimp [heckeOperator]
   rw [AbstractHeckeOperator.heckeOperator_eq_of_mem_normalizer _ _ hg]
   dsimp
@@ -240,7 +241,7 @@ lemma LocalLevelStruct.heckeOperator_eq_of_mem
   ext1
   rw [heckeOperator_eq_of_mem_normalizer (hg := Subgroup.le_normalizer hg),
     adicCompletion_smul_def]
-  exact (x.2 (ℒ.incl _ ⟨g, hg⟩)).trans (by simp [hv])
+  exact (x.property (ℒ.incl _ ⟨g, hg⟩)).trans (by simp [hv])
 
 open scoped Pointwise
 
@@ -435,7 +436,7 @@ def U₁ (𝒮 : U₁Data F R p) : WeightTwoAutomorphicForm.LocalLevelStruct F R
       refine Subgroup.isOpen_mono (G := GL2.localIwahoriLevel v)
         (MonoidHom.ker_le_ker_comp (GL2.localIwahoriLevel.char v) _) ?_
       rw [GL2.localIwahoriLevel.ker_char]
-      exact (GL2.localTameLevel.isOpen v).preimage continuous_subtype_val
+      exact (GL2.localTameLevel.isOpen v).preimage continuous_subtypeVal
     · simpa [h] using GL2.localIwahoriLevel.isOpen v
 
 open Polynomial in
@@ -559,7 +560,7 @@ lemma U₁Data.eq_one_of_pow_eq_one (𝒮 : U₁Data F R p)
     have := Fact.mk this
     refine (AlgEquiv.adjoinSingletonEquivAdjoinRootMinpoly' F x).isField (Field.toIsField _)
   let := h₂.toField
-  refine hx' congr($(𝒮.eq_one_of_pow_eq_one_of_natDegree_le_two (x := x') (by ext; simpa) ?_).1)
+  refine hx' congr($(𝒮.eq_one_of_pow_eq_one_of_natDegree_le_two (x := x') (by ext; simpa) ?_).val)
   rw [← minpoly.algHom_eq (Subalgebra.val _) Subtype.val_injective, ← h₁]
   simp [x']
 
@@ -633,7 +634,7 @@ instance (𝒮 : U₁Data F R p) [IsQuaternionAlgebra F D] [IsTotallyReal F]
       have h₃' : a ^ 4 = (a.map (Algebra.norm F)).map (algebraMap F D).toMonoidHom := by
         rw [← div_eq_one]
         ext1
-        exact 𝒮.eq_one_of_pow_eq_one _ (by simpa using congr(($h₃).1))
+        exact 𝒮.eq_one_of_pow_eq_one _ (by simpa using congr(($h₃).val))
       have h₃'' : x ^ 4 = (a.map (Algebra.norm F)).map (algebraMap F _).toMonoidHom := by
         rw [← ha]
         simp only [← smul_pow', ← map_pow, h₃']
@@ -725,7 +726,7 @@ noncomputable def U (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F))
     (hvQ : v ∈ 𝒮.Q) (α : v.adicCompletionIntegers F) (hα : α ≠ 0) :
   Module.End R ((U₁ 𝒮).toStruct.form D M) :=
   (U₁ 𝒮).heckeOperator _ _ v (by simp [U₁_χ, hvQ]; rfl)
-    (Matrix.GeneralLinearGroup.diagonal ![.mk0 α.1 (by simpa), 1])
+    (Matrix.GeneralLinearGroup.diagonal ![.mk0 α.val (by simpa), 1])
 
 @[simp]
 lemma U_smul [SMulCommClass R S M]
@@ -733,16 +734,16 @@ lemma U_smul [SMulCommClass R S M]
     (hvQ : v ∈ 𝒮.Q) (α : v.adicCompletionIntegers F) (hα : α ≠ 0) (r : S)
     (f : (U₁ 𝒮).toStruct.form D M) : U D M 𝒮 v hvQ α hα (r • f) = r • U D M 𝒮 v hvQ α hα f :=
   ((U₁ 𝒮).heckeOperatorL _ _ _ v (by simp [U₁_χ, hvQ]; rfl)
-    (Matrix.GeneralLinearGroup.diagonal ![.mk0 α.1 (by simpa), 1])).map_smul r f
+    (Matrix.GeneralLinearGroup.diagonal ![.mk0 α.val (by simpa), 1])).map_smul r f
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma U_apply (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F))
     (hvQ : v ∈ 𝒮.Q) (α : v.adicCompletionIntegers F) (hα : α ≠ 0) (x)
     (s : Finset (v.adicCompletionIntegers F))
     (hs : Set.BijOn (Ideal.Quotient.mk (Ideal.span {α})) s .univ) :
-    (U D M 𝒮 v hvQ α hα x).1 =
+    (U D M 𝒮 v hvQ α hα x).val =
       ∑ i ∈ s, HeckeOperator.Local.GL2.unipotentMulDiag
-        (.mk0 ↑α (by simp [hα])) i.1 • x.1 := by
+        (.mk0 ↑α (by simp [hα])) i.val • x.val := by
   classical
   dsimp [U, LocalLevelStruct.heckeOperator]
   refine (AbstractHeckeOperator.heckeOperator_eq_finsetSum _ _
@@ -766,8 +767,8 @@ lemma U_apply (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F))
 set_option backward.isDefEq.respectTransparency.types false in
 lemma U_apply_of_isUnit (𝒮 : U₁Data F R p) (v : HeightOneSpectrum (𝓞 F))
     (hvQ : v ∈ 𝒮.Q) (α : v.adicCompletionIntegers F) (hα : α ≠ 0) (hα' : IsUnit α) (x) :
-    (U D M 𝒮 v hvQ α hα x).1 =
-      Matrix.GeneralLinearGroup.diagonal ![Units.mk0 α.1 (by simpa), 1] • ↑x := by
+    (U D M 𝒮 v hvQ α hα x).val =
+      Matrix.GeneralLinearGroup.diagonal ![Units.mk0 α.val (by simpa), 1] • ↑x := by
   dsimp [U, LocalLevelStruct.heckeOperator]
   refine AbstractHeckeOperator.heckeOperator_eq_of_mem_normalizer _ _ ?_
   simp only [U₁, MulEquiv.toMonoidHom_eq_coe, hvQ, ↓reduceIte]
@@ -970,7 +971,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 private lemma smul_formTensorScalar_aux (𝒮 : U₁Data F R p)
     (T : HeckeAlgebra D 𝒮) (m : M) (f : (U₁ 𝒮).toStruct.form D R) :
     T • (U₁ 𝒮).toStruct.formTensorScalar D M R (m ⊗ₜ f) =
-      (U₁ 𝒮).toStruct.formTensorScalar D M R (m ⊗ₜ T.1 f) := by
+      (U₁ 𝒮).toStruct.formTensorScalar D M R (m ⊗ₜ T.val f) := by
   change (U₁ 𝒮).toStruct.formTensorScalar D M R _ = _
   dsimp
   simp only [LinearEquiv.symm_apply_apply, TensorProduct.comm_tmul]
@@ -980,7 +981,7 @@ private lemma smul_formTensorScalar_aux (𝒮 : U₁Data F R p)
 subtype under the hood. This should only be used in the forward direction to remove the abuse. -/
 lemma apply_eq_smul (𝒮 : U₁Data F R p)
     (T : HeckeAlgebra D 𝒮) (f : (U₁ 𝒮).toStruct.form D R) :
-    T.1 f = T • f := by
+    T.val f = T • f := by
   convert (smul_formTensorScalar_aux D 𝒮 T (1 : R) f).symm
   · ext
     dsimp [WeightTwoAutomorphicForm.LevelStruct.formTensorScalar,
@@ -1086,7 +1087,7 @@ instance [FaithfulSMul R M] :
   ext f g
   refine FaithfulSMul.eq_of_smul_eq_smul (α := M) fun m ↦ ?_
   have := H ((U₁ 𝒮).toStruct.formMap (S := R) _ (LinearMap.toSpanSingleton R M m) f)
-  simpa [apply_eq_smul, ← formMap_smul] using congr(($this).1 g)
+  simpa [apply_eq_smul, ← formMap_smul] using congr(($this).val g)
 
 /-- The anemic Hecke algebra, defined as the subalgebra generated only by
 the `Tₚ`s with `p` not dividing the level. -/

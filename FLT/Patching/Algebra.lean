@@ -169,23 +169,23 @@ instance : IsLocalHom (PatchingAlgebra.subring R F).subtype := by
   rw [← MonoidHom.coe_ofClass, ← RingHom.toMonoidHom_eq_coe, ← Units.coe_map_inv]
   congr
   ext
-  simpa using a.2 i j hij
+  simpa using a.property i j hij
 
 instance : IsLocalRing (PatchingAlgebra R F) := by
   constructor
   intro a b e
-  wlog H : ∀ i, IsUnit (a.1 i) generalizing a b
+  wlog H : ∀ i, IsUnit (a.val i) generalizing a b
   · obtain ⟨i, hi⟩ := not_forall.mp H
-    have hb : ∀ j > i, IsUnit (b.1 j) := by
+    have hb : ∀ j > i, IsUnit (b.val j) := by
       intro j hj
       have : NeZero j := NeZero.of_gt hj
       exact (isUnit_or_isUnit_of_add_one (congr_fun (congr_arg Subtype.val e) j)).resolve_left
-        fun H ↦ hi (a.2 _ _ hj.le ▸ H.map (PatchingAlgebra.componentMap R F j i hj.le))
-    replace hb : ∀ j, IsUnit (b.1 j) := by
+        fun H ↦ hi (a.property _ _ hj.le ▸ H.map (PatchingAlgebra.componentMap R F j i hj.le))
+    replace hb : ∀ j, IsUnit (b.val j) := by
       intro j
       by_cases hij : i < j
       · exact hb j hij
-      rw [← b.2 _ _ ((le_of_not_gt hij).trans i.le_succ)]
+      rw [← b.property _ _ ((le_of_not_gt hij).trans i.le_succ)]
       exact (hb _ i.lt_succ_self).map _
     exact (this ((add_comm b a).trans e) hb).symm
   exact .inl (IsUnit.of_map (PatchingAlgebra.subring R F).subtype _ (IsUnit.pi_iff.mpr H))
@@ -200,9 +200,9 @@ instance (i) [NeZero i] : IsLocalHom ((Pi.evalRingHom _ i).comp
   obtain hij | hij := le_total i j
   · apply isUnit_of_map_unit (PatchingAlgebra.componentMap R F _ _ hij)
     dsimp
-    rwa [a.2 _ _ hij]
+    rwa [a.property _ _ hij]
   · dsimp
-    rw [← a.2 _ _ hij]
+    rw [← a.property _ _ hij]
     exact H.map (PatchingAlgebra.componentMap R F _ _ hij)
 
 instance : TotallyDisconnectedSpace (PatchingAlgebra R F) :=
@@ -357,7 +357,7 @@ omit
   [Algebra.UniformlyBoundedRank R] in
 @[simp]
 lemma PatchingAlgebra.map_apply (x : PatchingAlgebra R F) (k) :
-    (map F f x).1 k = componentMapRingHom R F f k (x.1 k) := rfl
+    (map F f x).val k = componentMapRingHom R F f k (x.val k) := rfl
 
 -- omit [IsTopologicalRing R] [CompactSpace R] in
 omit
@@ -369,7 +369,7 @@ omit
 lemma PatchingAlgebra.map_comp_apply (x) :
     map F (fun i ↦ (g i).comp (f i)) x = map F g (map F f x) := by
   refine Subtype.ext (funext fun k ↦ ?_)
-  obtain ⟨y, hy⟩ := ofPi_surjective x.1
+  obtain ⟨y, hy⟩ := ofPi_surjective x.val
   simp [← hy, UltraProduct.mapRingHom_π]
 
 omit
@@ -392,7 +392,7 @@ omit
 lemma PatchingAlgebra.map_id :
     map F (fun i ↦ RingHom.id (R i)) = RingHom.id _ := by
   ext x
-  obtain ⟨y, hy⟩ := ofPi_surjective x.1
+  obtain ⟨y, hy⟩ := ofPi_surjective x.val
   refine Subtype.ext (funext fun α ↦ ?_)
   simp [← hy, UltraProduct.mapRingHom_π]
 
@@ -428,19 +428,19 @@ lemma PatchingAlgebra.map_surjective
     Function.Surjective (map F f) := by
   intro x
   let s (k : ℕ) : Set (Component R F k) :=
-    componentMapRingHom R F f k ⁻¹' {x.1 k}
+    componentMapRingHom R F f k ⁻¹' {x.val k}
   let fs (k₁ k₂ : ℕᵒᵈ) (h : k₁ ≤ k₂) (a : s k₁) : s k₂ :=
-    ⟨componentMap R F _ _ h a.1, by
-      have : _ = _ := a.2
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, s, ← x.2 _ _ h, ← this]
-      obtain ⟨b, hb⟩ := UltraProduct.π_surjective a.1
+    ⟨componentMap R F _ _ h a.val, by
+      have : _ = _ := a.property
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, s, ← x.property _ _ h, ← this]
+      obtain ⟨b, hb⟩ := UltraProduct.π_surjective a.val
       simp only [← hb, UltraProduct.mapRingHom_π, UltraProduct.π_eq_iff]
       filter_upwards with k
       obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (b k)
       simp only [← hc, Ideal.quotientMap_mk, RingHomCompTriple.comp_apply, RingHom.id_apply]⟩
   have (k : ℕ) : Nonempty (s k) := by
     simp only [nonempty_subtype, Set.mem_preimage, Set.mem_singleton_iff, s]
-    exact PatchingAlgebra.componentMapRingHom_surjective R F f hf k (x.1 k)
+    exact PatchingAlgebra.componentMapRingHom_surjective R F f hf k (x.val k)
   obtain ⟨v, hv⟩ := nonempty_inverseLimit_of_finite (ι := ℕᵒᵈ) (s ·) fs (by
       intro i
       ext ⟨x, hx⟩
@@ -457,9 +457,9 @@ lemma PatchingAlgebra.map_surjective
       obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (x k)
       simp only [← hb, Ideal.quotientMap_mk, RingHom.id_apply])
       (l := id) (fun _ _ ↦ id) (fun a ↦ ⟨a, le_rfl⟩)
-  refine ⟨⟨fun i ↦ (v i).1, fun α β h ↦ congr_arg Subtype.val (hv α β h)⟩, ?_⟩
+  refine ⟨⟨fun i ↦ (v i).val, fun α β h ↦ congr_arg Subtype.val (hv α β h)⟩, ?_⟩
   refine Subtype.ext (funext fun α ↦ ?_)
-  have : _ = _ := (v α).2
+  have : _ = _ := (v α).property
   simpa using this
 
 end Functorial

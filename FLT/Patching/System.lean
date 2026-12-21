@@ -90,21 +90,21 @@ omit
   [T2Space Λ]
   [Algebra.UniformlyBoundedRank R] in
 lemma maximalIdeal_pow_bound_le_smul_top [IsTopologicalRing Λ] (i) (α : OpenIdeals Λ) :
-    (maximalIdeal (R i) ^ (Nat.card (Λ ⧸ α.1) ^ bound Λ M) • ⊤ :
-      Submodule (R i) (M i)) ≤ α.1 • ⊤ := by
-  rw [← Submodule.map_algebraMap_smul α.1]
-  let α' := α.1.map (algebraMap Λ (R i))
-  have : Finite (Λ ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
+    (maximalIdeal (R i) ^ (Nat.card (Λ ⧸ α.val) ^ bound Λ M) • ⊤ :
+      Submodule (R i) (M i)) ≤ α.val • ⊤ := by
+  rw [← Submodule.map_algebraMap_smul α.val]
+  let α' := α.val.map (algebraMap Λ (R i))
+  have : Finite (Λ ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
   have : Finite (M i ⧸ (α' • ⊤ : Submodule (R i) (M i))) := by
-    have := Module.UniformlyBoundedRank.finite_quotient_smul Λ M i α.1
+    have := Module.UniformlyBoundedRank.finite_quotient_smul Λ M i α.val
     refine (QuotientAddGroup.quotientAddEquivOfEq ?_).toEquiv.finite_iff.mp this
-    rw [Submodule.map_algebraMap_smul α.1]
+    rw [Submodule.map_algebraMap_smul α.val]
     rfl
   refine le_trans ?_ (IsLocalRing.maximalIdeal_pow_card_smul_top_le (α' • ⊤))
   apply Submodule.smul_mono (Ideal.pow_le_pow_right ?_) le_rfl
-  convert Module.UniformlyBoundedRank.card_quotient_le Λ M i α.1 using 1
+  convert Module.UniformlyBoundedRank.card_quotient_le Λ M i α.val using 1
   refine Nat.card_congr (QuotientAddGroup.quotientAddEquivOfEq ?_).toEquiv
-  rw [Submodule.map_algebraMap_smul α.1]
+  rw [Submodule.map_algebraMap_smul α.val]
   rfl
 
 /-- Compatibility data between the local rings `R i` and modules `M i` and the open
@@ -114,14 +114,14 @@ class PatchingAlgebra.smulData where
   /-- For each open ideal `α` of `Λ`, the exponent `f α` such that
   `m(R i)^(f α) • M i ⊆ α • M i` for every `i`. -/
   f : OpenIdeals Λ → ℕ
-  pow_f_smul_le : ∀ i α, (maximalIdeal (R i) ^ (f α) • ⊤ : Submodule (R i) (M i)) ≤ α.1 • ⊤
+  pow_f_smul_le : ∀ i α, (maximalIdeal (R i) ^ (f α) • ⊤ : Submodule (R i) (M i)) ≤ α.val • ⊤
   f_mono : Antitone f
 
 
 noncomputable
 instance IsPatchingSystem.isModuleQuotient [PatchingAlgebra.smulData Λ R M] (α : OpenIdeals Λ) (i) :
     Module (R i ⧸ (maximalIdeal (R i) ^ (PatchingAlgebra.smulData.f R M α)))
-      (M i ⧸ (α.1 • ⊤ : Submodule (R i) (M i))) := Module.IsTorsionBySet.module <| by
+      (M i ⧸ (α.val • ⊤ : Submodule (R i) (M i))) := Module.IsTorsionBySet.module <| by
   rw [Module.isTorsionBySet_quotient_iff]
   intro r x hx
   exact PatchingAlgebra.smulData.pow_f_smul_le _ _ (Submodule.smul_mem_smul hx trivial)
@@ -130,28 +130,28 @@ noncomputable
 instance IsPatchingSystem.isModuleQuotient' [PatchingAlgebra.smulData Λ R M]
     (α : OpenIdeals Λ) (i) :
     Module (R i ⧸ (maximalIdeal (R i) ^ (PatchingAlgebra.smulData.f R M α)))
-      (M i ⧸ (α.1 • ⊤ : Submodule Λ (M i))) := IsPatchingSystem.isModuleQuotient ..
+      (M i ⧸ (α.val • ⊤ : Submodule Λ (M i))) := IsPatchingSystem.isModuleQuotient ..
 
 noncomputable
 instance [PatchingAlgebra.smulData Λ R M] (α : OpenIdeals Λ) :
     Module (PatchingAlgebra.Component R F (PatchingAlgebra.smulData.f R M α))
-      (PatchingModule.Component Λ M F α.1) := inferInstance
+      (PatchingModule.Component Λ M F α.val) := inferInstance
 
 noncomputable
 instance [PatchingAlgebra.smulData Λ R M] : SMul (PatchingAlgebra R F) (PatchingModule Λ M F) where
-  smul x m := ⟨fun α ↦ x.1 (PatchingAlgebra.smulData.f R M α) • m.1 α, by
+  smul x m := ⟨fun α ↦ x.val (PatchingAlgebra.smulData.f R M α) • m.val α, by
     intro α β h
     dsimp only [LinearMap.coe_restrictScalars]
-    have : α.1.toAddSubgroup.FiniteIndex :=
+    have : α.val.toAddSubgroup.FiniteIndex :=
       @AddSubgroup.finiteIndex_of_finite_quotient _ _ _
-        (AddSubgroup.quotient_finite_of_isOpen _ α.2)
+        (AddSubgroup.quotient_finite_of_isOpen _ α.property)
     let n₁ := PatchingAlgebra.smulData.f R M α
     let n₂ := PatchingAlgebra.smulData.f R M β
-    rw [← x.2 (PatchingAlgebra.smulData.f R M α) (PatchingAlgebra.smulData.f R M β)
+    rw [← x.property (PatchingAlgebra.smulData.f R M α) (PatchingAlgebra.smulData.f R M β)
       (PatchingAlgebra.smulData.f_mono h),
-      ← m.2 α β h]
-    generalize m.1 α = m
-    generalize x.1 (PatchingAlgebra.smulData.f R M α) = x
+      ← m.property α β h]
+    generalize m.val α = m
+    generalize x.val (PatchingAlgebra.smulData.f R M α) = x
     obtain ⟨x, rfl⟩ := UltraProduct.π_surjective x
     change UltraProduct.map _ _ (x • _) = _
     obtain ⟨m, rfl⟩ := UltraProduct.πₗ_surjective
@@ -172,18 +172,18 @@ instance [PatchingAlgebra.smulData Λ R M] : Module (PatchingAlgebra R F)
   smul_add _ _ _ := Subtype.ext <| funext fun _ ↦ smul_add _ _ _
   add_smul _ _ _ := Subtype.ext <| funext fun _ ↦ add_smul _ _ _
   zero_smul r := Subtype.ext <| funext fun α ↦
-    zero_smul (PatchingAlgebra.Component R F (PatchingAlgebra.smulData.f R M α)) (r.1 α)
+    zero_smul (PatchingAlgebra.Component R F (PatchingAlgebra.smulData.f R M α)) (r.val α)
 
 instance [PatchingAlgebra.smulData Λ R M] :
     IsScalarTower Λ (PatchingAlgebra R F) (PatchingModule Λ M F) := .of_algebraMap_smul <| by
   intro r m
   refine Subtype.ext (funext fun α ↦ ?_)
-  obtain ⟨x, hx⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (m.1 α)
+  obtain ⟨x, hx⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (m.val α)
   change (algebraMap Λ (Π i, R i ⧸ maximalIdeal (R i) ^
-    (PatchingAlgebra.smulData.f R M α)) r) • m.1 α = r • m.1 α
+    (PatchingAlgebra.smulData.f R M α)) r) • m.val α = r • m.val α
   rw [← hx]
   refine UltraProduct.πₗ_eq_iff.mpr (.of_forall fun i ↦ ?_)
-  exact algebraMap_smul (M := M i ⧸ (α.1 • ⊤ : Submodule (R i) (M i))) (R i) r (x i)
+  exact algebraMap_smul (M := M i ⧸ (α.val • ⊤ : Submodule (R i) (M i))) (R i) r (x i)
 
 instance [PatchingAlgebra.smulData Λ R M] : Module.Finite (PatchingAlgebra R F)
     (PatchingModule Λ M F) :=
@@ -192,12 +192,12 @@ instance [PatchingAlgebra.smulData Λ R M] : Module.Finite (PatchingAlgebra R F)
 set_option backward.isDefEq.respectTransparency false in
 noncomputable
 instance : PatchingAlgebra.smulData Λ R M where
-  f α := α.1.toAddSubgroup.index ^ bound Λ M
+  f α := α.val.toAddSubgroup.index ^ bound Λ M
   pow_f_smul_le i α := maximalIdeal_pow_bound_le_smul_top Λ R M i α
   f_mono α β h := by
-    have : α.1.toAddSubgroup.FiniteIndex :=
+    have : α.val.toAddSubgroup.FiniteIndex :=
       @AddSubgroup.finiteIndex_of_finite_quotient _ _ _
-        (AddSubgroup.quotient_finite_of_isOpen _ α.2)
+        (AddSubgroup.quotient_finite_of_isOpen _ α.property)
     dsimp
     gcongr
 
@@ -223,21 +223,21 @@ variable [∀ i, Nontrivial (M i)]
 noncomputable
 instance : PatchingAlgebra.smulData Λ (fun _ : ι ↦ R₀) (fun _ ↦ M₀) := by
   classical
-  suffices ∀ α : OpenIdeals Λ, ∃ i, (maximalIdeal R₀ ^ i • ⊤ : Submodule R₀ M₀) ≤ α.1 • ⊤ by
+  suffices ∀ α : OpenIdeals Λ, ∃ i, (maximalIdeal R₀ ^ i • ⊤ : Submodule R₀ M₀) ≤ α.val • ⊤ by
     refine ⟨fun α ↦ Nat.find (this α), fun _ α ↦ Nat.find_spec (this α),
       fun α β h ↦ Nat.find_min' (this β) ((Nat.find_spec (this α)).trans ?_)⟩
-    rw [← Submodule.map_algebraMap_smul α.1, ← Submodule.map_algebraMap_smul β.1]
+    rw [← Submodule.map_algebraMap_smul α.val, ← Submodule.map_algebraMap_smul β.val]
     exact (Submodule.smul_mono (Ideal.map_mono h) le_rfl)
   intro α
-  rw [← Submodule.map_algebraMap_smul α.1]
-  let α' := α.1.map (algebraMap Λ R₀)
-  have : Finite (Λ ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
-  have : Module.Finite (Λ ⧸ α.1) (M₀ ⧸ (α.1 • ⊤ : Submodule Λ M₀)) :=
+  rw [← Submodule.map_algebraMap_smul α.val]
+  let α' := α.val.map (algebraMap Λ R₀)
+  have : Finite (Λ ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
+  have : Module.Finite (Λ ⧸ α.val) (M₀ ⧸ (α.val • ⊤ : Submodule Λ M₀)) :=
     .of_restrictScalars_finite Λ _ _
-  have : Finite (M₀ ⧸ (α.1 • ⊤ : Submodule Λ M₀)) := Module.finite_of_finite (Λ ⧸ α.1)
+  have : Finite (M₀ ⧸ (α.val • ⊤ : Submodule Λ M₀)) := Module.finite_of_finite (Λ ⧸ α.val)
   have : Finite (M₀ ⧸ (α' • ⊤ : Submodule R₀ M₀)) := by
     refine (QuotientAddGroup.quotientAddEquivOfEq ?_).toEquiv.finite_iff.mp this
-    rw [Submodule.map_algebraMap_smul α.1]
+    rw [Submodule.map_algebraMap_smul α.val]
     rfl
   exact ⟨_, IsLocalRing.maximalIdeal_pow_card_smul_top_le (α' • ⊤)⟩
 
@@ -331,13 +331,13 @@ lemma smul_lemma₀
   let n₁ := @PatchingAlgebra.smulData.f Λ _ _ R _ inferInstance _ M _ _ _ inferInstance _
     inferInstance α
   change UltraProduct.πₗ _ _ _ _ = UltraProduct.πₗ (fun _ ↦ R₀)
-    (fun _ ↦ M₀ ⧸ (α.1 • ⊤ : Submodule R₀ M₀)) _ _
+    (fun _ ↦ M₀ ⧸ (α.val • ⊤ : Submodule R₀ M₀)) _ _
   refine UltraProduct.πₗ_eq_iff.mpr ?_
   filter_upwards [hm n₀ (min n₀ n₁) (min_le_left _ _), hm n₁ (min n₀ n₁) (min_le_right _ _)] with
     i hi₁ hi₂
   let F := (sR i).toRingHom.comp (Ideal.Quotient.mk _)
   have hF : Function.Surjective F := (sR i).surjective.comp Ideal.Quotient.mk_surjective
-  have H : (maximalIdeal R₀ ^ (n₀ ⊓ n₁) • ⊤ : Submodule R₀ M₀) ≤ α.1 • ⊤ := by
+  have H : (maximalIdeal R₀ ^ (n₀ ⊓ n₁) • ⊤ : Submodule R₀ M₀) ≤ α.val • ⊤ := by
     obtain h | h := le_total n₀ n₁
     · rw [min_eq_left h]; exact PatchingAlgebra.smulData.pow_f_smul_le i α
     · let := F.toAlgebra
@@ -354,7 +354,7 @@ lemma smul_lemma₀
       rw [Submodule.map_smul'', ← Submodule.map_algebraMap_smul (R := Λ),
         Submodule.map_smul'', Submodule.map_top, hl] at this
       replace this : (maximalIdeal (R i) ^ n₁ • ⊤ : Submodule R₀ M₀) ≤
-        α.1.map (algebraMap Λ (R i)) • ⊤ := this
+        α.val.map (algebraMap Λ (R i)) • ⊤ := this
       rwa [← Submodule.map_algebraMap_smul, ← Submodule.map_algebraMap_smul (R := R i),
         Ideal.map_map, ← IsScalarTower.algebraMap_eq,
         Submodule.map_algebraMap_smul (R := Λ)] at this
@@ -426,7 +426,7 @@ lemma support_eq_top
     (H : .some (Module.depth Λ Λ) = ringKrullDim Rₒₒ) : Module.support R₀ M₀ = Set.univ := by
   have : Module.Finite Λ M₀ := by
     cases isEmpty_or_nonempty ι
-    · cases F.neBot.1 (Subsingleton.elim _ _)
+    · cases F.neBot.ne' (Subsingleton.elim _ _)
     have i := Nonempty.some (inferInstance: Nonempty ι)
     exact Module.Finite.equiv (sM i)
   have : Module.Finite R₀ M₀ := .of_restrictScalars_finite Λ _ _

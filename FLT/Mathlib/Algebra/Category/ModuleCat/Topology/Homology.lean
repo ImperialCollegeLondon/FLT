@@ -166,7 +166,7 @@ lemma cyclesIsoKer_hom_kerι (i j : ι) (hij : c.next i = j) :
 @[simp]
 lemma cyclesIsoKer_hom_apply_coe (i j : ι) (hij : c.next i = j)
     (z : ↥(K.cycles i)) :
-    ((K.cyclesIsoKer i j hij).hom z).1 = K.iCycles i z :=
+    ((K.cyclesIsoKer i j hij).hom z).val = K.iCycles i z :=
   congr($(K.cyclesIsoKer_hom_kerι i j hij) z)
 
 /-- The homology of a complex of topological modules, identified with the quotient of the

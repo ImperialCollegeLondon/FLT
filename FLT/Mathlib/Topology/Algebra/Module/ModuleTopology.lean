@@ -91,7 +91,7 @@ theorem continuous_mul'
 
 include R in
 lemma topologicalSemiring : IsTopologicalSemiring D where
-  continuous_add := (toContinuousAdd R D).1
+  continuous_add := (toContinuousAdd R D).continuous_add
   continuous_mul := continuous_mul' R D
 
 end semiring_algebra
@@ -115,7 +115,7 @@ theorem continuous_mul : Continuous (fun ab ↦ ab.1 * ab.2 : D × D → D) := b
 
 include R in
 lemma Module.topologicalRing : IsTopologicalRing D where
-  continuous_add := (toContinuousAdd R D).1
+  continuous_add := (toContinuousAdd R D).continuous_add
   continuous_mul := continuous_mul R D
   continuous_neg := continuous_neg R D
 
@@ -145,8 +145,8 @@ variable (R : Type*) [CommRing R] [TopologicalSpace R]
 theorem isTopologicalModule
     (M : Type*) [AddCommGroup M] [TopologicalSpace M] [Module R M]
     [IsModuleTopology R M] : IsTopologicalModule R M where
-      continuous_smul := eq_moduleTopology R M ▸ (continuousSMul R M).1
-      continuous_add := eq_moduleTopology R M ▸ (continuousAdd R M).1
+      continuous_smul := eq_moduleTopology R M ▸ (continuousSMul R M).continuous_smul
+      continuous_add := eq_moduleTopology R M ▸ (continuousAdd R M).continuous_add
 
 variable (S : Type*) [CommRing S] [TopologicalSpace S] [Algebra R S]
 

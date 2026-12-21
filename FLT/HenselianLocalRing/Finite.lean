@@ -132,8 +132,9 @@ lemma HenselianLocalRing.exists_completeOrthogonalIdempotents_forall_isLocalRing
     simp only [AlgHom.toRingHom_eq_coe, Ideal.mem_comap, RingHom.coe_coe, Ideal.span_le,
       Set.singleton_subset_iff, SetLike.mem_coe] at this heM
     exact Ideal.one_notMem M (by convert add_mem this heM; ring)
-  refine ⟨n, ψ' ∘ e ∘ Fin.castSucc, ⟨(he.map ψ'.toRingHom).1.embedding Fin.castSuccEmb, ?_⟩, ?_⟩
-  · simpa [Fin.sum_univ_castSucc, h₁] using (he.map ψ'.toRingHom).2
+  refine ⟨n, ψ' ∘ e ∘ Fin.castSucc,
+    ⟨(he.map ψ'.toRingHom).toOrthogonalIdempotents.embedding Fin.castSuccEmb, ?_⟩, ?_⟩
+  · simpa [Fin.sum_univ_castSucc, h₁] using (he.map ψ'.toRingHom).complete
   · intro i
     have he₀ := (he.idem i.castSucc).map ψ'
     let Q := (P' i).comap Algebra.TensorProduct.includeRight.toRingHom
@@ -234,7 +235,7 @@ theorem HenselianLocalRing.of_finite_aux
     refine (aeval_algHom_apply Algebra.TensorProduct.includeRight _ _).trans ?_
     simp [aeval_algebraMap_apply]
   have hrootg : IsUnit (aeval root g) := by
-    have := hφ''.1 (algebraMap _ _ (AdjoinRoot.mk f g)) (by simpa [hφ', φ])
+    have := hφ''.map_nonunit (algebraMap _ _ (AdjoinRoot.mk f g)) (by simpa [hφ', φ])
     convert this.map (Algebra.TensorProduct.includeRight : _ →ₐ[A] 𝓀[A] ⊗[A] he.Corner)
     rw [← AdjoinRoot.aeval_eq, ← aeval_algebraMap_apply, ← aeval_algHom_apply]
     rfl
@@ -264,7 +265,8 @@ lemma HenselianLocalRing.of_finite
     have : Module.Projective A (he.idem i).Corner :=
       .of_split ⟨⟨Subtype.val, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
         (IsScalarTower.toAlgHom _ (AdjoinRoot f) _).toLinearMap
-        (LinearMap.ext fun a ↦ Subtype.ext ((Subsemigroup.mem_corner_iff (he.idem i)).mp a.2).2)
+        (LinearMap.ext fun a ↦
+          Subtype.ext ((Subsemigroup.mem_corner_iff (he.idem i)).mp a.property).2)
     have : Module.Flat A (he.idem i).Corner := Module.Flat.of_projective
     Module.free_of_flat_of_isLocalRing
   have hroot :
