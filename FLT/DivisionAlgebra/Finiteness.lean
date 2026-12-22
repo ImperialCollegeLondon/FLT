@@ -205,7 +205,7 @@ theorem D_discrete_aux (U : Set (Fin (Module.finrank K D) → AdeleRing (𝓞 K)
 theorem D_discrete : ∀ x : D, ∃ U : Set D_𝔸,
     IsOpen U ∧ (Algebra.TensorProduct.includeLeft : D →ₐ[K] D_𝔸) ⁻¹' U = {x} := by
   apply Discrete_of_HomeoDiscrete (Y' := ((Fin (Module.finrank K D) → AdeleRing (𝓞 K) K)))
-    (Algebra.TensorProduct.includeLeft : D →ₐ[K] D_𝔸) (D𝔸IsoTop K D)
+    (Algebra.TensorProduct.includeLeft : D →ₐ[K] D_𝔸) (D𝔸IsoTop K D).toHomeomorph
   apply Discrete_of_HomDiscrete (X' := Fin (Module.finrank K D) → K)
     ((D𝔸IsoTop K D) ∘ (Algebra.TensorProduct.includeLeft : D →ₐ[K] D_𝔸)) (DIso K D)
   simpa [D_discrete_aux] using Kn_discrete K D
@@ -277,7 +277,7 @@ instance compact_includeLeft_subgroup :
       QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
     use d
     simp only [LinearMap.toAddMonoidHom_coe, ContinuousLinearEquiv.toLinearEquiv_symm,
-      LinearEquiv.coe_coe, LinearEquiv.eq_symm_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.eq_symm_apply]
     simp [d, hq]
   have hφ1 : Continuous φ := by
     simp only [φ, AddMonoidHom.coe_comp, QuotientAddGroup.coe_mk', LinearMap.toAddMonoidHom_coe]

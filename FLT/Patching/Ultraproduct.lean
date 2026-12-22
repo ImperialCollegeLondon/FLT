@@ -46,7 +46,7 @@ lemma mem_eventuallyProd {F : Filter ι} {x} :
 lemma eventuallyProd_mono_left
     {N₁ N₂ : Π i, Submodule (R i) (M i)} (h : N₁ ≤ N₂) :
     eventuallyProd N₁ F ≤ eventuallyProd N₂ F := by
-  simp_rw [Pi.le_def, IsConcreteLE.le_iff] at h
+  simp_rw [Pi.le_def, le_iff_mem_imp_mem] at h
   exact fun x hx ↦ Eventually.mp hx (by aesop)
 
 lemma eventuallyProd_mono_right {F G : Filter ι} (e : F ≤ G) :
@@ -335,30 +335,24 @@ lemma UltraProduct.exists_algEquiv_of_bddAbove_card
     ∀ᶠ i in F, Nonempty (UltraProduct R F ≃ₐ[R₀] R i) := by
   classical
   have : ∀ᶠ i in F, ∃ (α : TopologicalAlgebraTypeCardLT R₀ N)
-    (e : R i ≃ₐ[R₀] Fin α.1), IsHomeomorph e := by
+    (e : R i ≃ₐ[R₀] α.Carrier), IsHomeomorph e := by
     filter_upwards [H, hcont] with i ⟨h₁, h₂⟩ h₃
     exact ⟨_, TopologicalAlgebraTypeCardLT.equivOfAlgebra N _ h₂,
       TopologicalAlgebraTypeCardLT.isHomeomorph_equivOfAlgebra N _ h₂⟩
   obtain ⟨a, ha⟩ := Ultrafilter.eventually_exists_iff.mp this
-  let g (i) := if h : Nonempty (R i ≃ₐ[R₀] Fin a.1) then h.some.symm.toLinearMap else 0
+  let g (i) := if h : Nonempty (R i ≃ₐ[R₀] a.Carrier) then h.some.symm.toLinearMap else 0
   let e := LinearEquiv.ofBijective _
-    (UltraProduct.bijective_of_eventually_bijective (R₀ := R₀) (M := R) (M₀ := Fin a.1) g F
+    (UltraProduct.bijective_of_eventually_bijective (R₀ := R₀) (M := R) (M₀ := a.Carrier) g F
     (by filter_upwards [ha] with i hi; unfold g;
         rw [dite_eq_left ⟨hi.choose⟩]; exact AlgEquiv.bijective _))
-  let e' : Fin ↑a.fst ≃ₐ[R₀] UltraProduct R F := by
-    refine AlgEquiv.ofLinearEquiv e ?_ ?_
-    · rw [← (π R F).map_one]
-      refine UltraProduct.πₗ_eq_iff.mpr ?_
-      filter_upwards [ha] with i hi
-      simp only [g, LinearMap.pi_apply, Pi.one_apply, dite_eq_left (Nonempty.intro (hi.choose)),
-        AlgEquiv.toLinearMap_apply, map_one]
-    · intro x y
-      change _ = π R F _ * π R F _
-      rw [← map_mul]
-      refine UltraProduct.πₗ_eq_iff.mpr ?_
-      filter_upwards [ha] with i hi
-      simp only [LinearMap.pi_apply, dite_eq_left (Nonempty.intro (hi.choose)),
-        AlgEquiv.toLinearMap_apply, map_mul, Pi.mul_apply, g]
+  let e' : a.Carrier ≃ₐ[R₀] UltraProduct R F := by
+    refine AlgEquiv.ofLinearEquiv e fun x y ↦ ?_
+    change _ = π R F _ * π R F _
+    rw [← map_mul]
+    refine UltraProduct.πₗ_eq_iff.mpr ?_
+    filter_upwards [ha] with i hi
+    simp only [LinearMap.pi_apply, dite_eq_left (Nonempty.intro (hi.choose)),
+      AlgEquiv.toLinearMap_apply, map_mul, Pi.mul_apply, g]
   filter_upwards [ha] with i ⟨e, he⟩
   exact ⟨e'.symm.trans e.symm⟩
 

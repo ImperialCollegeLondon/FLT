@@ -557,12 +557,12 @@ lemma FiniteAdeleRing.Aux.f_g_local_global
   conv_lhs =>
     change (ψ.toLinearEquiv.toLinearMap (fun j ↦ map (fun i t ↦ t j)
       (Filter.Eventually.of_forall (fun _ _ _ ↦ by simp_all [AddSubgroup.mem_pi])) r) j) v
-    rw [← Matrix.toLin'_toMatrix' ψ.toLinearEquiv.toLinearMap]
+    rw [← LinearMap.mulVecLin_toMatrix' ψ.toLinearEquiv.toLinearMap]
   have {f : Module.Free.ChooseBasisIndex K B → FiniteAdeleRing (𝓞 K) K} :
       (∑ x, f x) v = ∑ x, f x v :=
     -- general lemma
     map_sum (RestrictedProduct.evalAddMonoidHom _ _) _ _
-  simp [-Matrix.toLin'_toMatrix', Matrix.mulVec, dotProduct, this, FiniteAdeleRing,
+  simp [-LinearMap.mulVecLin_toMatrix', Matrix.mulVec, dotProduct, this, FiniteAdeleRing,
     mul_comm (r v _) _]
 
 lemma localcomponent_mulLeft (u : ((FiniteAdeleRing (𝓞 K) K) ⊗[K] B)ˣ)
@@ -652,9 +652,8 @@ instance (k A B : Type*) [Field k] [Field A] [Ring B]
     [Algebra k A] [Algebra k B]
     [Algebra.IsCentral k B] :
     Algebra.IsCentral A (B ⊗[k] A) :=
-  Algebra.IsCentral.of_algEquiv _ _ _ {
-    __ := (Algebra.TensorProduct.comm k A B)
-    commutes' := by simp }
+  Algebra.IsCentral.of_algEquiv _ _ _ <|
+    .ofCommutes (Algebra.TensorProduct.comm k A B).toRingEquiv (by simp)
 
 open scoped TensorProduct.RightActions in
 /-- B ⊗ 𝔸_K^f ≃ 𝔸_K^f ⊗ B as 𝔸_K^f-modules. -/

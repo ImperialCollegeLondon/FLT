@@ -108,9 +108,18 @@ def AlgebraTypeCardLT (N : ℕ) : Type _ :=
 instance (N : ℕ) : Finite (AlgebraTypeCardLT R N) := inferInstanceAs <|
   Finite (Σ (n : Fin N) (_ : Ring (Fin n)), Algebra R (Fin n))
 
-instance (N : ℕ) (α : AlgebraTypeCardLT R N) : Ring (Fin α.1) := α.2.1
+/-- The type `Fin α.1` underlying `α : AlgebraTypeCardLT R N`. This is a type synonym because the
+ring structure coming from `α` is unrelated to the addition and multiplication mod `n` which
+typeclass inference finds on `Fin n`. -/
+def AlgebraTypeCardLT.Carrier {N : ℕ} (α : AlgebraTypeCardLT R N) : Type := Fin α.1
 
-instance (N : ℕ) (α : AlgebraTypeCardLT R N) : Algebra R (Fin α.1) := α.2.2
+namespace AlgebraTypeCardLT.Carrier
+
+instance (N : ℕ) (α : AlgebraTypeCardLT R N) : Ring α.Carrier := α.2.1
+
+instance (N : ℕ) (α : AlgebraTypeCardLT R N) : Algebra R α.Carrier := α.2.2
+
+end AlgebraTypeCardLT.Carrier
 
 variable (R) in
 /-- Pick a representative in `AlgebraTypeCardLT R N` for a given finite `R`-algebra `M`. -/
@@ -124,8 +133,8 @@ set_option backward.isDefEq.respectTransparency false in
 representative in `AlgebraTypeCardLT R N`. -/
 noncomputable
 def AlgebraTypeCardLT.equivOfAlgebra (N : ℕ) {M : Type*} [Ring M] [Algebra R M]
-    [Finite M] (hM : Nat.card M < N) : M ≃ₐ[R] Fin ((AlgebraTypeCardLT.ofAlgebra R N M hM).1) :=
-  ((show M ≃ Fin ((AlgebraTypeCardLT.ofAlgebra R N M hM).1)
+    [Finite M] (hM : Nat.card M < N) : M ≃ₐ[R] (AlgebraTypeCardLT.ofAlgebra R N M hM).Carrier :=
+  ((show M ≃ (AlgebraTypeCardLT.ofAlgebra R N M hM).Carrier
     from Finite.equivFin M).symm.algEquiv R).symm
 
 end Algebra
@@ -250,11 +259,22 @@ instance (N : ℕ) : Finite (TopologicalAlgebraTypeCardLT R N) := inferInstanceA
   Finite (Σ' (n : Fin N) (_ : Ring (Fin n)) (_ : TopologicalSpace (Fin n))
     (_ : T2Space (Fin n)) (_ : Algebra R (Fin n)), ContinuousSMul R (Fin n))
 
-instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : Ring (Fin α.1) := α.2.1
-instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : TopologicalSpace (Fin α.1) := α.2.2.1
-instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : T2Space (Fin α.1) := α.2.2.2.1
-instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : Algebra R (Fin α.1) := α.2.2.2.2.1
-instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : ContinuousSMul R (Fin α.1) := α.2.2.2.2.2
+/-- The type `Fin α.1` underlying `α : TopologicalAlgebraTypeCardLT R N`. This is a type synonym for
+the same reason as `AlgebraTypeCardLT.Carrier`. -/
+def TopologicalAlgebraTypeCardLT.Carrier {N : ℕ} (α : TopologicalAlgebraTypeCardLT R N) : Type :=
+  Fin α.1
+
+namespace TopologicalAlgebraTypeCardLT.Carrier
+
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : Finite α.Carrier :=
+  inferInstanceAs <| Finite (Fin α.1)
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : Ring α.Carrier := α.2.1
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : TopologicalSpace α.Carrier := α.2.2.1
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : T2Space α.Carrier := α.2.2.2.1
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : Algebra R α.Carrier := α.2.2.2.2.1
+instance (N : ℕ) (α : TopologicalAlgebraTypeCardLT R N) : ContinuousSMul R α.Carrier := α.2.2.2.2.2
+
+end TopologicalAlgebraTypeCardLT.Carrier
 
 open scoped Topology in
 variable (R) in
@@ -278,15 +298,15 @@ noncomputable
 def TopologicalAlgebraTypeCardLT.equivOfAlgebra (N : ℕ) (M : Type*) [Ring M]
     [Algebra R M] [TopologicalSpace M] [T2Space M] [ContinuousSMul R M]
     [Finite M] (hM : Nat.card M < N) :
-    M ≃ₐ[R] Fin (TopologicalAlgebraTypeCardLT.ofAlgebra R N M hM).1 :=
-  ((show M ≃ Fin ((AlgebraTypeCardLT.ofAlgebra R N M hM).1)
+    M ≃ₐ[R] (TopologicalAlgebraTypeCardLT.ofAlgebra R N M hM).Carrier :=
+  ((show M ≃ (AlgebraTypeCardLT.ofAlgebra R N M hM).Carrier
     from Finite.equivFin M).symm.algEquiv R).symm
 
 omit [IsTopologicalRing R] [Algebra.TopologicallyFG ℤ R] in
 lemma TopologicalAlgebraTypeCardLT.isHomeomorph_equivOfAlgebra (N : ℕ) (M : Type*) [Ring M]
     [Algebra R M] [TopologicalSpace M] [T2Space M] [ContinuousSMul R M]
     [Finite M] (hM : Nat.card M < N) : IsHomeomorph (equivOfAlgebra (R := R) N M hM) :=
-  ((Finite.equivFin M).toHomeomorph (Y := Fin (ofAlgebra R N M hM).1)
+  ((Finite.equivFin M).toHomeomorph (Y := (ofAlgebra R N M hM).Carrier)
     (fun _ ↦ Iff.rfl)).isHomeomorph
 
 end TopologicalAlgebra

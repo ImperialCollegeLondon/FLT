@@ -97,7 +97,7 @@ noncomputable def Rat.infinitePlaceCompletionContinuousAlgEquiv :
   {
     __ := (Completion.isometryEquivRealOfIsReal isReal_infinitePlace).toHomeomorph
     __ := Completion.ringEquivRealOfIsReal isReal_infinitePlace
-    commutes' := by simp [Completion.isometryEquivRealOfIsReal]
+    map_smul' := map_zsmul (Completion.ringEquivRealOfIsReal isReal_infinitePlace)
   }
 
 lemma Rat.infinitePlace_completion_continuousAlgEquiv_apply_algebraMap (x : ℚ) :

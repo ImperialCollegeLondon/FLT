@@ -8,7 +8,6 @@ module
 public meta import Mathlib.Tactic.ToDual
 public import Mathlib.GroupTheory.Index
 
-import Mathlib.Data.Finset.Attr
 import Mathlib.Tactic.Bound.Init
 import Mathlib.Tactic.Finiteness.Attr
 import Mathlib.Tactic.ScopedNS

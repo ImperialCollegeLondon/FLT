@@ -322,7 +322,8 @@ def Pi.liftQuotientₗ {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R 
 lemma Pi.liftQuotientₗ_surjective {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Finite ι] (f : (ι → R) →ₗ[R] M) (I : Ideal R) (hf : Function.Surjective f) :
     Function.Surjective (Pi.liftQuotientₗ f I) := by
-  simp only [liftQuotientₗ, LinearMap.coe_comp, LinearEquiv.coe_coe, EquivLike.surjective_comp]
+  simp only [liftQuotientₗ, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    EquivLike.surjective_comp]
   rw [← LinearMap.range_eq_top, Submodule.range_liftQ, LinearMap.range_eq_top]
   exact (Submodule.mkQ_surjective _).comp hf
 
@@ -331,7 +332,8 @@ lemma Pi.liftQuotientₗ_bijective {ι R M : Type*} [CommRing R] [AddCommGroup M
     (hf' : LinearMap.ker f ≤ LinearMap.ker ((Algebra.linearMap R (R ⧸ I)).compLeft ι)) :
     Function.Bijective (Pi.liftQuotientₗ f I) := by
   refine ⟨?_, liftQuotientₗ_surjective f I hf⟩
-  simp only [liftQuotientₗ, LinearMap.coe_comp, LinearEquiv.coe_coe, EquivLike.injective_comp]
+  simp only [liftQuotientₗ, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    EquivLike.injective_comp]
   rw [← LinearMap.ker_eq_bot, Submodule.ker_liftQ, ← le_bot_iff, Submodule.map_le_iff_le_comap,
       Submodule.comap_bot, Submodule.ker_mkQ, LinearMap.ker_comp, Submodule.ker_mkQ,
       Submodule.comap_smul_of_surjective _ _ hf, Submodule.comap_top]

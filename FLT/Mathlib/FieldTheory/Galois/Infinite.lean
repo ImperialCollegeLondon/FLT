@@ -74,7 +74,7 @@ def MulAction.etaleSubalgebraEquiv
   __ := MulAction.homEquivProdFixedPoints σ hσ
   map_mul' f g := by ext i; rfl
   map_add' f g := by ext i; rfl
-  commutes' k := by ext i; rfl
+  map_smul' _ _ := by ext i; rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 open MulAction IntermediateField in
@@ -280,7 +280,9 @@ instance {K L : Type*} [Field K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K 
         obtain ⟨σ, hσx, hσy, hσxy⟩ :=
           f.nonempty_of_mem (f.inter_mem (htf x) (f.inter_mem (htf y) (htf (x + y))))
         rw [← H' _ _ hσxy, ← H' _ _ hσx, ← H' _ _ hσy, map_add]
-      commutes' := by simp }
+      map_smul' r x := by
+        obtain ⟨σ, hσx, hσrx⟩ := f.nonempty_of_mem (f.inter_mem (htf x) (htf (r • x)))
+        rw [← H' _ _ hσrx, ← H' _ _ hσx, map_smul] }
     refine ⟨F, Set.mem_univ _, ?_⟩
     rw [((galGroupBasis K L).nhds_hasBasis F).ge_iff]
     rintro _ ⟨_, ⟨E, hE, rfl⟩, rfl⟩

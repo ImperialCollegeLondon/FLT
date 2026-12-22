@@ -92,7 +92,7 @@ lemma Measure.conjAct_smul
     Measure.coe_nnreal_smul, mulEquivHaarChar_smul_eq_comap]
   convert! ((MulDistribMulAction.toContinuousMulEquiv
     g G).toMeasurableEquiv.comap_apply μ s).symm using 1
-  congr; ext; simp [Set.mem_smul_set_iff_inv_smul_mem]; rfl
+  congr; ext; simp [Set.mem_smul_set_iff_inv_smul_mem]
 
 open scoped Pointwise in
 lemma relIndex_mul_measure {G : Type*}

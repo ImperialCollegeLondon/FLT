@@ -631,6 +631,79 @@ theorem ncard_fixedPoints_eq_one_of_discrim_zero (g : GL (Fin 2) (K p)) (hg : ¬
     obtain ⟨c, hc⟩ := h_mk
     exact ⟨lambda, by rw [← hc, Matrix.mulVec_smul, hv_eq, smul_comm]⟩
 
+/-- The order in `PGL₂` of an invertible diagonal matrix is the order of the ratio of its diagonal
+entries. -/
+theorem orderOf_mk_diagonal (lambda1 lambda2 : K p)
+    (h_det_ne_zero : (Matrix.diagonal ![lambda1, lambda2]).det ≠ 0) :
+    orderOf (QuotientGroup.mk (Matrix.GeneralLinearGroup.mkOfDetNeZero
+      (Matrix.diagonal ![lambda1, lambda2]) h_det_ne_zero) : PGLOf (K p)) =
+      orderOf (lambda1 / lambda2 : K p) := by
+  let Y := Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal ![lambda1, lambda2]) h_det_ne_zero
+  change orderOf (QuotientGroup.mk Y : PGLOf (K p)) = _
+  rw [orderOf_eq_orderOf_iff]
+  intro n
+  rw [show (QuotientGroup.mk Y : PGLOf (K p)) ^ n = QuotientGroup.mk (Y ^ n) from rfl, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
+  have hl2_ne : lambda2 ≠ 0 := by
+    rintro rfl
+    exact h_det_ne_zero (by simp)
+  constructor
+  · intro h
+    let E := Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.of fun (i j : Fin 2) ↦ if i = 0 then if j = 0 then (1 : K p) else 0 else if j = 0 then 1 else 1) (by
+      intro hE
+      have h_det : (Matrix.of fun (i j : Fin 2) ↦ if i = 0 then if j = 0 then (1 : K p) else 0 else if j = 0 then 1 else 1).det = 1 := by
+        rw [Matrix.det_fin_two]
+        change (1 : K p) * 1 - 0 * 1 = 1
+        ring
+      rw [h_det] at hE
+      exact one_ne_zero hE)
+    have hl_eq : lambda1^n = lambda2^n := by
+      have hE := congr_arg (fun M : GL _ _ ↦ M.val 1 0) (h E)
+      change (E.val * (Matrix.diagonal ![lambda1, lambda2])^n) 1 0 = ((Matrix.diagonal ![lambda1, lambda2])^n * E.val) 1 0 at hE
+      rw [Matrix.diagonal_pow] at hE
+      change (E.val * Matrix.diagonal ![lambda1^n, lambda2^n]) 1 0 = (Matrix.diagonal ![lambda1^n, lambda2^n] * E.val) 1 0 at hE
+      have h_left : (E.val * Matrix.diagonal ![lambda1^n, lambda2^n]) 1 0 = lambda1^n := by
+        change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = lambda1^n
+        rw [Fin.sum_univ_two]
+        change 1 * lambda1^n + 1 * 0 = lambda1^n
+        ring
+      have h_right : (Matrix.diagonal ![lambda1^n, lambda2^n] * E.val) 1 0 = lambda2^n := by
+        change ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 0 = lambda2^n
+        rw [Fin.sum_univ_two]
+        change 0 * 1 + lambda2^n * 1 = lambda2^n
+        ring
+      rw [h_left, h_right] at hE
+      exact hE
+    rw [div_pow, hl_eq, div_self (pow_ne_zero n hl2_ne)]
+  · intro h
+    have hl_eq : lambda1^n = lambda2^n := by
+      rw [div_pow] at h; exact div_eq_one_iff_eq (pow_ne_zero n hl2_ne) |>.mp h
+    intro E
+    apply Units.ext
+    change E.val * (Matrix.diagonal ![lambda1, lambda2])^n = (Matrix.diagonal ![lambda1, lambda2])^n * E.val
+    rw [Matrix.diagonal_pow]
+    ext i j
+    match i, j with
+    | 0, 0 =>
+      change ∑ k : Fin 2, E.val 0 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 0 k * E.val k 0
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      change E.val 0 0 * lambda1^n + E.val 0 1 * 0 = lambda1^n * E.val 0 0 + 0 * E.val 1 0
+      ring
+    | 0, 1 =>
+      change ∑ k : Fin 2, E.val 0 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 1 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 0 k * E.val k 1
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      change E.val 0 0 * 0 + E.val 0 1 * lambda2^n = lambda1^n * E.val 0 1 + 0 * E.val 1 1
+      rw [hl_eq]; ring
+    | 1, 0 =>
+      change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 0
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      change E.val 1 0 * lambda1^n + E.val 1 1 * 0 = 0 * E.val 0 0 + lambda2^n * E.val 1 0
+      rw [hl_eq]; ring
+    | 1, 1 =>
+      change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 1 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 1
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      change E.val 1 0 * 0 + E.val 1 1 * lambda2^n = 0 * E.val 0 1 + lambda2^n * E.val 1 1
+      ring
+
 theorem orderOf_coprime_of_discrim_ne_zero (g : GL (Fin 2) (K p))
     (h_discr : (g.val.trace)^2 ≠ 4 * g.val.det)
         (h_fin : IsOfFinOrder (QuotientGroup.mk g : PGLOf (K p))) :
@@ -802,70 +875,8 @@ theorem orderOf_coprime_of_discrim_ne_zero (g : GL (Fin 2) (K p))
       rw [h_eq]
     exact h_semi.orderOf_eq.symm
 
-  have h_order_eq2 : orderOf (QuotientGroup.mk Y : PGLOf (K p)) = orderOf (lambda1 / lambda2 : K p) := by
-    rw [orderOf_eq_orderOf_iff]
-    intro n
-    rw [show (QuotientGroup.mk Y : PGLOf (K p)) ^ n = QuotientGroup.mk (Y ^ n) from rfl, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-    have hl2_ne : lambda2 ≠ 0 := by
-      intro hc
-      exact g.isUnit.map Matrix.detMonoidHom |>.ne_zero (show g.val.det = 0 by rw [← hlambda2.2, hc, mul_zero])
-    constructor
-    · intro h
-      let E := Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.of fun (i j : Fin 2) ↦ if i = 0 then if j = 0 then (1 : K p) else 0 else if j = 0 then 1 else 1) (by
-        intro hE
-        have h_det : (Matrix.of fun (i j : Fin 2) ↦ if i = 0 then if j = 0 then (1 : K p) else 0 else if j = 0 then 1 else 1).det = 1 := by
-          rw [Matrix.det_fin_two]
-          change (1 : K p) * 1 - 0 * 1 = 1
-          ring
-        rw [h_det] at hE
-        exact one_ne_zero hE)
-      have hl_eq : lambda1^n = lambda2^n := by
-        have hE := congr_arg (fun M : GL _ _ ↦ M.val 1 0) (h E)
-        change (E.val * (Matrix.diagonal ![lambda1, lambda2])^n) 1 0 = ((Matrix.diagonal ![lambda1, lambda2])^n * E.val) 1 0 at hE
-        rw [Matrix.diagonal_pow] at hE
-        change (E.val * Matrix.diagonal ![lambda1^n, lambda2^n]) 1 0 = (Matrix.diagonal ![lambda1^n, lambda2^n] * E.val) 1 0 at hE
-        have h_left : (E.val * Matrix.diagonal ![lambda1^n, lambda2^n]) 1 0 = lambda1^n := by
-          change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = lambda1^n
-          rw [Fin.sum_univ_two]
-          change 1 * lambda1^n + 1 * 0 = lambda1^n
-          ring
-        have h_right : (Matrix.diagonal ![lambda1^n, lambda2^n] * E.val) 1 0 = lambda2^n := by
-          change ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 0 = lambda2^n
-          rw [Fin.sum_univ_two]
-          change 0 * 1 + lambda2^n * 1 = lambda2^n
-          ring
-        rw [h_left, h_right] at hE
-        exact hE
-      rw [div_pow, hl_eq, div_self (pow_ne_zero n hl2_ne)]
-    · intro h
-      have hl_eq : lambda1^n = lambda2^n := by
-        rw [div_pow] at h; exact div_eq_one_iff_eq (pow_ne_zero n hl2_ne) |>.mp h
-      intro E
-      apply Units.ext
-      change E.val * (Matrix.diagonal ![lambda1, lambda2])^n = (Matrix.diagonal ![lambda1, lambda2])^n * E.val
-      rw [Matrix.diagonal_pow]
-      ext i j
-      match i, j with
-      | 0, 0 =>
-        change ∑ k : Fin 2, E.val 0 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 0 k * E.val k 0
-        rw [Fin.sum_univ_two, Fin.sum_univ_two]
-        change E.val 0 0 * lambda1^n + E.val 0 1 * 0 = lambda1^n * E.val 0 0 + 0 * E.val 1 0
-        ring
-      | 0, 1 =>
-        change ∑ k : Fin 2, E.val 0 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 1 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 0 k * E.val k 1
-        rw [Fin.sum_univ_two, Fin.sum_univ_two]
-        change E.val 0 0 * 0 + E.val 0 1 * lambda2^n = lambda1^n * E.val 0 1 + 0 * E.val 1 1
-        rw [hl_eq]; ring
-      | 1, 0 =>
-        change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 0 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 0
-        rw [Fin.sum_univ_two, Fin.sum_univ_two]
-        change E.val 1 0 * lambda1^n + E.val 1 1 * 0 = 0 * E.val 0 0 + lambda2^n * E.val 1 0
-        rw [hl_eq]; ring
-      | 1, 1 =>
-        change ∑ k : Fin 2, E.val 1 k * Matrix.diagonal ![lambda1^n, lambda2^n] k 1 = ∑ k : Fin 2, Matrix.diagonal ![lambda1^n, lambda2^n] 1 k * E.val k 1
-        rw [Fin.sum_univ_two, Fin.sum_univ_two]
-        change E.val 1 0 * 0 + E.val 1 1 * lambda2^n = 0 * E.val 0 1 + lambda2^n * E.val 1 1
-        ring
+  have h_order_eq2 : orderOf (QuotientGroup.mk Y : PGLOf (K p)) = orderOf (lambda1 / lambda2 : K p) :=
+    orderOf_mk_diagonal p lambda1 lambda2 h_diag_det_ne_zero
 
   have h_coprime : ¬(p ∣ orderOf (lambda1 / lambda2 : K p)) := by
     rintro ⟨k, hk⟩

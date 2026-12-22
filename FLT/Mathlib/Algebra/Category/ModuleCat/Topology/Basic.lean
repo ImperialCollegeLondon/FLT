@@ -45,9 +45,9 @@ def linHomMap {A A' B B' : TopModuleCat k} (a : A' ⟶ A) (b : B ⟶ B') :
       cont := by
         refine continuous_induced_rng.2 ?_
         change Continuous fun φ : ↥A →L[k] ↥B ↦
-          (b.hom : C(↥B, ↥B')).comp ((⟨φ, φ.cont⟩ : C(↥A, ↥B)).comp (a.hom : C(↥A', ↥A)))
-        exact ((b.hom : C(↥B, ↥B')).continuous_postcomp).comp
-          (((a.hom : C(↥A', ↥A)).continuous_precomp).comp continuous_induced_dom) }
+          b.hom.toContinuousMap.comp ((⟨φ, φ.cont⟩ : C(↥A, ↥B)).comp a.hom.toContinuousMap)
+        exact (b.hom.toContinuousMap.continuous_postcomp).comp
+          ((a.hom.toContinuousMap.continuous_precomp).comp continuous_induced_dom) }
 
 @[simp]
 lemma linHomMap_apply {A A' B B' : TopModuleCat k} (a : A' ⟶ A) (b : B ⟶ B')
