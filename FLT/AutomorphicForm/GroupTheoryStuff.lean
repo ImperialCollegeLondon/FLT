@@ -151,7 +151,7 @@ theorem QuotientGroup.kerLift'_mk (g : G) : (kerLift' φ) g = φ g :=
 
 @[to_additive]
 theorem QuotientGroup.kerLift'_injective : Injective (kerLift' φ) := fun a b =>
-  Quotient.inductionOn₂' a b fun a b (h : φ a = φ b) =>
+  Quotient.inductionOn₂ a b fun a b (h : φ a = φ b) =>
     Quotient.sound' <| by rw [leftRel_apply, mem_ker, φ.map_mul,
       ← h, ← map_mul, inv_mul_cancel, map_one]
 

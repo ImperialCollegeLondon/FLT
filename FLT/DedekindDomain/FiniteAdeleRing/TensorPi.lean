@@ -48,7 +48,7 @@ theorem Module.FinitePresentation.exists_fin_exact (R : Type*) (M : Type*)
     simp only [g, LinearEquiv.ker_comp, Submodule.ker_mkQ]
   have exact_fg : Exact f g := LinearMap.exact_iff.mpr (h₂.trans h₁.symm)
   have : Surjective g := by
-    simp only [g, LinearMap.coe_comp, LinearEquiv.coe_coe, EquivLike.comp_surjective,
+    simp only [g, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, EquivLike.comp_surjective,
       Submodule.mkQ_surjective]
   exact ⟨n, m, f, g, exact_fg, this⟩
 end
@@ -219,7 +219,7 @@ noncomputable def tensorPiEquivPiTensor' :
   set g₄ : (PUnit : Type) →ₗ[R] (PUnit : Type) := LinearMap.id -- map to zero to zero
   have hc₁ : g₁ ∘ₗ i₁ = i₂ ∘ₗ f₁ := by
     refine ext' fun x y ↦ ?_
-    simp only [LinearMap.coe_comp, comp_apply, i₂, i₁, g₁, LinearEquiv.coe_coe]
+    simp only [LinearMap.coe_comp, comp_apply, i₂, i₁, g₁, LinearEquiv.coe_toLinearMap]
     rw [LinearMap.rTensor_tmul, tensorPi_equiv_piTensor_apply, tensorPi_equiv_piTensor_apply]
     ext i
     simp only [LinearMap.pi_apply, LinearMap.coe_comp, Function.comp_apply, LinearMap.proj_apply,
@@ -230,7 +230,7 @@ noncomputable def tensorPiEquivPiTensor' :
     rw [LinearMap.rTensor_tmul, piRightHom_tmul]
     ext i
     simp only [LinearMap.pi_apply, LinearMap.coe_comp, Function.comp_apply, LinearMap.proj_apply,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     rw [tensorPi_equiv_piTensor_apply, LinearMap.rTensor_tmul]
   have hc₃ : g₃ ∘ₗ i₃ = i₄ ∘ₗ f₃ := rfl
   have hc₄ : g₄ ∘ₗ i₄ = i₅ ∘ₗ f₄ := rfl

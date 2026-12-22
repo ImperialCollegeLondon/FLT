@@ -79,7 +79,7 @@ open scoped TensorProduct.RightActions in
 /-- Given a rigidification of `D`, `D ⊗ 𝔸ᶠ` is isomorphic to `M₂(𝔸ᶠ)`. -/
 noncomputable def WithRigidification.algEquiv :
     D ⊗[F] 𝔸ᶠ[F] ≃ₐ[𝔸ᶠ[F]] M₂(𝔸ᶠ[F]) :=
-  .trans { __ := Algebra.TensorProduct.comm _ _ _, commutes' _ := rfl } <|
+  .trans (.ofCommutes (Algebra.TensorProduct.comm _ _ _).toRingEquiv fun _ ↦ rfl) <|
     .ofBijective _ WithRigidification.cond
 
 set_option backward.isDefEq.respectTransparency.types false in

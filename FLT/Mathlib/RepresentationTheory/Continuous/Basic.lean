@@ -47,9 +47,10 @@ def linHom : ContRepresentation k G (M2 →L[k] M3) where
     cont := by
       refine continuous_induced_rng.2 ?_
       change Continuous fun f : M2 →L[k] M3 ↦
-        (ρ3 g : C(M3, M3)).comp ((⟨f.toFun, f.cont⟩ : C(M2, M3)).comp (ρ2 g⁻¹ : C(M2, M2)))
-      exact ((ρ3 g : C(M3, M3)).continuous_postcomp).comp
-        (((ρ2 g⁻¹ : C(M2, M2)).continuous_precomp).comp continuous_induced_dom) }
+        (ρ3 g).toContinuousMap.comp
+          ((⟨f.toFun, f.cont⟩ : C(M2, M3)).comp (ρ2 g⁻¹).toContinuousMap)
+      exact ((ρ3 g).toContinuousMap.continuous_postcomp).comp
+        (((ρ2 g⁻¹).toContinuousMap.continuous_precomp).comp continuous_induced_dom) }
   toMonoidHom.map_one' := by ext; simp
   toMonoidHom.map_mul' g₁ g₂ := by ext; simp
 

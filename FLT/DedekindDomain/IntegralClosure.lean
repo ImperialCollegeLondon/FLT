@@ -94,8 +94,7 @@ lemma ramificationIdx_ne_zero (hAB : Function.Injective (algebraMap A B))
     w.asIdeal.ramificationIdx A ≠ 0 := by
   have hbot : Ideal.map (algebraMap A B) (under A w).asIdeal ≠ ⊥ :=
     (Ideal.map_eq_bot_iff_of_injective hAB).not.mpr (under A w).ne_bot
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx' (under A w).asIdeal w.asIdeal hbot]
-  exact Ideal.IsDedekindDomain.ramificationIdx'_ne_zero hbot w.isPrime Ideal.map_comap_le
+  exact (Ideal.ramificationIdx_pos_of_isDedekindDomain w.asIdeal hbot).ne'
 
 /-- If w | v then for a ∈ A we have w(a)=v(a)^e where e is the ramification index. -/
 lemma intValuation_comap (hAB : Function.Injective (algebraMap A B))

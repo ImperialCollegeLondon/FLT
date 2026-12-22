@@ -59,7 +59,7 @@ lemma Module.depth_of_subsingleton [Subsingleton M] :
   obtain ⟨b, rfl⟩ := ENat.ne_top_iff_exists.mp hb.ne
   simp only [Set.mem_ofPred_eq, exists_prop, ↓existsAndEq, and_true, Nat.cast_lt]
   refine ⟨List.replicate b.succ 0, ⟨?_, ?_⟩, ?_⟩
-  · refine  (Sequence.isWeaklyRegular_iff_Fin ..).mpr fun i ↦ ?_
+  · refine  (Sequence.isWeaklyRegular_iff_fin ..).mpr fun i ↦ ?_
     exact fun _ _ _ ↦ Subsingleton.elim _ _
   · simp
   · simp
@@ -184,7 +184,7 @@ lemma RingTheory.Sequence.isWeaklyRegular_of_subsingleton
     {R : Type*} (M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
     [Subsingleton R] (s : List R) : Sequence.IsWeaklyRegular M s :=
   have : Subsingleton M := Module.subsingleton R M
-  (isWeaklyRegular_iff_Fin ..).mpr fun _ _ _ _ ↦ Subsingleton.elim _ _
+  (isWeaklyRegular_iff_fin ..).mpr fun _ _ _ _ ↦ Subsingleton.elim _ _
 
 universe u v in
 open scoped Pointwise TensorProduct in

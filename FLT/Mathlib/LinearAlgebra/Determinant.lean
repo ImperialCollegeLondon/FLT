@@ -45,18 +45,18 @@ lemma mulRight_conj (K : Type*) [Field K] [Algebra k K] (n : ℕ) (x : K ⊗[k] 
 lemma mulLeft_conj_ofLinear (K : Type*) [Field K] (n : ℕ) (N : Matrix (Fin n) (Fin n) K) :
     (((Matrix.ofLinearEquiv K ≪≫ₗ Matrix.transposeLinearEquiv (Fin n) (Fin n) K K).symm.toLinearMap
     ∘ₗ (LinearMap.mulLeft K N) ∘ₗ ((Matrix.ofLinearEquiv K) ≪≫ₗ Matrix.transposeLinearEquiv
-    (Fin n) (Fin n) K K).toLinearMap)) = LinearMap.pi fun i ↦ ((fun _ ↦ Matrix.toLin' N) i).comp
+    (Fin n) (Fin n) K K).toLinearMap)) = LinearMap.pi fun i ↦ ((fun _ ↦ N.mulVecLin) i).comp
     (LinearMap.proj i) := rfl
 
 lemma mulRight_conj_ofLinear (K : Type*) [Field K] (n : ℕ) (N : Matrix (Fin n) (Fin n) K) :
     ((Matrix.ofLinearEquiv K).symm.toLinearMap ∘ₗ
     LinearMap.mulRight K N ∘ₗ (Matrix.ofLinearEquiv K).toLinearMap :
     (Fin n → Fin n → K) →ₗ[K] (Fin n) → Fin n → K) =
-    LinearMap.pi fun i ↦ ((fun _ ↦ Matrix.toLin' N.transpose) i).comp (LinearMap.proj i) := by
+    LinearMap.pi fun i ↦ ((fun _ ↦ N.transpose.mulVecLin) i).comp (LinearMap.proj i) := by
   apply LinearMap.ext
   intro M
   ext i j
-  simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm]
+  simp [Matrix.mul_apply, Matrix.vecMul, dotProduct, mul_comm]
 
 variable [Algebra.IsCentral k D] [IsSimpleRing D] [FiniteDimensional k D]
 
@@ -98,7 +98,7 @@ lemma IsSimpleRing.mulLeft_det_eq_mulRight_det (d : D) :
     LinearMap.det_pi, ← LinearMap.det_conj (LinearMap.mulLeft K' (e (1 ⊗ₜ[k] d))) <|
     (((Matrix.ofLinearEquiv K') ≪≫ₗ Matrix.transposeLinearEquiv (Fin n) (Fin n) K' K')).symm,
     LinearEquiv.symm_symm, mulLeft_conj_ofLinear, LinearMap.det_pi]
-  simp [LinearMap.det_toLin', Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  simp [-Matrix.mulVecLin_transpose, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 lemma IsSimpleRing.mulLeft_det_eq_mulRight_det' (d : Dˣ) :
     (LinearEquiv.mulLeft k d).det = (LinearEquiv.mulRight k d).det := by

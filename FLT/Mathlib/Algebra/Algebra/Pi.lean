@@ -69,7 +69,7 @@ def AlgEquiv.piCongrFiberwise {α : Type*} {β : Type*} {R : Type*} {γ₁ : α 
   __ := Equiv.piCongrFiberwise fun _ => (e _).toEquiv
   map_add' _ _ := by funext b; simp [← Pi.add_def]
   map_mul' _ _ := by funext b; simp [← Pi.mul_def]
-  commutes' r := by funext b; simp [← (e b).commutes' r, Pi.algebraMap_def]
+  map_smul' _ _ := by funext b; simp [← Pi.smul_def]
 
 lemma RingHom.exists_map_single_ne_zero
     {ι S : Type*} {R : ι → Type*} [_root_.Finite ι] [DecidableEq ι]
@@ -157,7 +157,8 @@ def Pi.algHomEquivOfIsDomain {ι R₀ S : Type*} {R : ι → Type*} [Finite ι] 
     [CommSemiring R₀]
     [∀ i, Ring (R i)] [∀ i, Algebra R₀ (R i)] [Ring S] [Algebra R₀ S] [IsDomain S] :
     ((Π i, R i) →ₐ[R₀] S) ≃ Σ i, (R i →ₐ[R₀] S) where
-  toFun f := ⟨_, f.projPiIndex, fun r ↦ (f.single_piIndex _).trans (f.commutes r)⟩
+  toFun f :=
+    ⟨_, { f.projPiIndex with commutes' r := (f.single_piIndex _).trans (f.commutes r) }⟩
   invFun f := f.2.comp (Pi.evalAlgHom R₀ R f.1)
   left_inv f := by ext; simp
   right_inv f := by

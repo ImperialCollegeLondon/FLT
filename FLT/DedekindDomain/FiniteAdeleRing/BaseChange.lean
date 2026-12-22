@@ -244,7 +244,7 @@ theorem baseChange_bijective [FiniteDimensional K L] :
     ext1 w
     obtain ⟨⟨b, s⟩, hl : (s : B) • l = algebraMap B L b⟩ :=
       IsLocalizedModule.surj (M := B) (M' := L) (nonZeroDivisors B) (Algebra.linearMap B L) l
-    rw [LinearEquiv.coe_coe, ← IsUnit.smul_left_cancel <| IsLocalization.map_units L s]
+    rw [LinearEquiv.coe_toLinearMap, ← IsUnit.smul_left_cancel <| IsLocalization.map_units L s]
     simp only [Algebra.smul_def, ← algebraMap_apply_eq_algebraMap, ← mul_apply]
     simp only [← Algebra.smul_def, ← map_smul]
     simp [hl, baseChangeLinearEquiv_tmul, BaseChange.algebraMap_apply, mapSemialgHom_apply,
@@ -260,14 +260,15 @@ def baseChangeAlgEquiv [FiniteDimensional K L] :
 
 /-- The `𝔸_K^∞`-algebra isomorphism `L ⊗_K 𝔸_K^∞ ≅ 𝔸_L^∞`. -/
 def baseChangeAdeleAlgEquiv [FiniteDimensional K L] :
-    L ⊗[K] 𝔸ᶠ[A, K] ≃ₐ[𝔸ᶠ[A, K]] 𝔸ᶠ[B, L] where
-  __ := SemialgHom.baseChangeRightOfAlgebraMap <|
-    (FiniteAdeleRing.mapSemialgHom A K L B).toSemialgHom
-  __ := FiniteAdeleRing.baseChangeAlgEquiv A K L B
-  commutes' x := by
-    ext
-    simp [BaseChange.algebraMap_apply]
-    rfl
+    L ⊗[K] 𝔸ᶠ[A, K] ≃ₐ[𝔸ᶠ[A, K]] 𝔸ᶠ[B, L] :=
+  .ofCommutes
+    { __ := SemialgHom.baseChangeRightOfAlgebraMap <|
+        (FiniteAdeleRing.mapSemialgHom A K L B).toSemialgHom
+      __ := FiniteAdeleRing.baseChangeAlgEquiv A K L B }
+    fun x ↦ by
+      ext
+      simp [BaseChange.algebraMap_apply]
+      rfl
 
 instance [FiniteDimensional K L] : Module.Finite 𝔸ᶠ[A, K] 𝔸ᶠ[B, L] :=
   Module.Finite.equiv (FiniteAdeleRing.baseChangeAdeleAlgEquiv A K L B).toLinearEquiv

@@ -104,9 +104,8 @@ scoped instance : Algebra S (B ⊗[R] S) where
 @[simp] lemma algebraMap_eval (s : S) : algebraMap S (B ⊗[R] S) s = 1 ⊗ₜ s := rfl
 
 /-- The A-algebra isomorphism A ⊗ B = B ⊗ A, available in the `TensorProduct.RightActions` scope. -/
-def Algebra.TensorProduct.comm : A ⊗[R] B ≃ₐ[A] B ⊗[R] A where
-  __ := _root_.Algebra.TensorProduct.comm R A B
-  commutes' _ := rfl
+def Algebra.TensorProduct.comm : A ⊗[R] B ≃ₐ[A] B ⊗[R] A :=
+  .ofCommutes (_root_.Algebra.TensorProduct.comm R A B).toRingEquiv fun _ ↦ rfl
 
 variable {A B} in
 @[simp] lemma Algebra.TensorProduct.comm_apply_tmul (a : A) (b : B) :
@@ -123,9 +122,9 @@ def Module.TensorProduct.comm : A ⊗[R] M ≃ₗ[A] M ⊗[R] A where
     induction am with
     | tmul x y =>
         simp only [smul_tmul', smul_eq_mul, AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
-          LinearEquiv.coe_coe, comm_tmul, RingHom.id_apply, smul_def, comm_symm_tmul]
+          LinearEquiv.coe_toLinearMap, comm_tmul, RingHom.id_apply, smul_def, comm_symm_tmul]
     | add x y hx hy =>
-      simp_all only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe,
+      simp_all only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
         RingHom.id_apply, smul_def, smul_add, map_add]
 
 variable {A N} in
@@ -208,7 +207,7 @@ noncomputable def AlgebraMap.baseChange (R : Type*) [CommRing R]
     (B C : Type*) [Ring B] [Algebra R B] [Ring C] [Algebra R C]
     (A : Type*) [CommRing A] [Algebra R A]
     (φ : B →ₐ[R] C) : B ⊗[R] A →ₐ[A] C ⊗[R] A where
-  __ := Algebra.TensorProduct.map φ (.id R A)
+  __ := (Algebra.TensorProduct.map φ (.id R A)).toRingHom
   commutes' a := by simp
 
 /-- Right action version of `Algebra.TensorProduct.basis` -- base extension of a basis

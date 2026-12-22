@@ -98,7 +98,7 @@ lemma MeasureTheory.ringHaarChar_adeles_units_rat_eq_one (x : ℚˣ) :
     simp [InfinitePlace.mult, Rat.isReal_infinitePlace,
       ringHaarChar_eq_ringHaarChar_of_continuousAlgEquiv {
         __ := Rat.infinitePlaceCompletionContinuousAlgEquiv
-        commutes' := by simp},
+        map_smul' := map_zsmul Rat.infinitePlaceCompletionContinuousAlgEquiv },
       ringHaarChar_real, ← Rat.infinitePlace_completion_continuousAlgEquiv_apply_algebraMap,
       -eq_ratCast]
     rfl
@@ -111,7 +111,7 @@ lemma MeasureTheory.ringHaarChar_adeles_units_rat_eq_one (x : ℚˣ) :
     simp only [RingHom.toMonoidHom_eq_coe,
       ringHaarChar_eq_ringHaarChar_of_continuousAlgEquiv
           { __ := (Rat.HeightOneSpectrum.adicCompletion.padicEquiv p)
-            commutes' := by simp },
+            map_smul' := map_zsmul (Rat.HeightOneSpectrum.adicCompletion.padicEquiv p) },
       AlgEquiv.toEquiv_eq_coe, MulEquiv.toMonoidHom_eq_coe, ringHaarChar_padic, Units.coe_map,
       MonoidHom.coe_ofClass, MulEquiv.coe_mk, EquivLike.coe_coe, ContinuousAlgEquiv.coe_toAlgEquiv,
       NNReal.coe_toRealHom, coe_nnNorm, Rat.HeightOneSpectrum.adicCompletion.padicEquiv_norm_eq,
