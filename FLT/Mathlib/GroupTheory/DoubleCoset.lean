@@ -133,7 +133,7 @@ def DoubleCoset.toMapIdPreimage {G : Type*} [Group G] (H K₁ K₂ : Subgroup G)
       DoubleCoset.map H K₁ H K₂ (.id _) le_rfl eK ⁻¹' {DoubleCoset.mk _ _ g} := by
   refine Quotient.lift (fun k ↦ ⟨DoubleCoset.mk _ _ (g * ↑k), ?_⟩) ?_
   · suffices mk H K₂ (g * ↑k) = mk H K₂ g by simp [this]
-    exact ((DoubleCoset.eq ..).mpr ⟨1, one_mem _, k.1, by simp⟩).symm
+    exact ((DoubleCoset.eq ..).mpr ⟨1, one_mem _, k.val, by simp⟩).symm
   · exact fun a b h ↦ Subtype.ext <| (DoubleCoset.eq ..).mpr
       ⟨1, one_mem _, _, (QuotientGroup.leftRel_apply.mp h:), by simp⟩
 
@@ -158,7 +158,7 @@ def _root_.QuotientGroup.quotientConjActEquivImageMulSingleton
     {g : G} {U V : Subgroup G} :
     U ⧸ (ConjAct.toConjAct g • V).subgroupOf U ≃
       (QuotientGroup.mk '' (U * {g}) : Set (G ⧸ V)) := by
-  refine .ofBijective (Quotient.lift (fun x ↦ ⟨_, _, Set.mul_mem_mul x.2 rfl, rfl⟩) ?_) ?_
+  refine .ofBijective (Quotient.lift (fun x ↦ ⟨_, _, Set.mul_mem_mul x.property rfl, rfl⟩) ?_) ?_
   · intro a b e
     simpa [QuotientGroup.eq, QuotientGroup.leftRel_apply,
       Subgroup.mem_pointwise_smul_iff_inv_smul_mem, -smul_mul',
@@ -192,13 +192,13 @@ lemma DoubleCoset.toMapIdPreimage_preimage
     fun ⟨b, hb, hb', c, hc, hc', e⟩ ↦ ⟨_, hb, _, hc, ?_⟩⟩
   · convert_to x * c⁻¹ * a⁻¹ ∈ K₂
     · rw [mul_assoc, inv_mul_eq_iff_eq_mul]; simp [← mul_assoc, e]
-    · exact mul_mem (mul_mem x.2 (inv_mem (eK hc))) (inv_mem a.2)
+    · exact mul_mem (mul_mem x.property (inv_mem (eK hc))) (inv_mem a.property)
   · simp [mul_assoc, eq_inv_mul_iff_mul_eq, e]
   · simp [e, mul_assoc]
 
 open scoped Pointwise in
 theorem Subgroup.conjAct_smul_subgroupOf {G : Type*} [Group G] {P H : Subgroup G} (h : H) :
-    ConjAct.toConjAct h • P.subgroupOf H = ((ConjAct.toConjAct h.1) • P).subgroupOf H := by
+    ConjAct.toConjAct h • P.subgroupOf H = ((ConjAct.toConjAct h.val) • P).subgroupOf H := by
   ext; simp [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ConjAct.toConjAct_inv_smul']
 
 open scoped Pointwise in
@@ -231,10 +231,10 @@ lemma DoubleCoset.ncard_toMapIdPreimage_preimage
     simp [← inv_mem_iff (x := _ * _⁻¹ * _), ← mul_assoc, and_comm]
   · rw [← Subgroup.index, ← Subgroup.relIndex, Subgroup.conjAct_smul_subgroupOf,
       Subgroup.subgroupOf, Subgroup.relIndex_comap,
-      ← Subgroup.relIndex_pointwise_smul (ConjAct.toConjAct x.1)]
+      ← Subgroup.relIndex_pointwise_smul (ConjAct.toConjAct x.val)]
     congr 1
-    have : ConjAct.toConjAct x.1 • K₂ = K₂ :=
-      Subgroup.conjAct_pointwise_smul_eq_self (Subgroup.le_normalizer x.2)
+    have : ConjAct.toConjAct x.val • K₂ = K₂ :=
+      Subgroup.conjAct_pointwise_smul_eq_self (Subgroup.le_normalizer x.property)
     simp [← mul_smul, this, inf_comm]
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -295,7 +295,7 @@ lemma DoubleCoset.σ_exists :
   choose τ hτ hτ₁ using this
   simp only [forall_eq] at hσ₁ hτ₁
   have hτ' (a : G ⧸ K) : mk H K (τ a) = ofLeft H K a := congr(ofLeft H K $(hτ a))
-  have (a : G ⧸ K) : ∃ x : H, a = x.1 • σ (ofLeft H K a) ∧ ((∃ b, a = σ b) → x = 1) := by
+  have (a : G ⧸ K) : ∃ x : H, a = x.val • σ (ofLeft H K a) ∧ ((∃ b, a = σ b) → x = 1) := by
     by_cases ha : ∃ b, a = σ b
     · suffices a = σ (ofLeft H K a) by simpa [ha]
       grind
@@ -351,7 +351,7 @@ lemma DoubleCoset.σ_one : σ (mk H K 1) = 1 :=
   simp only [Subgroup.coe_mul, ← mul_assoc, DoubleCoset.σ_spec]
   convert DoubleCoset.σ_spec H K (g * k) using 4
   · simp
-  · exact DoubleCoset.eq.mpr ⟨1, by simp, k, k.2, by simp⟩
+  · exact DoubleCoset.eq.mpr ⟨1, by simp, k, k.property, by simp⟩
 
 lemma DoubleCoset.σLeft_one : σLeft H K 1 = 1 := by rw [← σ_one, σLeft_σ]
 

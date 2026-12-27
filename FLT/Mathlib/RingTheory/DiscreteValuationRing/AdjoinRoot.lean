@@ -139,7 +139,7 @@ theorem AdjoinRoot.isDiscreteValuationRing_of_irreducible_map_residue
       (hmaxS ▸ Submodule.IsPrincipal.map_ringHom _
         (IsPrincipalIdealRing.principal (maximalIdeal R)))
   exact ⟨hmS_max, inferInstance,
-    ((local_hom_TFAE (algebraMap R (AdjoinRoot P))).out 3 1).mp (le_of_eq hmaxS.symm)⟩
+    ((local_hom_tfae (algebraMap R (AdjoinRoot P))).out 3 1).mp (le_of_eq hmaxS.symm)⟩
 
 /-- Clearing denominators in `L = K[X]/(P·K)` over `S = R[X]/(P)`: any element of `L`, multiplied
 by (the image of) a suitable nonzero element of `R`, lies in the image of `S`
@@ -201,7 +201,7 @@ theorem AdjoinRoot.isFractionRing_map {P : R[X]} (hP0 : P.degree ≠ 0)
   refine (_root_.isLocalization_iff (nonZeroDivisors S) L).mpr ⟨fun y ↦ ?_, fun z ↦ ?_,
     fun {x y} h ↦ ⟨1, by rw [hSL_inj h]⟩⟩
   · exact isUnit_iff_ne_zero.mpr fun h ↦
-      nonZeroDivisors.ne_zero y.2 (hSL_inj (by rw [h, map_zero]))
+      nonZeroDivisors.ne_zero y.property (hSL_inj (by rw [h, map_zero]))
   · obtain ⟨b, hbmem, x, hx⟩ := exists_nonZeroDivisor_mul_eq_algebraMap hmap z
     refine ⟨⟨x, ⟨algebraMap R S b, mem_nonZeroDivisors_of_ne_zero fun h ↦
       nonZeroDivisors.ne_zero hbmem (hinj (by rw [h, map_zero]))⟩⟩, ?_⟩

@@ -112,7 +112,7 @@ theorem CommGroup.no_compact_automorphisms
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨n, hn0, hnf⟩ :=
     (mapClusterPt_iff_frequently.mp (mapClusterPt_one_atTop_pow ⟨f, hf⟩) (Subtype.val ⁻¹' W)
-    (continuousAt_subtype_val.preimage_mem_nhds (by exact hW1))).forall_exists_of_atTop 1
+    (continuousAt_subtypeVal.preimage_mem_nhds (by exact hW1))).forall_exists_of_atTop 1
   replace hn0 : n ≠ 0 := by grind
   rw [Set.mem_preimage, Subgroup.coe_pow, Subtype.coe_mk,
     Set.mem_ofPred_eq, Set.mapsTo_univ_iff, ← Set.range_subset_iff] at hnf

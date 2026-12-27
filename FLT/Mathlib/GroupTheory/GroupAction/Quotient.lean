@@ -19,21 +19,21 @@ and the product of `Stab(x)`-fixed points over each orbit representative `x`. -/
 @[simps]
 def MulAction.homEquivProdFixedPoints {G X Y : Type*} [Group G] [MulAction G X] [MulAction G Y]
     (σ : X → G) (hσ : ∀ a b, orbitRel G X a b → σ a • a = σ b • b) :
-    (X →[G] Y) ≃ Π i : Set.range (fun i ↦ σ i • i), fixedPoints (stabilizer G i.1) Y where
+    (X →[G] Y) ≃ Π i : Set.range (fun i ↦ σ i • i), fixedPoints (stabilizer G i.val) Y where
   toFun f i := ⟨f i, fun ⟨σ, hσ⟩ ↦ by simp [← map_smul, show _ = _ from hσ]⟩
   invFun v := ⟨fun x ↦ (σ x)⁻¹ • v ⟨_, x, rfl⟩, by
     intro τ x
     rw [inv_smul_eq_iff]
-    trans (v ⟨_, x, rfl⟩).1
+    trans (v ⟨_, x, rfl⟩).val
     · congr 2 <;> simp [hσ (τ • x) x ⟨τ, rfl⟩]
     simp only [← mul_smul]
-    refine ((v ⟨_, x, rfl⟩).2 ⟨_ * _, ?_⟩).symm
+    refine ((v ⟨_, x, rfl⟩).property ⟨_ * _, ?_⟩).symm
     simp [mul_smul, hσ (τ • x) x ⟨τ, rfl⟩]⟩
   left_inv f := by ext; simp; rfl
   right_inv v := by
     ext x
-    have : σ x.1 • x.1 = x.1 := by obtain ⟨_, x, rfl⟩ := x; exact hσ _ _ ⟨σ x, rfl⟩
-    refine inv_smul_eq_iff.mpr (.trans ?_ ((v x).2 ⟨_, this⟩).symm)
+    have : σ x.val • x.val = x.val := by obtain ⟨_, x, rfl⟩ := x; exact hσ _ _ ⟨σ x, rfl⟩
+    refine inv_smul_eq_iff.mpr (.trans ?_ ((v x).property ⟨_, this⟩).symm)
     congr 2 <;> simp [this]
 
 /-- Given a representative for each orbit of `X` under `G`, and for each `x : X` a choice of `σ`
@@ -43,8 +43,8 @@ the disjoint union runs through the representatives. -/
 def MulAction.sigmaRangeQuotientStabilizer
     {G X : Type*} [Group G] [MulAction G X]
     (σ : X → G) (hσ : ∀ a b, orbitRel G X a b → σ a • a = σ b • b) :
-    (Σ i : Set.range (fun i ↦ σ i • i), G ⧸ stabilizer G i.1) ≃ X :=
-  letI Y := Σ i : Set.range (fun i ↦ σ i • i), G ⧸ stabilizer G i.1
+    (Σ i : Set.range (fun i ↦ σ i • i), G ⧸ stabilizer G i.val) ≃ X :=
+  letI Y := Σ i : Set.range (fun i ↦ σ i • i), G ⧸ stabilizer G i.val
   letI f : Y → X := fun x ↦ ofQuotientStabilizer _ _ x.2
   letI g : X → Y := fun x ↦ ⟨⟨_, x, rfl⟩, ↑((σ x)⁻¹)⟩
   haveI hf : f.Injective := by

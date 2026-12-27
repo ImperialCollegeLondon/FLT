@@ -79,7 +79,7 @@ lemma MeasureTheory.ringHaarChar_adeles_rat (x : (𝔸 ℚ)ˣ) :
     (C := fun p ↦ (p.adicCompletionIntegers ℚ).toAddSubgroup)
     (fun p ↦
       (ContinuousAddEquiv.mulLeft (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2 p))) _
-  exact (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2).2.mono
+  exact (MulEquiv.restrictedProductUnits (MulEquiv.prodUnits x).2).property.mono
     (fun p hp ↦ Equiv.bijOn' _
       (fun x hx ↦ Subring.mul_mem _ ((Submonoid.mem_units_iff _ _).mp hp).1 hx)
       (fun x hx ↦ Subring.mul_mem _ ((Submonoid.mem_units_iff _ _).mp hp).2 hx))
@@ -114,7 +114,7 @@ lemma MeasureTheory.ringHaarChar_adeles_units_rat_eq_one (x : ℚˣ) :
             commutes' := by simp },
       AlgEquiv.toEquiv_eq_coe, MulEquiv.toMonoidHom_eq_coe, ringHaarChar_padic, Units.coe_map,
       MonoidHom.coe_ofClass, MulEquiv.coe_mk, EquivLike.coe_coe, ContinuousAlgEquiv.coe_toAlgEquiv,
-      NNReal.coe_toRealHom, coe_nnnorm, Rat.HeightOneSpectrum.adicCompletion.padicEquiv_norm_eq,
+      NNReal.coe_toRealHom, coe_nnNorm, Rat.HeightOneSpectrum.adicCompletion.padicEquiv_norm_eq,
       FinitePlace.equivHeightOneSpectrum, Equiv.coe_fn_symm_mk, FinitePlace.mk_apply,
       MulEquiv.restrictedProductUnits, RestrictedProduct.inv_apply,
       Units.val_inv_eq_inv_val, MulEquiv.prodUnits, MulEquiv.coe_mk, Equiv.coe_fn_mk,

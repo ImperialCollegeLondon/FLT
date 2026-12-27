@@ -27,7 +27,7 @@ def diagonal (d : n → Rˣ) : GL n R :=
 
 @[simp]
 lemma val_diagonal (d : n → Rˣ) :
-    (diagonal d).1 = .diagonal (d ·) := rfl
+    (diagonal d).val = .diagonal (d ·) := rfl
 
 @[simp]
 lemma diagonal_one : diagonal (n := n) (R := R) 1 = 1 := by

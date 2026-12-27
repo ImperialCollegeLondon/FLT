@@ -777,14 +777,14 @@ theorem range_preserves_P1Fq (m : ℕ) (hm : m ≥ 1)
   intro x hx
   simp only [P1Fq, Set.mem_union, Set.mem_singleton_iff, Set.mem_image] at hx ⊢
   rcases hx with rfl | ⟨a, ha, rfl⟩
-  · let num := galoisFieldRingHom p m (g.1 0 0)
-    let den := galoisFieldRingHom p m (g.1 1 0)
+  · let num := galoisFieldRingHom p m (g.val 0 0)
+    let den := galoisFieldRingHom p m (g.val 1 0)
     by_cases h : den = 0
     · left
       erw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff]
       have hnum : num ≠ 0 := by
         intro heq
-        have h_det : num * galoisFieldRingHom p m (g.1 1 1) - galoisFieldRingHom p m (g.1 0 1) * den = galoisFieldRingHom p m g.1.det := by
+        have h_det : num * galoisFieldRingHom p m (g.val 1 1) - galoisFieldRingHom p m (g.val 0 1) * den = galoisFieldRingHom p m g.val.det := by
           rw [Matrix.det_fin_two, map_sub, map_mul, map_mul]
         rw [heq, h, zero_mul, mul_zero, sub_zero] at h_det
         exact IsUnit.ne_zero (IsUnit.map (galoisFieldRingHom p m : GaloisField p m →* K p) (isUnit_iff_ne_zero.mpr (Matrix.GeneralLinearGroup.det_ne_zero g))) h_det.symm
@@ -793,14 +793,14 @@ theorem range_preserves_P1Fq (m : ℕ) (hm : m ≥ 1)
       | 0 =>
         change num * ![1, 0] 0 = Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![1, 0] 0
         simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-        change galoisFieldRingHom p m (g.1 0 0) * 1 = galoisFieldRingHom p m (g.1 0 0) * 1 + galoisFieldRingHom p m (g.1 0 1) * 0
+        change galoisFieldRingHom p m (g.val 0 0) * 1 = galoisFieldRingHom p m (g.val 0 0) * 1 + galoisFieldRingHom p m (g.val 0 1) * 0
         ring
       | 1 =>
         change num * ![1, 0] 1 = Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![1, 0] 1
         simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-        change galoisFieldRingHom p m (g.1 0 0) * 0 = galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0
-        have h_den : galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0 = den := by
-          change galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0 = galoisFieldRingHom p m (g.1 1 0)
+        change galoisFieldRingHom p m (g.val 0 0) * 0 = galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0
+        have h_den : galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0 = den := by
+          change galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0 = galoisFieldRingHom p m (g.val 1 0)
           ring
         rw [h_den, h, mul_zero]
     · right
@@ -815,30 +815,30 @@ theorem range_preserves_P1Fq (m : ℕ) (hm : m ≥ 1)
         | 0 =>
           change den⁻¹ * Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![1, 0] 0 = ![num / den, 1] 0
           simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-          change den⁻¹ * (galoisFieldRingHom p m (g.1 0 0) * 1 + galoisFieldRingHom p m (g.1 0 1) * 0) = num / den
-          have h_num : galoisFieldRingHom p m (g.1 0 0) * 1 + galoisFieldRingHom p m (g.1 0 1) * 0 = num := by
-            change galoisFieldRingHom p m (g.1 0 0) * 1 + galoisFieldRingHom p m (g.1 0 1) * 0 = galoisFieldRingHom p m (g.1 0 0)
+          change den⁻¹ * (galoisFieldRingHom p m (g.val 0 0) * 1 + galoisFieldRingHom p m (g.val 0 1) * 0) = num / den
+          have h_num : galoisFieldRingHom p m (g.val 0 0) * 1 + galoisFieldRingHom p m (g.val 0 1) * 0 = num := by
+            change galoisFieldRingHom p m (g.val 0 0) * 1 + galoisFieldRingHom p m (g.val 0 1) * 0 = galoisFieldRingHom p m (g.val 0 0)
             ring
           rw [h_num, div_eq_mul_inv, mul_comm]
         | 1 =>
           change den⁻¹ * Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![1, 0] 1 = ![num / den, 1] 1
           simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-          change den⁻¹ * (galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0) = 1
-          have h_den : galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0 = den := by
-            change galoisFieldRingHom p m (g.1 1 0) * 1 + galoisFieldRingHom p m (g.1 1 1) * 0 = galoisFieldRingHom p m (g.1 1 0)
+          change den⁻¹ * (galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0) = 1
+          have h_den : galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0 = den := by
+            change galoisFieldRingHom p m (g.val 1 0) * 1 + galoisFieldRingHom p m (g.val 1 1) * 0 = galoisFieldRingHom p m (g.val 1 0)
             ring
           rw [h_den]
           exact inv_mul_cancel₀ h
-  · let num := galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1)
-    let den := galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1)
+  · let num := galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1)
+    let den := galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1)
     by_cases h : den = 0
     · left
       erw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff]
       have hnum : num ≠ 0 := by
         intro heq
-        have h_det : num * galoisFieldRingHom p m (g.1 1 0) - den * galoisFieldRingHom p m (g.1 0 0) = - galoisFieldRingHom p m g.1.det := by
+        have h_det : num * galoisFieldRingHom p m (g.val 1 0) - den * galoisFieldRingHom p m (g.val 0 0) = - galoisFieldRingHom p m g.val.det := by
           rw [Matrix.det_fin_two, map_sub, map_mul, map_mul]
-          change (galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1)) * galoisFieldRingHom p m (g.1 1 0) - (galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1)) * galoisFieldRingHom p m (g.1 0 0) = _
+          change (galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1)) * galoisFieldRingHom p m (g.val 1 0) - (galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1)) * galoisFieldRingHom p m (g.val 0 0) = _
           ring
         rw [heq, h, zero_mul, zero_mul, sub_zero] at h_det
         exact IsUnit.ne_zero (IsUnit.map (galoisFieldRingHom p m : GaloisField p m →* K p) (isUnit_iff_ne_zero.mpr (Matrix.GeneralLinearGroup.det_ne_zero g))) (neg_eq_zero.mp h_det.symm)
@@ -847,19 +847,19 @@ theorem range_preserves_P1Fq (m : ℕ) (hm : m ≥ 1)
       | 0 =>
         change num * ![1, 0] 0 = Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![a, 1] 0
         simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-        change (galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1)) * 1 = galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1) * 1
+        change (galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1)) * 1 = galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1) * 1
         ring
       | 1 =>
         change num * ![1, 0] 1 = Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![a, 1] 1
         simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-        change (galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1)) * 0 = galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1
-        have h_den : galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1 = den := by
-          change galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1 = galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1)
+        change (galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1)) * 0 = galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1
+        have h_den : galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1 = den := by
+          change galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1 = galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1)
           ring
         rw [h_den, h, mul_zero]
     · right
       refine ⟨num / den, ?_, ?_⟩
-      · have hlin : ∀ i, galoisFieldRingHom p m (g.1 i 0) * a + galoisFieldRingHom p m (g.1 i 1) ∈ FqInK p m := fun i ↦
+      · have hlin : ∀ i, galoisFieldRingHom p m (g.val i 0) * a + galoisFieldRingHom p m (g.val i 1) ∈ FqInK p m := fun i ↦
           F_q_add_closed p m _ _ (F_q_mul_closed p m _ _ ((galoisFieldRingHom_range_eq_F_q p m hm) ▸ Set.mem_range_self _) ha) ((galoisFieldRingHom_range_eq_F_q p m hm) ▸ Set.mem_range_self _)
         exact F_q_div p m _ _ (hlin 0) (hlin 1) h
       · erw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff]
@@ -868,17 +868,17 @@ theorem range_preserves_P1Fq (m : ℕ) (hm : m ≥ 1)
         | 0 =>
           change den⁻¹ * Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![a, 1] 0 = ![num / den, 1] 0
           simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-          change den⁻¹ * (galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1) * 1) = num / den
-          have h_num : galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1) * 1 = num := by
-            change galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1) * 1 = galoisFieldRingHom p m (g.1 0 0) * a + galoisFieldRingHom p m (g.1 0 1)
+          change den⁻¹ * (galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1) * 1) = num / den
+          have h_num : galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1) * 1 = num := by
+            change galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1) * 1 = galoisFieldRingHom p m (g.val 0 0) * a + galoisFieldRingHom p m (g.val 0 1)
             ring
           rw [h_num, div_eq_mul_inv, mul_comm]
         | 1 =>
           change den⁻¹ * Matrix.mulVec (Matrix.GeneralLinearGroup.map (galoisFieldRingHom p m) g).val ![a, 1] 1 = ![num / den, 1] 1
           simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-          change den⁻¹ * (galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1) = 1
-          have h_den : galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1 = den := by
-            change galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1) * 1 = galoisFieldRingHom p m (g.1 1 0) * a + galoisFieldRingHom p m (g.1 1 1)
+          change den⁻¹ * (galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1) = 1
+          have h_den : galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1 = den := by
+            change galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1) * 1 = galoisFieldRingHom p m (g.val 1 0) * a + galoisFieldRingHom p m (g.val 1 1)
             ring
           rw [h_den]
           exact inv_mul_cancel₀ h
@@ -1288,7 +1288,7 @@ theorem same_normDilationParam_imp_coset
       | succ n ih => rw [pow_succ', ih, translationPGL_mul, add_smul, one_smul, add_comm]
     rw [hβ, h_translation_pow p, nsmul_eq_mul, CharP.cast_eq_zero (K p) p, zero_mul]
     exact translationPGL_zero p
-  exact order_one_or_p_in_sylow p G hG_p P ((g₁ : G) * (g₂ : G)⁻¹) (Subgroup.mul_mem _ g₁.2 (Subgroup.inv_mem _ g₂.2))
+  exact order_one_or_p_in_sylow p G hG_p P ((g₁ : G) * (g₂ : G)⁻¹) (Subgroup.mul_mem _ g₁.property (Subgroup.inv_mem _ g₂.property))
     ((Nat.dvd_prime Fact.out).mp (orderOf_dvd_iff_pow_eq_one.mpr h_pow))
 
 theorem normDilationParam_P_mul
@@ -1659,7 +1659,7 @@ def sylowMap (G : Subgroup (PGLOf (K p))) [Finite G] (P : Sylow p G) (k₀ : PGL
     Sylow p (G.map (MulEquiv.toMonoidHom (MulAut.conj k₀))) :=
   let e := conjEquiv p G k₀
   ⟨(P : Subgroup G).map e.toMonoidHom, P.isPGroup.map e.toMonoidHom, fun Q hQ hle ↦ by
-    have h_comap : Subgroup.comap e.toMonoidHom Q = P.1 :=
+    have h_comap : Subgroup.comap e.toMonoidHom Q = P.toSubgroup :=
       P.maximal_isPGroup.eq_of_ge (hQ.comap_of_injective e.toMonoidHom e.injective)
         (fun _ hx ↦ Subgroup.mem_comap.mpr (hle (Subgroup.mem_map_of_mem _ hx)))
     rw [← Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective Q, h_comap]⟩
@@ -1672,7 +1672,7 @@ theorem exists_conj_sylow_fixing_infty
       ∀ g ∈ (P₁ : Subgroup (G.map (MulEquiv.toMonoidHom (MulAut.conj k₀)))).map
         (Subgroup.subtype _), g • infinity p = infinity p := by
   let P := Classical.arbitrary (Sylow p G)
-  have hP_le : (P : Subgroup G).map (Subgroup.subtype G) ≤ G := Subgroup.map_subtype_le P.1
+  have hP_le : (P : Subgroup G).map (Subgroup.subtype G) ≤ G := Subgroup.map_subtype_le P.toSubgroup
   have : Finite ↥((P : Subgroup G).map (Subgroup.subtype G)) :=
     Finite.of_injective (Subgroup.inclusion hP_le) (Subgroup.inclusion_injective hP_le)
   obtain ⟨α, hα⟩ := isPGroup_exists_common_fixedPoint p ((P : Subgroup G).map (Subgroup.subtype G))

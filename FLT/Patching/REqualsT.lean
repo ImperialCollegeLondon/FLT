@@ -86,7 +86,7 @@ omit [IsNoetherianRing Rₒₒ] in
 theorem ker_RtoT_le_nilradical : RingHom.ker RtoT ≤ nilradical R₀ := by
   have : Module.Finite Λ M₀ := by
     cases isEmpty_or_nonempty ι
-    · cases F.neBot.1 (Subsingleton.elim _ _)
+    · cases F.neBot.ne' (Subsingleton.elim _ _)
     have i := Nonempty.some (inferInstance : Nonempty ι)
     exact Module.Finite.equiv (sM i)
   have : Module.Finite R₀ M₀ := .of_restrictScalars_finite Λ _ _

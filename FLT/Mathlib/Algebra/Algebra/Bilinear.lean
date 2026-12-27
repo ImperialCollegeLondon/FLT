@@ -89,6 +89,16 @@ instance [Algebra R S] [CommSemiring A] [Algebra R A] [CommSemiring B] [Algebra 
     | add x y hx hy => simp_all
 
 open scoped TensorProduct.RightActions in
+/-- A version of the `IsBiscalar` instance for `ψ.baseChangeOfAlgebraMap` where `B` carries an
+arbitrary `A`-algebra structure whose algebra map agrees with `ψ`. -/
+theorem SemialgHom.isBiscalar_of_algebraMap_eq [Algebra R S] [CommSemiring A] [Algebra R A]
+    [CommSemiring B] [Algebra S B] [Algebra A B] (ψ : A →ₛₐ[algebraMap R S] B)
+    (h : ∀ a, algebraMap A B a = ψ a) :
+    IsBiscalar S A ψ.baseChangeOfAlgebraMap := by
+  obtain rfl : ‹Algebra A B› = ψ.toAlgebra := Algebra.algebra_ext _ _ h
+  infer_instance
+
+open scoped TensorProduct.RightActions in
 /-- If `ψ : A →ₛₐ[algebraMap R S] B` and if `B` is given the `A`-algebra induced by `ψ`, then
 the resulting base change map `S ⊗[R] A →ₐ[S] B` is scalar in both `S` and `A`.
 `baseChangeRightOfAlgebraMap ψ` is the induced `A`-algebra map `S ⊗[R] A →ₐ[A] B`. -/

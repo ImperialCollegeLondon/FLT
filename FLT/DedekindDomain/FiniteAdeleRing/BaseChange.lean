@@ -117,7 +117,7 @@ variable [ComapFiberwiseSMul A K L B]
 set_option backward.isDefEq.respectTransparency.types false in
 variable {A K L B} in
 theorem ComapFiberwiseSMul.map_smul' (x : 𝔸ᶠ[A, K]) (y : 𝔸ᶠ[B, L]) (v : HeightOneSpectrum A)
-    (w : v.Extension B) : (x • y) w.1 = x v • y w.1 :=
+    (w : v.Extension B) : (x • y) w.val = x v • y w.val :=
   ComapFiberwiseSMul.toFiberwiseSMul.map_smul x y v w
 
 variable {A K B} in
@@ -301,15 +301,15 @@ noncomputable def piAdicIntegerSubmodule (v : HeightOneSpectrum A) :
         (adicCompletion L w.val) :=
       IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
     let s := (adicCompletionIntegers L w.val).toSubmodule
-    letI : Algebra (v.adicCompletionIntegers K) (w.1.adicCompletionIntegers L).toSubring :=
-      inferInstanceAs (Algebra (adicCompletionIntegers K v) (adicCompletionIntegers L w.1))
+    letI : Algebra (v.adicCompletionIntegers K) (w.val.adicCompletionIntegers L).toSubring :=
+      inferInstanceAs (Algebra (adicCompletionIntegers K v) (adicCompletionIntegers L w.val))
     s.restrictScalars (adicCompletionIntegers K v)
 
 /-- An auxiliary 𝔸_K-module structure on restricted product over v of (product of w's dividing v
 of L_w wrt 𝓞_w). Only used in this file to compare L ⊗ 𝔸_K and 𝔸_L.
 -/
 noncomputable local instance : Module 𝔸ᶠ[A, K]
-    Πʳ (v : HeightOneSpectrum A), [(w : Extension B v) → adicCompletion L w.1,
+    Πʳ (v : HeightOneSpectrum A), [(w : Extension B v) → adicCompletion L w.val,
     ↑(piAdicIntegerSubmodule A K L B v)] :=
   RestrictedProduct.instModuleCoe_fLT
 

@@ -8,6 +8,7 @@ module
 public import FLT.AutomorphicForm.Stuff
 public import FLT.HaarMeasure.HaarChar.FiniteDimensional
 public import FLT.Mathlib.GroupTheory.DoubleCoset
+public import FLT.Mathlib.Topology.Instances.Matrix
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.MeasureTheory.Group.ModularCharacter
 public import Mathlib.Topology.Algebra.Group.CompactOpen
@@ -87,7 +88,7 @@ lemma Measure.conjAct_smul
     [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [μ.IsHaarMeasure]
     [μ.Regular] (g : ConjAct G) (s : Set G) :
     μ (g • s) = modularCharacter g.ofConjAct * μ s := by
-  rw [modularCharacter_eq_mulEquivHaarChar, ← smul_eq_mul, ← Measure.smul_apply,
+  rw [modularCharacter_eq_mulEquivHaarChar, ← smul_eq_mul, ← smul_apply,
     Measure.coe_nnreal_smul, mulEquivHaarChar_smul_eq_comap]
   convert! ((MulDistribMulAction.toContinuousMulEquiv
     g G).toMeasurableEquiv.comap_apply μ s).symm using 1
@@ -105,15 +106,15 @@ lemma relIndex_mul_measure {G : Type*}
       congr! 2 with x
       generalize x.out = x
       ext y
-      suffices x.1⁻¹ * y ∈ H → y ∈ H' by
+      suffices x.val⁻¹ * y ∈ H → y ∈ H' by
         simpa [Set.mem_smul_set_iff_inv_smul_mem, Subgroup.smul_def]
-      exact fun h ↦ (Subgroup.mul_mem_cancel_left _ (inv_mem x.2)).mp (hHH' h)
+      exact fun h ↦ (Subgroup.mul_mem_cancel_left _ (inv_mem x.property)).mp (hHH' h)
   rw [this, measure_iUnion]
   · simp [measure_smul, ENNReal.tsum_const, ENat.card_eq_coe_natCard]; rfl
   · intro a b hab
     refine Set.disjoint_iff.mpr ?_
     rintro _ ⟨⟨x, hx, rfl⟩, ⟨y, hy, e⟩⟩
-    have : a.out.1⁻¹ * b.out ∉ H := by
+    have : a.out.val⁻¹ * b.out ∉ H := by
       simpa [hab] using QuotientGroup.eq (s := H.subgroupOf H') (a := a.out) (b := b.out)
     refine this ?_
     convert mul_mem hx (inv_mem hy) using 1
@@ -210,9 +211,9 @@ lemma exists_bijOn_mk_image_mul_singleton_and_mk_image_mul_singleton_inv
   let e' : Fin n ≃ (QuotientGroup.mk '' (U * {g⁻¹}) : Set (G ⧸ U)) :=
     (Finite.equivFinOfCardEq (by exact relIndex_conjAct_inv_smul_self hOpen hCompact _)).symm.trans
       QuotientGroup.quotientConjActEquivImageMulSingleton
-  have (i : Fin n) : ∃ a : G, ↑a = (e i).1 ∧ ↑a⁻¹ = (e' i).1 := by
-    obtain ⟨x, hxU, hx⟩ := (e i).2
-    obtain ⟨y, hyU, hy⟩ := (e' i).2
+  have (i : Fin n) : ∃ a : G, ↑a = (e i).val ∧ ↑a⁻¹ = (e' i).val := by
+    obtain ⟨x, hxU, hx⟩ := (e i).property
+    obtain ⟨y, hyU, hy⟩ := (e' i).property
     exact ⟨x * g⁻¹ * y⁻¹, by simp_all [← hx, ← hy, QuotientGroup.eq, mul_assoc]⟩
   choose a ha₁ ha₂ using this
   have ha : Function.Injective a := fun i j h ↦ e.injective <| Subtype.ext <| by simp [← ha₁, h]
@@ -428,7 +429,7 @@ lemma Matrix.ringHaarChar_eq_of_field [Fintype n] [DecidableEq n] (x : (Matrix n
   rw [← map_pow]
   congr 1
   ext1
-  convert! Algebra.norm_eq_det x.1
+  convert! Algebra.norm_eq_det x.val
   dsimp
   rfl
 
@@ -448,7 +449,7 @@ lemma Measure.haarScalarFactor_map' {G G' : Type*}
   have := φ.symm.toHomeomorph.isOpenEmbedding.locallyCompactSpace
   obtain ⟨⟨f, f_cont⟩, hf⟩ := exists_continuous_nonneg_pos (1 : G')
   have int_f_ne_zero : ∫ (x : G'), f x ∂(map φ μ) ≠ 0 :=
-    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero hf.1 hf.2.1 hf.2.2)
+    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero hf.1 hf.2.1 hf.2.2)
   rw [← NNReal.coe_inj, haarScalarFactor_eq_integral_div_of_continuous_nonneg_pos _ _ hf,
     haarScalarFactor_eq_integral_div μ' μ (f_cont.comp φ.continuous),
     integral_map (by fun_prop) (by fun_prop),

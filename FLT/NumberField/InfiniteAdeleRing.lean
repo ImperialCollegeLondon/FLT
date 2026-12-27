@@ -44,9 +44,12 @@ This is to prevent diamonds when `K = K` which was observed to cause timeouts in
 a previous version of the repository. Instead, we add the `Algebra K∞ L∞` assumption explicitly
 where needed.
 
-This is in contrast to `FLT.NumberField.Completion.Infinite` where we do define such
-global instances `Algebra v.Completion wv.1.Completion`, but those are safe because
-`wv : v.Extension L` has a separate type to `w : InfinitePlace L` so no diamonds can arise.
+Similarly, following mathlib, the local algebras `Algebra v.Completion wv.1.Completion` (for
+`wv : v.Extension L`) are taken as assumptions together with `IsScalarTower K v.Completion _` and
+`ContinuousSMul v.Completion _`, which determine them uniquely
+(`AbsoluteValue.Completion.algebra_eq_of_liesOver`). Concrete instances, built from
+`AbsoluteValue.Completion.algebraOfLiesOver`, are provided as `scoped` instances in
+`FLT.NumberField.AdeleRing`.
 
 However, we still need to make sure that the abstract `K∞`-algebra structure on `L∞` agrees with
 the local structures which are already defined. This is provided by the compatibility typeclass
@@ -98,9 +101,18 @@ noncomputable instance [Algebra K∞ L∞] :
 
 /-! Show that `L_∞` has the `K_∞`-module topology. -/
 
-open scoped NumberField.LiesOver
+
 
 variable [NumberField K] [NumberField L]
+
+/-! We assume `v.Completion`-algebra structures on the completions of `L` at the places `wv`
+lying over each `v`, compatible with the `K`-algebra structures and continuous. Such structures
+are unique (`AbsoluteValue.Completion.algebra_eq_of_liesOver`) and exist
+(`AbsoluteValue.Completion.algebraOfLiesOver`). -/
+
+variable [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion]
 
 /-- The $K_{\infty}$-linear homeomorphism $K_{\infty}^{[L:K]} \cong L_{\infty}$. -/
 noncomputable def piEquiv [Algebra K∞ L∞]
@@ -120,19 +132,30 @@ instance instIsModuleTopology_fLT [Algebra K∞ L∞]
 
 -- First establish the map as an `L`-algebra isomorphism by lifting the established
 -- equivalences for infinite completions of `K` and the product over all `w` lying above `v`
+omit [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion] in
 open scoped Classical in
 /-- The $L$-algebra isomorphism $L\otimes_K K_{\infty} \cong L_{\infty}$. -/
 noncomputable def baseChangeAlgEquiv :
     L ⊗[K] K∞ ≃ₐ[L] L∞ :=
+  letI (v : InfinitePlace K) (wv : v.Extension L) : Algebra v.Completion wv.val.Completion :=
+    AbsoluteValue.Completion.algebraOfLiesOver v.val wv.val.val
   -- L ⊗ K_∞ ≃[K_∞] ∏ v, L ⊗ K_v
   Algebra.TensorProduct.piRight K L L Completion |>.trans
     -- lift the established equivalence L ⊗ K_v ≃[v.Completion] ∏ w ∣ v, L_w on fibers of comap
     (AlgEquiv.piCongrFiberwise
       (fun v : InfinitePlace K => (Completion.baseChangeEquiv L v).toAlgEquiv.symm)).symm
 
+omit [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion] in
 theorem baseChangeAlgEquiv_tmul (l : L) (x : K∞) :
     baseChangeAlgEquiv K L (l ⊗ₜ[K] x) = algebraMap _ _ l * baseChange K L x := rfl
 
+omit [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion] in
 open TensorProduct.AlgebraTensorModule in
 instance : Module.Free K∞ (L ⊗[K] K∞) := by
   --  L ⊗ K_∞ ≃ₗ[K_∞] K_∞ ⊗ L
@@ -156,9 +179,20 @@ instance [Algebra K∞ L∞]
     induction x using TensorProduct.inductionOn with
     | tmul l r =>
         funext w
-        simp [TensorProduct.smul_tmul', baseChangeAlgEquiv_tmul,
-          Pi.FiberwiseSMul.map_smul _ _ Completion (σ := w.toExtension K), RingHom.smul_toAlgebra,
-          Completion.comapHom]
+        have : w.val.LiesOver (w.comap (algebraMap K L)).val :=
+          ⟨by simp [AbsoluteValue.under_def, InfinitePlace.comap]⟩
+        -- specialise the instance families to `w`, which is not syntactically of the form `wv.val`
+        let := ‹∀ (v : InfinitePlace K) (wv : v.Extension L),
+          Algebra v.Completion wv.val.Completion›
+          _ (w.toExtension K)
+        have := ‹∀ (v : InfinitePlace K) (wv : v.Extension L),
+          IsScalarTower K v.Completion wv.val.Completion› _ (w.toExtension K)
+        have := ‹∀ (v : InfinitePlace K) (wv : v.Extension L),
+          ContinuousSMul v.Completion wv.val.Completion› _ (w.toExtension K)
+        erw [Pi.FiberwiseSMul.map_smul (fun a : InfinitePlace L => a.comap (algebraMap K L))
+          Completion Completion a _ _ (w.toExtension K)]
+        simp [baseChangeAlgEquiv_tmul, Algebra.smul_def,
+          AbsoluteValue.Completion.algebraMap_apply_of_liesOver _ w.val, Completion.comapHom]
         ring
     | add x y _ _ => simp_all
 

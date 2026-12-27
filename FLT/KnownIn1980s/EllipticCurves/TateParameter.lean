@@ -290,7 +290,8 @@ theorem valuation_evalInt_eq (q : k) (hq0 : q ≠ 0) (hq : valuation k q < 1)
     · exact absurd hm (by omega)
   have hr : valuation k (evalInt q (F - PowerSeries.X)) < valuation k q :=
     lt_of_le_of_lt (valuation_evalInt_le_pow q hq hlow)
-      (pow_lt_self_of_lt_one₀ (zero_lt_iff.mpr ((valuation k).ne_zero_iff.mpr hq0)) hq one_lt_two)
+      (pow_lt_self_of_lt_one₀
+        (pos_iff_ne_zero.mpr ((valuation k).ne_zero_iff.mpr hq0)) hq one_lt_two)
   rw [hsplit, (valuation k).map_add_eq_of_lt_left hr]
 
 /-! #### Multiplicativity, via mathlib's topological evaluation
@@ -342,7 +343,7 @@ theorem evalInt_mul (q : k) (hq : valuation k q < 1) (F G : ℤ⟦X⟧) :
     rw [PowerSeries.coe_eval₂Hom hφ ha]
     refine HasSum.tsum_eq ?_
     simpa [Function.comp_def] using (PowerSeries.hasSum_eval₂ hφ ha H).map
-      (Subring.subtype 𝒪[k]).toAddMonoidHom continuous_subtype_val
+      (Subring.subtype 𝒪[k]).toAddMonoidHom continuous_subtypeVal
   simp only [key, map_mul]
   push_cast
   ring

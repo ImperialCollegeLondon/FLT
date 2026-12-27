@@ -175,10 +175,10 @@ lemma scalar_eq_one_in_PGL (g : GL (Fin 2) (K p)) (c : K p)
       apply Submodule.eq_top_of_finrank_eq
       rw [finrank_span_eq_card (by
         rw [linearIndependent_fin2]
-        refine ⟨y.rep_nonzero, fun a ha ↦ hxy ?_⟩
+        refine ⟨y.rep_ne_zero, fun a ha ↦ hxy ?_⟩
         change a • y.rep = x.rep at ha
         rw [← Projectivization.mk_rep x, ← Projectivization.mk_rep y, Projectivization.mk_eq_mk_iff]
-        exact ⟨Units.mk0 a (fun ha0 ↦ x.rep_nonzero (by rw [ha0, zero_smul] at ha; exact ha.symm)),
+        exact ⟨Units.mk0 a (fun ha0 ↦ x.rep_ne_zero (by rw [ha0, zero_smul] at ha; exact ha.symm)),
             ha⟩
       ), Module.finrank_pi]
 
@@ -254,11 +254,11 @@ lemma exists_unique_normalizedLift (g : PGLOf (K p)) (y : ProjectiveLine p)
   obtain ⟨g₀, hg₀⟩ := QuotientGroup.mk_surjective g
 
   obtain ⟨d, hd_ne_zero, hd⟩ : ∃ d : K p, d ≠ 0 ∧ g₀.val.mulVec y.rep = d • y.rep := by
-    have h_fix : (QuotientGroup.mk g₀ : PGLOf (K p)) • Projectivization.mk (K p) y.rep y.rep_nonzero =
-        Projectivization.mk (K p) y.rep y.rep_nonzero := by
+    have h_fix : (QuotientGroup.mk g₀ : PGLOf (K p)) • Projectivization.mk (K p) y.rep y.rep_ne_zero =
+        Projectivization.mk (K p) y.rep y.rep_ne_zero := by
       rw [Projectivization.mk_rep y, hg₀, hgy]
     change Projectivization.mk (K p)
-        (g₀.val.mulVec y.rep) _ = Projectivization.mk (K p) y.rep y.rep_nonzero at h_fix
+        (g₀.val.mulVec y.rep) _ = Projectivization.mk (K p) y.rep y.rep_ne_zero at h_fix
     rw [Projectivization.mk_eq_mk_iff] at h_fix
     obtain ⟨c, hc⟩ := h_fix
     exact ⟨(c : K p), c.ne_zero, hc.symm⟩
@@ -319,7 +319,7 @@ lemma exists_unique_normalizedLift (g : PGLOf (K p)) (y : ProjectiveLine p)
 
     · exact (sub_eq_zero.mp hc_eq).symm
 
-    · exact absurd hy y.rep_nonzero
+    · exact absurd hy y.rep_ne_zero
   apply Units.ext
   calc g''.val = c • g'.val := h_g''_val
   _ = (1 : K p) • g'.val := by rw [hc1]
@@ -337,7 +337,7 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
           (QuotientGroup.mk g'' : PGLOf (K p)) = (g : PGLOf (K p)) → g''.val.mulVec y.rep = y.rep → g'' = g' :=
             by
     intro g
-    obtain ⟨g', ⟨h1, h2⟩, h3⟩ := exists_unique_normalizedLift p (g : PGLOf (K p)) y g.2.2
+    obtain ⟨g', ⟨h1, h2⟩, h3⟩ := exists_unique_normalizedLift p (g : PGLOf (K p)) y g.property.2
     exact ⟨g', h1, h2, fun g'' h1' h2' ↦ h3 g'' ⟨h1', h2'⟩⟩
   choose f hf_mk hf_y hf_uniq using h_norm
 
@@ -345,11 +345,11 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
       c ≠ 0 ∧ (f g).val.mulVec x.rep = c • x.rep := by
     intro g
 
-    have h_fix : (QuotientGroup.mk (f g) : PGLOf (K p)) • Projectivization.mk (K p) x.rep x.rep_nonzero =
-        Projectivization.mk (K p) x.rep x.rep_nonzero := by
-      rw [Projectivization.mk_rep x, hf_mk, g.2.1]
+    have h_fix : (QuotientGroup.mk (f g) : PGLOf (K p)) • Projectivization.mk (K p) x.rep x.rep_ne_zero =
+        Projectivization.mk (K p) x.rep x.rep_ne_zero := by
+      rw [Projectivization.mk_rep x, hf_mk, g.property.1]
     change Projectivization.mk (K p)
-        ((f g).val.mulVec x.rep) _ = Projectivization.mk (K p) x.rep x.rep_nonzero at h_fix
+        ((f g).val.mulVec x.rep) _ = Projectivization.mk (K p) x.rep x.rep_ne_zero at h_fix
     rw [Projectivization.mk_eq_mk_iff] at h_fix
     obtain ⟨c, hc⟩ := h_fix
     exact ⟨c, c.ne_zero, hc.symm⟩
@@ -372,7 +372,7 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
     have h : (c (g₁ * g₂) - c g₁ * c g₂) • x.rep = 0 := by
       rw [sub_smul, sub_eq_zero, ← hc_x, hf_mul, Units.val_mul, ← Matrix.mulVec_mulVec,
       hc_x, Matrix.mulVec_smul, hc_x, ← mul_smul, mul_comm]
-    exact sub_eq_zero.mp (Or.resolve_right (smul_eq_zero.mp h) x.rep_nonzero)
+    exact sub_eq_zero.mp (Or.resolve_right (smul_eq_zero.mp h) x.rep_ne_zero)
 
   have hf_one : f 1 = 1 := by
     symm
@@ -388,7 +388,7 @@ lemma pairStabilizer_isCyclic (G : Subgroup (PGLOf (K p))) [Fintype G]
     have h : (1 - c 1) • x.rep = 0 := by
       rw [sub_smul, one_smul]
       exact sub_eq_zero.mpr hx_one
-    exact Eq.symm (sub_eq_zero.mp (Or.resolve_right (smul_eq_zero.mp h) x.rep_nonzero))
+    exact Eq.symm (sub_eq_zero.mp (Or.resolve_right (smul_eq_zero.mp h) x.rep_ne_zero))
   let hom : pairStabilizer p G x y →* K p := { toFun := c, map_one' := h_c_one, map_mul' := hc_mul }
 
   have hom_inj : Function.Injective hom := by
@@ -444,7 +444,7 @@ lemma normalizer_permutes_pair (G : Subgroup (PGLOf (K p))) [Fintype G]
 
   have h_fix_set : fixedPoints p (g : G).val = {x, y} :=
     fixedPoints_determined p G hG_tame (g : G).val (g : G).property
-      (fun h ↦ hg_ne (Subtype.ext (Subtype.ext h))) x y hxy g.2.1 g.2.2
+      (fun h ↦ hg_ne (Subtype.ext (Subtype.ext h))) x y hxy g.property.1 g.property.2
   have hn_mem := (Subgroup.mem_normalizer_iff.mp n.property (g : G)).mp g.property
 
   have h_prop {z : ProjectiveLine p} (hz : (((n : G) * (g : G) * (n : G)⁻¹ : G) : PGLOf (K p)) • z = z) :

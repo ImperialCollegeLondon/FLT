@@ -583,11 +583,11 @@ lemma left_ideal_princ (I : Submodule 𝓞 𝓞) : ∃ a : 𝓞, I = Submodule.s
   · intro i hi
     rw [Submodule.mem_span_singleton]
     simp only [ne_eq]
-    obtain ⟨q, r, hqr⟩ := quot_rem i a a.2.2
+    obtain ⟨q, r, hqr⟩ := quot_rem i a a.property.2
     rw [ha] at hqr
     have hrI : r ∈ I := by
       rw [show r = i - q • a by apply eq_sub_of_add_eq; rw [add_comm]; exact hqr.1.symm ]
-      apply I.sub_mem hi (I.smul_mem _ a.2.1)
+      apply I.sub_mem hi (I.smul_mem _ a.property.1)
     have hr : r = 0 := by
       by_contra hr
       lift r to S using ⟨hrI, hr⟩
@@ -595,6 +595,6 @@ lemma left_ideal_princ (I : Submodule 𝓞 𝓞) : ∃ a : 𝓞, I = Submodule.s
     rw [hr, add_zero] at hqr
     refine ⟨q, hqr.1.symm⟩
   · rw [Submodule.span_singleton_le_iff_mem]
-    exact a.2.1
+    exact a.property.1
 
 end Hurwitz

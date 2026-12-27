@@ -6,6 +6,7 @@ Authors: Kevin Buzzard
 module
 
 public import FLT.Mathlib.LinearAlgebra.TensorProduct.FiniteFree
+public import FLT.Mathlib.Topology.Constructions
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!

@@ -178,7 +178,7 @@ lemma e_neg (w : ℂ) : e (-w) = (e w)⁻¹ := by
   ring_nf
 
 lemma e_intMul (n : ℤ) (w : ℂ) : e (n * w) = e w ^ n := by
-  simp only [e, ← Complex.exp_int_mul]
+  simp only [e, ← Complex.exp_intCast_mul]
   ring_nf
 
 lemma e_sub_intCast_mul (z τ : ℂ) (n : ℤ) : e (z - n * τ) = e τ ^ (-n) * e z := by
@@ -1172,8 +1172,8 @@ private lemma hasSum_divisor_collect (g : ℕ → ℂ) {x : ℂ} {S : ℂ}
   apply ((sigmaAntidiagonalEquivProd.hasSum_iff).mpr hT).sigma
   intro N
   have h2 := hasSum_fintype (fun c : ((N : ℕ).divisorsAntidiagonal) ↦
-    (g c.1.2 * x ^ (c.1.1 * c.1.2) : ℂ))
-  have hval : (∑ c : ((N : ℕ).divisorsAntidiagonal), (g c.1.2 * x ^ (c.1.1 * c.1.2) : ℂ))
+    (g c.val.2 * x ^ (c.val.1 * c.val.2) : ℂ))
+  have hval : (∑ c : ((N : ℕ).divisorsAntidiagonal), (g c.val.2 * x ^ (c.val.1 * c.val.2) : ℂ))
       = (∑ d ∈ (N : ℕ).divisors, g d) * x ^ (N : ℕ) := by
     rw [Finset.univ_eq_attach,
       Finset.sum_attach ((N : ℕ).divisorsAntidiagonal)

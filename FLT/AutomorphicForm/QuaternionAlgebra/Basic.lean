@@ -418,7 +418,7 @@ def χA : ℒ.UA →* R :=
     (Subgroup.prodToSupOfRight_surjective _ _ _)
     ⟨ℒ.χ.coprod 1, by
       rintro ⟨x, ⟨_, y, rfl⟩⟩ hx
-      replace hx : x.1 * y.map (algebraMap _ _).toMonoidHom = 1 := by
+      replace hx : x.val * y.map (algebraMap _ _).toMonoidHom = 1 := by
         simpa [Subtype.ext_iff] using hx
       simp only [MonoidHom.mem_ker, MonoidHom.coprod_apply, MonoidHom.one_apply, mul_one]
       refine ℒ.range_unitsMap_le_ker_χ ⟨y⁻¹, ?_⟩
@@ -578,11 +578,11 @@ def mkForm
 
 @[simp]
 lemma form_mul_coe (ℒ : LevelStruct F R) (f : ℒ.form D M) (x : GL₂(𝔸ᶠ[F])) (u : ℒ.U) :
-    f.1 (x * u) = ℒ.χ u • f.1 x := congr($(f.2 u) x)
+    f.val (x * u) = ℒ.χ u • f.val x := congr($(f.property u) x)
 
 @[simp]
 lemma form_mul_coe' (ℒ : LevelStruct F R) (f : ℒ.form D M) (x : GL₂(𝔸ᶠ[F])) (u : ℒ.UA) :
-    f.1 (x * u) = ℒ.χA u • f.1 x := by
+    f.val (x * u) = ℒ.χA u • f.val x := by
   obtain ⟨⟨u, _, ⟨z, rfl⟩⟩, rfl⟩ := Subgroup.prodToSupOfRight_surjective _ _
     ((range_unitsMap_finiteAdeleRing_le_center ..).trans (Subgroup.center_le_centralizer _)) u
   simp [χA, ← mul_assoc]
@@ -601,7 +601,7 @@ lemma coe_smul
     {F D R M S : Type*} [Field F] [NumberField F] [Ring D] [Algebra F D]
     [WithRigidification F D] [CommRing R] [AddCommGroup M] [Module R M] [Semiring S]
     [Module S M] [SMulCommClass R S M] (ℒ : LevelStruct F R) (s : S) (f : ℒ.form D M) :
-    (s • f).1 = s • f.1 := rfl
+    (s • f).val = s • f.val := rfl
 
 instance {F D R M S T : Type*} [Field F] [NumberField F] [Ring D] [Algebra F D]
     [WithRigidification F D] [CommRing R] [AddCommGroup M] [Module R M] [Semiring S]
@@ -673,7 +673,7 @@ instance : SMul GL₂(𝔸ᶠ[F]) (LevelStruct F R) where
     isOpen_ker := by
       rw [← MonoidHom.comap_ker]
       refine ℒ.isOpen_ker.preimage (continuous_induced_rng.mpr ?_)
-      convert show Continuous fun x : ↑(toConjAct g • ℒ.U) ↦ (toConjAct g)⁻¹ • x.1 by fun_prop
+      convert show Continuous fun x : ↑(toConjAct g • ℒ.U) ↦ (toConjAct g)⁻¹ • x.val by fun_prop
       simp }
 
 @[simp]
@@ -684,7 +684,7 @@ lemma smul_χ (g : GL₂(𝔸ᶠ[F])) (ℒ : LevelStruct F R) :
 
 @[simp]
 lemma smul_χ_apply (g : GL₂(𝔸ᶠ[F])) (ℒ : LevelStruct F R) (a) :
-    (g • ℒ).χ a = ℒ.χ ⟨ConjAct.toConjAct g⁻¹ • a, ((Subgroup.equivSMul _ _).symm a).2⟩ := rfl
+    (g • ℒ).χ a = ℒ.χ ⟨ConjAct.toConjAct g⁻¹ • a, ((Subgroup.equivSMul _ _).symm a).property⟩ := rfl
 
 open scoped Pointwise in
 instance : MulAction GL₂(𝔸ᶠ[F]) (LevelStruct F R) where
@@ -751,7 +751,7 @@ def formEquivOfSection (S : Type*) [Semiring S] [Module S M] [SMulCommClass R S 
     (u : GL₂(𝔸ᶠ[F]) → ℒ.UA)
     (H : ∀ g : GL₂(𝔸ᶠ[F]), σ (DoubleCoset.mk 𝓓ˣ ℒ.UA g) = ιD (δ g) * g * u g) :
     ℒ.form D M ≃ₗ[S] ((Dˣ＼GL₂(𝔸 F)／ℒ.UA) → M) where
-  toFun f x := f.1 (σ x)
+  toFun f x := f.val (σ x)
   map_add' f g := by ext x; simp [-MonoidHom.coe_range]
   map_smul' r f := by ext x; simp [-MonoidHom.coe_range]
   invFun f :=
@@ -771,13 +771,13 @@ def formEquivOfSection (S : Type*) [Semiring S] [Module S M] [SMulCommClass R S 
       rw [← H]
       simp only [← mul_assoc, Subgroup.coe_mul, InvMemClass.coe_inv, mul_inv_cancel_right, ← H]
       congr 1
-      exact (DoubleCoset.eq ..).mpr ⟨1, by simp, a, a.2, by simp⟩
+      exact (DoubleCoset.eq ..).mpr ⟨1, by simp, a, a.property, by simp⟩
     · congr 1
-      exact .symm <| (DoubleCoset.eq ..).mpr ⟨1, by simp, a, a.2, by simp⟩)
+      exact .symm <| (DoubleCoset.eq ..).mpr ⟨1, by simp, a, a.property, by simp⟩)
   left_inv f := by
     ext v
-    trans ℒ.χA (u v)⁻¹ • ℒ.χA (u v) • f.1 v
-    · have := ℒ.apply_mul_eq_χA_smul _ f.2
+    trans ℒ.χA (u v)⁻¹ • ℒ.χA (u v) • f.val v
+    · have := ℒ.apply_mul_eq_χA_smul _ f.property
       simp_all [mul_assoc]
     · rw [← mul_smul, ← map_mul, inv_mul_cancel]; simp
   right_inv f := by
@@ -799,9 +799,9 @@ def formEquiv (S : Type*) [Semiring S] [Module S M] [SMulCommClass R S M]
     [ℒ.IsSufficientlySmall D] :
     ℒ.form D M ≃ₗ[S] ((Dˣ＼GL₂(𝔸 F)／ℒ.UA) → M) :=
   formEquivOfSection _ _
-    DoubleCoset.σ (fun x ↦ (DoubleCoset.σLeft 𝓓ˣ ℒ.UA x).2.choose⁻¹)
+    DoubleCoset.σ (fun x ↦ (DoubleCoset.σLeft 𝓓ˣ ℒ.UA x).property.choose⁻¹)
       (Inv.inv ∘ DoubleCoset.σRight 𝓓ˣ ℒ.UA) fun x ↦ by
-    rw [map_inv, (DoubleCoset.σLeft 𝓓ˣ ℒ.UA x).2.choose_spec]
+    rw [map_inv, (DoubleCoset.σLeft 𝓓ˣ ℒ.UA x).property.choose_spec]
     simp_rw [mul_assoc, eq_inv_mul_iff_mul_eq]
     simp [eq_mul_inv_iff_mul_eq, DoubleCoset.σ_spec]
 
@@ -824,7 +824,7 @@ def _root_.TotallyDefiniteQuaternionAlgebra.WeightTwoAutomorphicForm.levelStruct
 variable (R) in
 lemma _root_.TotallyDefiniteQuaternionAlgebra.WeightTwoAutomorphicForm.mem_form
     (f : WeightTwoAutomorphicForm F D M) : f ∈ (f.levelStruct R).form D M :=
-  fun a ↦ a.2.1.trans (one_smul _ _).symm
+  fun a ↦ a.property.1.trans (one_smul _ _).symm
 
 instance (f : WeightTwoAutomorphicForm F D M) : (f.levelStruct R).IsSufficientlySmall D where
   coprime_ΔIndex g := by erw [levelStruct_χ, orderOf_one]; simp
@@ -857,7 +857,7 @@ variable (D) in
 def formMap {S N : Type*} [CommRing S] [Algebra R S] [Module S M] [IsScalarTower R S M]
     [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N] (φ : M →ₗ[S] N) :
     ℒ.form D M →ₗ[S] ℒ.form D N where
-  toFun f := ⟨mapₗ φ f.1, fun u ↦ by ext; simp [Subgroup.smul_def]⟩
+  toFun f := ⟨mapₗ φ f.val, fun u ↦ by ext; simp [Subgroup.smul_def]⟩
   map_add' _ _ := by ext; simp
   map_smul' _ _ := by ext; simp
 
@@ -904,7 +904,7 @@ lemma formTensor_tmul_apply [ℒ.IsSufficientlySmall D] [ℒ.IsFinite D]
     [AddCommGroup N] [Module R N] [CommRing S] [Module S M] [Module S N] [Algebra S T]
     [Algebra R S] [IsScalarTower R S N] [IsScalarTower R S M] [IsScalarTower S T M]
     (x : M) (f : ℒ.form D N) (g) :
-    (ℒ.formTensor D M S T N (x ⊗ₜ f)).1 g = x ⊗ₜ f.1 g := rfl
+    (ℒ.formTensor D M S T N (x ⊗ₜ f)).val g = x ⊗ₜ f.val g := rfl
 
 variable (D M) in
 /-- If `U` is sufficiently small, then `M ⊗ S(U, R) = S(U, M)`. -/
@@ -922,7 +922,7 @@ lemma formTensorScalar_tmul [ℒ.IsSufficientlySmall D] [ℒ.IsFinite D]
 lemma formTensorScalar_tmul_apply [ℒ.IsSufficientlySmall D] [ℒ.IsFinite D]
     (S : Type*) [CommRing S] [Algebra R S] [Module S M] [IsScalarTower R S M]
     (x : M) (f : ℒ.form D R) (g) :
-    (ℒ.formTensorScalar D M S (x ⊗ₜ f)).1 g = f.1 g • x := rfl
+    (ℒ.formTensorScalar D M S (x ⊗ₜ f)).val g = f.val g • x := rfl
 
 end TensorProduct
 
@@ -944,7 +944,7 @@ def restrict (ℒ : LevelStruct F R) (U : Subgroup GL₂(𝔸ᶠ[F]))
   χ := ℒ.χ.comp (Subgroup.inclusion hU')
   range_unitsMap_le_ker_χ x hx := ℒ.range_unitsMap_le_ker_χ (x := Subgroup.inclusion hU' x) hx
   isOpen_ker := Subgroup.isOpen_mono (H₁ := ℒ.χ.ker.comap (Subgroup.inclusion hU'))
-    le_rfl (ℒ.isOpen_ker.preimage (by exact continuous_induced_rng.mpr continuous_subtype_val))
+    le_rfl (ℒ.isOpen_ker.preimage (by exact continuous_induced_rng.mpr continuous_subtypeVal))
 
 lemma restrict_le (ℒ : LevelStruct F R) (U : Subgroup GL₂(𝔸ᶠ[F]))
     (hU : IsOpen (X := GL₂(𝔸ᶠ[F])) U) (hU' : U ≤ ℒ.U) : ℒ.restrict U hU hU' ≤ ℒ :=
@@ -992,7 +992,7 @@ lemma map_mono {S : Type*} [CommRing S] (f : R →+* S) :
 
 @[gcongr]
 lemma form_anti : Antitone (form (F := F) (D := D) (R := R) M) :=
-  fun _ _ h _ hf x ↦ h.2 ▸ hf ⟨x.1, h.1 x.2⟩
+  fun _ _ h _ hf x ↦ h.2 ▸ hf ⟨x.val, h.1 x.property⟩
 
 lemma inf_U_le (ℒ ℒ' : LevelStruct F R) : (ℒ ⊓ ℒ').U ≤ ℒ.U ⊓ ℒ'.U :=
   le_inf (U_mono inf_le_left) (U_mono inf_le_right)
@@ -1018,7 +1018,7 @@ lemma orderOf_χ_dvd (ℒ ℒ' : LevelStruct F R) (h : ℒ ≤ ℒ') :
     orderOf ℒ.χ ∣ orderOf ℒ'.χ := by
   refine orderOf_dvd_iff_pow_eq_one.mpr (MonoidHom.ext fun x ↦ ?_)
   simpa [h.2, -pow_orderOf_eq_one] using!
-    congr($(pow_orderOf_eq_one ℒ'.χ) ⟨x.1, h.1 x.2⟩)
+    congr($(pow_orderOf_eq_one ℒ'.χ) ⟨x.val, h.1 x.property⟩)
 
 lemma IsSufficientlySmall.of_le (ℒ ℒ' : LevelStruct F R) (H : ℒ ≤ ℒ')
     [ℒ'.IsSufficientlySmall D] : ℒ.IsSufficientlySmall D where
@@ -1083,7 +1083,7 @@ lemma Subgroup.isFiniteRelIndex_inf_inf
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨a, rfl⟩ := Subgroup.prodToSupOfRight_surjective _ _ hK a
     refine ⟨a.1, ?_⟩
-    simpa [f, QuotientGroup.eq] using le_sup_right (b := K) a.2.2
+    simpa [f, QuotientGroup.eq] using le_sup_right (b := K) a.2.property
   rw [Subgroup.isFiniteRelIndex_iff_finiteIndex, Subgroup.finiteIndex_iff_finite_quotient]
   exact .of_surjective _ hf
 
@@ -1107,16 +1107,17 @@ instance {ℒ ℒ' : LevelStruct F R} [ℒ.Normal ℒ'] : DistribMulAction ℒ'.
   smul u m := ⟨u • m, by
     intro v
     ext x
-    have H₁ := congr($(m.2 ⟨_, ((inv_mem (le_normalizer ℒ ℒ' u.2)) _).mp v.2⟩) (x * u))
-    have H₂ : ℒ'.χ ⟨(↑u)⁻¹ * ↑v * ↑u, mul_mem (mul_mem (inv_mem u.2)
-      (Normal.le.1 v.2)) u.2⟩ = ℒ'.χ (Subgroup.inclusion Normal.le.1 v) := by
+    have H₁ := congr($(m.property
+      ⟨_, ((inv_mem (le_normalizer ℒ ℒ' u.property)) _).mp v.property⟩) (x * u))
+    have H₂ : ℒ'.χ ⟨(↑u)⁻¹ * ↑v * ↑u, mul_mem (mul_mem (inv_mem u.property)
+      (Normal.le.1 v.property)) u.property⟩ = ℒ'.χ (Subgroup.inclusion Normal.le.1 v) := by
       change ℒ'.χ (u⁻¹ * (Subgroup.inclusion Normal.le.1 v) * u) = _
       simp_rw [map_mul, mul_right_comm _ _ (ℒ'.χ u), ← map_mul, inv_mul_cancel, one_mul]
     simp_all [Subgroup.smul_def, mul_assoc, (Normal.le (self := ‹_›)).2]⟩
-  mul_smul x y m := Subtype.ext (mul_smul x y m.1)
-  one_smul m := Subtype.ext (one_smul _ m.1)
+  mul_smul x y m := Subtype.ext (mul_smul x y m.val)
+  one_smul m := Subtype.ext (one_smul _ m.val)
   smul_zero x := Subtype.ext (smul_zero x)
-  smul_add x m n := Subtype.ext (smul_add x m.1 n.1)
+  smul_add x m n := Subtype.ext (smul_add x m.val n.val)
 
 end LevelStruct
 
@@ -1197,7 +1198,7 @@ def toStruct : LevelStruct F R where
       MonoidHom.codRestrict_apply, Subgroup.coe_subtype]
     refine continuous_finsetProd _ fun v hv ↦ (this v hv).comp ?_
     exact continuous_induced_rng.mpr
-      ((GL2.continuous_toAdicCompletion _).comp continuous_subtype_val)
+      ((GL2.continuous_toAdicCompletion _).comp continuous_subtypeVal)
 
 open scoped Classical in
 /-- The inclusion of the local open subgroup into the global one. -/

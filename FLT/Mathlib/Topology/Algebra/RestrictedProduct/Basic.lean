@@ -88,7 +88,7 @@ def RestrictedProduct.inclusionLinearMap
   (Filter.Eventually.of_forall <| fun _ _ ↦ id)
 
 lemma inclusionLinearMap_apply {𝓕 𝓖 : Filter ι} (h : 𝓕 ≤ 𝓖) (x : Πʳ i, [R i, C i]_[𝓖]) :
-  inclusionLinearMap A R C h x = ⟨x.1, x.2.filter_mono h⟩ := rfl
+  inclusionLinearMap A R C h x = ⟨x.val, x.property.filter_mono h⟩ := rfl
 
 end modules
 
@@ -194,7 +194,7 @@ lemma mem_coset_and_mulSupport_subset_of_isProductAt
 indices for which `u ∉ A i`. -/
 noncomputable
 def indexSupport (u : Πʳ i, [G i, A i]) : Finset ι :=
-  Set.Finite.toFinset (s := {x | u x ∉ A x}) (by simpa using! u.2)
+  Set.Finite.toFinset (s := {x | u x ∉ A x}) (by simpa using! u.property)
 
 @[simp]
 theorem mem_indexSupport_iff {u : Πʳ i, [G i, A i]} {i : ι} :
@@ -221,7 +221,7 @@ lemma exists_update (x : Πʳ i, [G i, C i]_[ℱ]) (i : ι) (a : G i)
     (h : {i}ᶜ ∈ ℱ) : ∃ y : Πʳ i, [G i, C i]_[ℱ], y i = a ∧ ∀ j ≠ i, y j = x j := by
   classical
   exact ⟨⟨fun j ↦ if hj : j = i then hj ▸ a else x j, by
-    filter_upwards [h, x.2] with j (hj : j ≠ i)
+    filter_upwards [h, x.property] with j (hj : j ≠ i)
     aesop⟩, by
     aesop⟩
 

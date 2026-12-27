@@ -33,7 +33,7 @@ def ContinuousLinearEquiv.piScalarPiCongrFiberwise {α : Type*} {β : Type*} {R 
     [(b : β) → AddCommMonoid (γ₂ b)] [(b : β) → (a : { a : α // f a = b }) → Module (R b) (γ₁ a)]
     [(b : β) → Module (R b) (γ₂ b)] [Module ((b : β) → R b) ((a : α) → γ₁ a)]
     [Pi.FiberwiseSMul f R γ₁]
-    (e : (b : β) → ((σ : { a : α // f a = b }) → γ₁ σ.1) ≃L[R b] γ₂ b) :
+    (e : (b : β) → ((σ : { a : α // f a = b }) → γ₁ σ.val) ≃L[R b] γ₂ b) :
     ((a : α) → γ₁ a) ≃L[∀ b, R b] ((b : β) → γ₂ b) where
   __ := LinearEquiv.piScalarPiCongrFiberwise fun b => (e b).toLinearEquiv
   continuous_invFun := by

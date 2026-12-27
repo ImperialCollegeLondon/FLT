@@ -175,7 +175,8 @@ def FramedGaloisRep.GL : FramedGaloisRep K A n ≃ (Γ K →ₜ* GL n A) :=
 
 omit [NumberField K] in
 @[simp]
-lemma FramedGaloisRep.GL_apply (ρ : FramedGaloisRep K A n) (σ) : (ρ.GL σ).1 = (ρ σ).toMatrix' := rfl
+lemma FramedGaloisRep.GL_apply (ρ : FramedGaloisRep K A n) (σ) :
+    (ρ.GL σ).val = (ρ σ).toMatrix' := rfl
 
 /-- Make an `A`-linear framed galois reps from a continuous hom into `GLₙ(A)`. -/
 noncomputable

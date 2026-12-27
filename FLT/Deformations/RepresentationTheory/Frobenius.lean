@@ -92,7 +92,7 @@ lemma exists_of_isInvariant_of_profinite
 
 variable (S G) in
 lemma exists_primesOver_isConj_of_profinite (P : Ideal R) [Finite (R ⧸ P)] [P.IsPrime] :
-    ∃ σ : Ideal.primesOver P S → G, (∀ Q, IsArithFrobAt R (σ Q) Q.1) ∧
+    ∃ σ : Ideal.primesOver P S → G, (∀ Q, IsArithFrobAt R (σ Q) Q.val) ∧
       (∀ Q₁ Q₂, IsConj (σ Q₁) (σ Q₂)) := by
   let : TopologicalSpace S := ⊥
   let : DiscreteTopology S := ⟨rfl⟩
@@ -100,8 +100,9 @@ lemma exists_primesOver_isConj_of_profinite (P : Ideal R) [Finite (R ⧸ P)] [P.
   have : Algebra.IsIntegral R S := Algebra.IsInvariant.isIntegral_of_profinite (G := G)
   obtain hs | ⟨Q, hQ, hQ₂⟩ := Set.eq_empty_or_nonempty (Ideal.primesOver P S)
   · simp [hs]
-  have (Q' : Ideal.primesOver P S) : ∃ σ : G, Q'.1 = σ • Q :=
-    Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite _ _ (hQ₂.over.symm.trans Q'.2.2.over)
+  have (Q' : Ideal.primesOver P S) : ∃ σ : G, Q'.val = σ • Q :=
+    Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite _ _
+      (hQ₂.over.symm.trans Q'.property.2.over)
   choose τ hτ using this
   have : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) Q
     (by rwa [← hQ₂.over])

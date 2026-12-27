@@ -32,25 +32,25 @@ namespace Valued.WithZeroMulInt
 
 variable {K : Type*} [Field K] [hv : Valued K ℤᵐ⁰]
 
-theorem irreducible_valuation_lt_one {ϖ : 𝒪[K]} (h : Irreducible ϖ) : v ϖ.1 < 1 := by
+theorem irreducible_valuation_lt_one {ϖ : 𝒪[K]} (h : Irreducible ϖ) : v ϖ.val < 1 := by
   have := mt (Valuation.integer.integers _).isUnit_iff_valuation_eq_one.2 h.not_isUnit
-  exact lt_of_le_of_ne (Valuation.mem_integer_iff _ _ |>.1 ϖ.2) this
+  exact lt_of_le_of_ne (Valuation.mem_integer_iff _ _ |>.1 ϖ.property) this
 
 theorem irreducible_valuation_le_ofAdd_neg_one {ϖ : 𝒪[K]} (h : Irreducible ϖ) :
-    v ϖ.1 ≤ ofAdd (-1 : ℤ) := by
-  let := (lt_ofAdd_iff (show v ϖ.1 ≠ 0 by simp [h.ne_zero])).1 (irreducible_valuation_lt_one h)
-  rw [le_ofAdd_iff (show v ϖ.1 ≠ 0 by simp [h.ne_zero])]
+    v ϖ.val ≤ ofAdd (-1 : ℤ) := by
+  let := (lt_ofAdd_iff (show v ϖ.val ≠ 0 by simp [h.ne_zero])).1 (irreducible_valuation_lt_one h)
+  rw [le_ofAdd_iff (show v ϖ.val ≠ 0 by simp [h.ne_zero])]
   omega
 
 theorem mem_maximalIdeal_pow_valuation [IsDiscreteValuationRing 𝒪[K]]
     {x : 𝒪[K]} {n : ℕ} (hx : x ∈ 𝓂[K] ^ n) {ϖ : 𝒪[K]} (h : Irreducible ϖ) :
-    v x.val ≤ v ϖ.1 ^ n := by
+    v x.val ≤ v ϖ.val ^ n := by
   by_cases hx₀ : x = 0
   · simp [hx₀]
   · simp_rw [h.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hx
     let ⟨y, hy⟩ := hx
     simp only [hy, Subring.coe_mul, SubmonoidClass.coe_pow, map_mul, map_pow, ge_iff_le]
-    exact le_trans (mul_le_of_le_one_right' <| (Valuation.mem_integer_iff _ _).1 y.2) le_rfl
+    exact le_trans (mul_le_of_le_one_right' <| (Valuation.mem_integer_iff _ _).1 y.property) le_rfl
 
 /- Note: this is copied directly from the mathlib result
 `Valued.integer.finite_quotient_maximalIdeal_pow_of_finite_residueField` with a relaxation

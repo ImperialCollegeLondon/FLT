@@ -36,7 +36,7 @@ def LinearEquiv.piScalarPiCongrFiberwise {α : Type*} {β : Type*} {R : β → T
     {γ₂ : β → Type*} {f : α → β} [(b : β) → Semiring (R b)] [(a : α) → AddCommMonoid (γ₁ a)]
     [(b : β) → AddCommMonoid (γ₂ b)] [(b : β) → (a : { a : α // f a = b }) → Module (R b) (γ₁ a)]
     [(b : β) → Module (R b) (γ₂ b)] [Module (∀ b, R b) (∀ a, γ₁ a)] [Pi.FiberwiseSMul f R γ₁]
-    (e : (b : β) → ((σ : { a : α // f a = b }) → γ₁ σ.1) ≃ₗ[R b] γ₂ b) :
+    (e : (b : β) → ((σ : { a : α // f a = b }) → γ₁ σ.val) ≃ₗ[R b] γ₂ b) :
     ((a : α) → γ₁ a) ≃ₗ[∀ b, R b] ((b : β) → γ₂ b) where
   __ := Equiv.piCongrFiberwise fun b => (e b).toEquiv
   map_add' _ _ := by funext; simp [← Pi.add_def]

@@ -135,7 +135,7 @@ lemma baseChangeAlgEquiv_snd_apply (l : L) (x : 𝔸 K) :
       FiniteAdeleRing.baseChangeAlgEquiv (𝓞 K) K L (𝓞 L) (l ⊗ₜ x.2) :=
   rfl
 
-open scoped NumberField.LiesOver
+
 
 -- TODO: abstract this to a general result `Biscalar × Biscalar → Biscalar` if `Prod.IsProdSMul`?
 open TensorProduct.RightActions in
@@ -151,6 +151,9 @@ Assume:
   `Algebra 𝔸ᶠ[K] 𝔸ᶠ[L].
 Then the `L` algebra base change map is also linear in `𝔸 K`. -/
 instance [Algebra K∞ L∞] [Algebra (𝔸 K) (𝔸 L)]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion]
     [Pi.FiberwiseSMul (fun a => a.comap (algebraMap K L)) Completion Completion]
     [Prod.IsProdSMul K∞ 𝔸ᶠ[K] L∞ 𝔸ᶠ[L]] :
     IsBiscalar L (𝔸 K) (baseChangeAlgEquiv K L).toAlgHom where
@@ -177,6 +180,9 @@ instance [Algebra K∞ L∞] [Algebra (𝔸 K) (𝔸 L)]
 
 /- Take a compatible `K∞`-algebra on `L∞`. -/
 variable [Algebra K∞ L∞]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+  [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion]
   [Pi.FiberwiseSMul (fun a => a.comap (algebraMap K L)) Completion Completion]
 
 /- Take a compatible `𝔸 K`-algebra on `𝔸 L`. -/
@@ -298,10 +304,13 @@ noncomputable def ModuleBaseChangeLinearEquiv :
     ModuleBaseChangeLinearEquiv K L V (v ⊗ₜ[K] x) = v ⊗ₜ[L] (baseChangeAlgEquiv K L (1 ⊗ₜ[K] x)) :=
   rfl
 
-open scoped NumberField.LiesOver
+
 
 open TensorProduct.RightActions in
 instance [Algebra K∞ L∞] [Algebra (𝔸 K) (𝔸 L)]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion]
     [Pi.FiberwiseSMul (fun a => a.comap (algebraMap K L)) Completion Completion]
     [Prod.IsProdSMul K∞ 𝔸ᶠ[K] L∞ 𝔸ᶠ[L]]
     [Module (𝔸 K) (V ⊗[L] 𝔸 L)] [IsScalarTower (𝔸 K) (𝔸 L) (V ⊗[L] 𝔸 L)] :
@@ -325,6 +334,9 @@ for V an L-module and K ⊆ L number fields. -/
 noncomputable def ModuleBaseChangeContinuousLinearEquiv
     [FiniteDimensional L V] [FiniteDimensional K V]
     [Algebra K∞ L∞] [Algebra (𝔸 K) (𝔸 L)]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), Algebra v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), IsScalarTower K v.Completion wv.val.Completion]
+    [∀ (v : InfinitePlace K) (wv : v.Extension L), ContinuousSMul v.Completion wv.val.Completion]
     [Pi.FiberwiseSMul (fun a => a.comap (algebraMap K L)) Completion Completion]
     [Prod.IsProdSMul K∞ 𝔸ᶠ[K] L∞ 𝔸ᶠ[L]]
     [Module (𝔸 K) (V ⊗[L] 𝔸 L)] [IsScalarTower (𝔸 K) (𝔸 L) (V ⊗[L] 𝔸 L)]
@@ -348,17 +360,38 @@ are provided as scoped instances to avoid creating diamonds when `K = L`. -/
 
 open IsDedekindDomain AdeleRing
 
-open scoped InfiniteAdeleRing TensorProduct.RightActions NumberField.AdeleRing NumberField.LiesOver
+open scoped InfiniteAdeleRing TensorProduct.RightActions NumberField.AdeleRing
 
 variable {K L : Type*} [Field K] [Field L] [NumberField K] [NumberField L] [Algebra K L]
 
 /-- The `K∞`-algebra on `L∞`, induced by `InfiniteAdeleRing.baseChange K L`. -/
 scoped instance : Algebra K∞ L∞ := (InfiniteAdeleRing.baseChange K L).toAlgebra
 
+/-- The `v.Completion`-algebra structure on `wv.1.Completion` for `wv` lying over `v`. These
+cannot create diamonds, because `wv : v.Extension L` has a type separate from
+`w : InfinitePlace L`. -/
+scoped instance instAlgebraCompletionExtension (v : InfinitePlace K) (wv : v.Extension L) :
+    Algebra v.Completion wv.val.Completion :=
+  AbsoluteValue.Completion.algebraOfLiesOver v.val wv.val.val
+
+scoped instance instIsScalarTowerCompletionExtension (v : InfinitePlace K) (wv : v.Extension L) :
+    IsScalarTower K v.Completion wv.val.Completion :=
+  inferInstanceAs <| letI := AbsoluteValue.Completion.algebraOfLiesOver v.val wv.val.val
+    IsScalarTower K v.Completion wv.val.Completion
+
+scoped instance instContinuousSMulCompletionExtension (v : InfinitePlace K) (wv : v.Extension L) :
+    ContinuousSMul v.Completion wv.val.Completion :=
+  inferInstanceAs <| letI := AbsoluteValue.Completion.algebraOfLiesOver v.val wv.val.val
+    ContinuousSMul v.Completion wv.val.Completion
+
 /-- Ensures that `Algebra K∞ L∞` is built out of local algebras
 `Algebra v.Completion wv.Completion`. -/
 scoped instance : Pi.FiberwiseSMul (fun a => a.comap (algebraMap K L)) Completion Completion where
-  map_smul r x b σ := by obtain ⟨a, rfl⟩ := σ; rfl
+  map_smul r x b σ := by
+    rw [Algebra.smul_def, Algebra.smul_def,
+      AbsoluteValue.Completion.algebraMap_apply_of_liesOver b.val σ.val.val]
+    obtain ⟨a, rfl⟩ := σ
+    rfl
 
 /-- The `𝔸ᶠ[K]`-algebra on `𝔸ᶠ[L]`, induced by `FiniteAdeleRing.mapRingHom (𝓞 K) K L (𝓞 L)`. -/
 scoped instance : Algebra 𝔸ᶠ[K] 𝔸ᶠ[L] := (FiniteAdeleRing.mapRingHom _ K L _).toAlgebra
@@ -392,9 +425,7 @@ theorem Rat.AdeleRing.integral_and_norm_lt_one (x : ℚ)
     (h2 : ∀ v, ((algebraMap ℚ (FiniteAdeleRing (𝓞 ℚ) ℚ)) x) v ∈
       IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers ℚ v)
     (h1 : ∀ (v : InfinitePlace ℚ), ‖algebraMap ℚ (InfiniteAdeleRing ℚ) x v‖ < 1) : x = 0 := by
-  simp only [InfiniteAdeleRing.algebraMap_apply,
-    NumberField.InfinitePlace.Completion.norm_ofCompletion,
-    UniformSpace.Completion.norm_coe] at h1
+  simp only [InfiniteAdeleRing.algebraMap_apply, AbsoluteValue.Completion.norm_coe] at h1
   specialize h1 Rat.infinitePlace
   change ‖(x : ℂ)‖ < 1 at h1
   simp only [Complex.norm_ratCast] at h1
@@ -516,7 +547,7 @@ variable (K : Type*) [Field K] [NumberField K]
 
 namespace Rat.FiniteAdeleRing
 
-local instance {p : Nat.Primes} : Fact p.1.Prime := ⟨p.2⟩
+local instance {p : Nat.Primes} : Fact p.val.Prime := ⟨p.property⟩
 
 -- shortcut for next declaration, needed after mathlib#34045
 variable (i : HeightOneSpectrum (𝓞 ℚ)) in
@@ -622,7 +653,8 @@ theorem Rat.AdeleRing.cocompact :
       choose xi hi using InfiniteAdeleRing.exists_sub_norm_le_one (x.out.1 - algebraMap _ _ xf)
       have h : x.out - algebraMap ℚ (AdeleRing (𝓞 ℚ) ℚ) (xi + xf) ∈ W := by
         simp only [W, Set.prod]
-        refine ⟨Set.mem_univ_pi.2 fun v => by simpa [add_comm, ← sub_sub] using! hi v, ?_⟩
+        refine ⟨Set.mem_univ_pi.2 fun v => by
+          simpa [add_comm, ← sub_sub, -InfiniteAdeleRing.algebraMap_apply] using! hi v, ?_⟩
         apply exists_structureMap_eq_of_forall
         simp only [map_add, SetLike.mem_coe]
         rw [Prod.snd_sub, Prod.snd_add, sub_add_eq_sub_sub, sub_right_comm]
@@ -682,7 +714,7 @@ lemma Rat.AdeleRing.mem_fundamentalDomain (a : AdeleRing (𝓞 ℚ) ℚ) :
       rfl
     · rw [map_sub, ← add_sub_assoc]
       refine sub_mem ?_ (coe_algebraMap_mem (𝓞 ℚ) ℚ p r)
-      convert! (f p).2
+      convert! (f p).property
       rw [RestrictedProduct.ext_iff] at hf
       convert! (hf p).symm
       rw [map_neg, ← sub_eq_add_neg, Eq.comm]
@@ -707,11 +739,11 @@ lemma Rat.AdeleRing.fundamentalDomain_traversal {a b : AdeleRing (𝓞 ℚ) ℚ}
     · obtain ⟨x, hx⟩ := (Set.mem_prod.1 hb).2
       change b.2 v ∈ _
       rw [← hx]
-      exact (x v).2
+      exact (x v).property
     · obtain ⟨x, hx⟩ := (Set.mem_prod.1 ha).2
       change a.2 v ∈ _
       rw [← hx]
-      exact (x v).2
+      exact (x v).property
   · intro v
     apply_fun RingHom.fst (InfiniteAdeleRing ℚ) _ at hq
     rw [map_add, ← eq_sub_iff_add_eq] at hq
@@ -730,7 +762,7 @@ lemma Rat.AdeleRing.fundamentalDomain_traversal {a b : AdeleRing (𝓞 ℚ) ℚ}
     suffices ‖InfinitePlace.Completion.extensionEmbeddingOfIsReal (infinitePlace_isReal v)
         (b.1 v - a.1 v)‖ < 1 by
       convert this
-      simpa only [map_zero, edist_zero_right, enorm_eq_iff_norm_eq] using
+      simpa only [map_zero, edist_zero_right, eNorm_eq_iff_norm_eq] using
         (InfinitePlace.Completion.isometry_extensionEmbeddingOfIsReal
           (Rat.infinitePlace_isReal v) (b.1 v - a.1 v) 0).symm
     rw [map_sub, Real.norm_eq_abs, abs_sub_lt_iff]
@@ -760,7 +792,7 @@ theorem Rat.AdeleRing.isAddFundamentalDomain :
         -- a tactic should do this dumb calculation
         refine ⟨?_, ?_⟩
         · rintro ⟨f, rfl⟩ v
-          exact (f v).2
+          exact (f v).property
         · intro h
           use fun v ↦ ⟨x v, h v⟩
           rfl

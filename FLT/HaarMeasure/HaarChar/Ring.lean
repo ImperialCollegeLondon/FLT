@@ -52,7 +52,7 @@ lemma ringHaarChar_continuous :
   obtain ⟨⟨f, f_cont⟩, f_comp, f_nonneg, f_one⟩ :
     ∃ f : C(R, ℝ), HasCompactSupport f ∧ 0 ≤ f ∧ f 1 ≠ 0 := exists_continuous_nonneg_pos 1
   have int_f_ne_zero : ∫ x, f x ∂addHaar ≠ 0 :=
-    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero f_comp f_nonneg f_one)
+    ne_of_gt (f_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero f_comp f_nonneg f_one)
   have h (u : Rˣ) :=
       addEquivAddHaarChar_smul_integral_map addHaar (ContinuousAddEquiv.mulLeft u) (f := f)
   conv at h => ext; rw [integral_map (by fun_prop) (by fun_prop)]
@@ -192,7 +192,7 @@ lemma ringHaarChar_restrictedProduct (u : (Πʳ i, [A i, C i])ˣ) :
   set u := MulEquiv.restrictedProductUnits u
   apply addEquivAddHaarChar_restrictedProductCongrRight (C := (C · |>.toAddSubgroup))
     (ContinuousAddEquiv.mulLeft <| u ·)
-  refine Filter.Eventually.and u.2 u⁻¹.2 |>.mono fun i ⟨hu, hv⟩ ↦ ⟨?_, ?_, ?_⟩
+  refine Filter.Eventually.and u.property u⁻¹.property |>.mono fun i ⟨hu, hv⟩ ↦ ⟨?_, ?_, ?_⟩
   · exact fun _ ↦ (C i).mul_mem ((C i).mem_units_iff _ |>.mp hu).1
   · exact Set.injOn_of_injective (ContinuousAddEquiv.injective _)
   · exact fun c hc ↦ ⟨(u i)⁻¹ * c, (C i).mul_mem ((C i).mem_units_iff _ |>.mp hv).1 hc, by simp⟩

@@ -47,7 +47,7 @@ variable [BorelSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
 lemma mulEquivHaarChar_map_open (μ : Measure G)
     [IsHaarMeasure μ] (φ : G ≃ₜ* G) {s : Set G} (hs : IsOpen s) :
     ((mulEquivHaarChar φ) • map φ μ) s = μ s := by
-  rw [mulEquivHaarChar, Measure.smul_apply, haarScalarFactor_eq_mul haar (map φ μ) (map φ haar),
+  rw [mulEquivHaarChar, smul_apply, haarScalarFactor_eq_mul haar (map φ μ) (map φ haar),
     mul_comm, mul_smul, ← measure_isHaarMeasure_eq_smul_of_isOpen haar _ hs,
     measure_isHaarMeasure_eq_smul_of_isOpen haar μ hs, ← mul_smul, haarScalarFactor_map,
     ← haarScalarFactor_eq_mul, haarScalarFactor_self, one_smul]
@@ -68,7 +68,7 @@ lemma mulEquivHaarChar_eq_mulEquivHaarChar_of_isOpenEmbedding {X Y : Type*}
   obtain ⟨⟨g, g_cont⟩, g_comp, g_nonneg, g_one⟩ :
     ∃ g : C(X, ℝ), HasCompactSupport g ∧ 0 ≤ g ∧ g 1 ≠ 0 := exists_continuous_nonneg_pos 1
   have int_g_ne_zero : ∫ x, g x ∂μX ≠ 0 :=
-    ne_of_gt (g_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero g_comp g_nonneg g_one)
+    ne_of_gt (g_cont.integral_pos_of_hasCompactSupport_nonneg_ne_zero g_comp g_nonneg g_one)
   refine NNReal.coe_injective <| Or.resolve_right (mul_eq_mul_right_iff.mp ?_) int_g_ne_zero
   calc mulEquivHaarChar α • ∫ a, g a ∂μX
     _ = ∫ a, g a ∂(comap α μX) := (integral_comap_eq_mulEquivHaarChar_smul μX α).symm
@@ -219,7 +219,7 @@ lemma mulEquivHaarChar_prodCongr [MeasurableSpace G] [BorelSpace G]
     _ = (mulEquivHaarChar φ) * (mulEquivHaarChar ψ) * haar (X ×ˢ Y) := by
       nth_rw 1 [← mulEquivHaarChar_map_open μ ψ hψYopen]
       have hψ : Measurable ψ := ψ.measurable
-      rw [Measure.smul_apply, nnreal_smul_coe_apply, mul_assoc, map_apply hψ hψYopen.measurableSet,
+      rw [smul_apply, nnreal_smul_coe_apply, mul_assoc, map_apply hψ hψYopen.measurableSet,
         Set.preimage_image_eq _ ψ.injective, μ_apply hYopen.measurableSet]
 
 end prod
@@ -329,8 +329,8 @@ lemma mulEquivHaarChar_restrictedProductCongrRight_of_principal {J : Set ι}
   have hφ' : ∀ i, i ∈ J → Set.BijOn (φ i).symm (C i) (C i) := fun i hi ↦
     (hφ i hi).symm <| ⟨fun _ _ ↦ apply_symm_apply _ _, fun _ _ ↦ symm_apply_apply _ _⟩
   set φ_C : ∀ i : J, C i ≃ₜ* C i := fun i ↦
-  { toFun := hφ i i.2 |>.mapsTo.restrict
-    invFun := hφ' i i.2 |>.mapsTo.restrict
+  { toFun := hφ i i.property |>.mapsTo.restrict
+    invFun := hφ' i i.property |>.mapsTo.restrict
     left_inv x := by ext; simp
     right_inv y := by ext; simp
     map_mul' _ _ := by ext; exact map_mul (φ i) _ _

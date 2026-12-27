@@ -99,7 +99,7 @@ theorem tsum_lambert_of_summable (r : 𝕜) (c : ℕ → 𝕜)
     have hterm : ∀ x, ((fun p ↦ c p.1 * r ^ ((p.1 : ℕ) * (p.2 : ℕ))) ∘ ⇑sigmaAntidiagonalEquivProd)
         ⟨N, x⟩ = c (x : ℕ × ℕ).1 * r ^ (N : ℕ) :=
       fun x ↦ by simp only [Function.comp_apply, sigmaAntidiagonalEquivProd, Equiv.coe_fn_mk,
-        divisorsAntidiagonalFactors, PNat.mk_coe, (Nat.mem_divisorsAntidiagonal.mp x.2).1]
+        divisorsAntidiagonalFactors, PNat.mk_coe, (Nat.mem_divisorsAntidiagonal.mp x.property).1]
     convert hasSum_fintype _ using 1
     · rw [Finset.univ_eq_attach, Finset.sum_congr rfl fun x _ ↦ hterm x,
         Finset.sum_attach (Nat.divisorsAntidiagonal N) (fun y ↦ c y.1 * r ^ (N : ℕ)),
@@ -176,7 +176,7 @@ theorem tsum_lambert_of_summable_of_isTopologicallyNilpotent (r : 𝕜) (c : ℕ
       have hterm : ∀ x, ((fun p ↦ c p.1 * r ^ ((p.1 : ℕ) * (p.2 : ℕ))) ∘
           ⇑sigmaAntidiagonalEquivProd) ⟨N, x⟩ = c (x : ℕ × ℕ).1 * r ^ (N : ℕ) :=
         fun x ↦ by simp only [Function.comp_apply, sigmaAntidiagonalEquivProd, Equiv.coe_fn_mk,
-          divisorsAntidiagonalFactors, PNat.mk_coe, (Nat.mem_divisorsAntidiagonal.mp x.2).1]
+          divisorsAntidiagonalFactors, PNat.mk_coe, (Nat.mem_divisorsAntidiagonal.mp x.property).1]
       convert hasSum_fintype _ using 1
       rw [Finset.univ_eq_attach, Finset.sum_congr rfl fun x _ ↦ hterm x,
         Finset.sum_attach (Nat.divisorsAntidiagonal N) (fun y ↦ c y.1 * r ^ (N : ℕ)),

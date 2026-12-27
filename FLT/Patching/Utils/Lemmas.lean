@@ -47,12 +47,12 @@ def Ideal.idealQuotientEquiv {R : Type*} [CommRing R] (I : Ideal R) :
   Ideal (R ⧸ I) ≃ { J // I ≤ J } where
     toFun J := ⟨J.comap (Ideal.Quotient.mk I),
       (I.mk_ker : _).symm.trans_le (Ideal.comap_mono bot_le)⟩
-    invFun J := J.1.map (Ideal.Quotient.mk I)
+    invFun J := J.val.map (Ideal.Quotient.mk I)
     left_inv J := map_comap_of_surjective _ Quotient.mk_surjective _
     right_inv J := by
       ext1
       simpa [comap_map_of_surjective _ Quotient.mk_surjective,
-        ← RingHom.ker_eq_comap_bot] using J.2
+        ← RingHom.ker_eq_comap_bot] using J.property
 
 set_option autoImplicit false
 variable {ι : Type*} {R M : ι → Type*} [∀ i, CommRing (R i)] [∀ i, AddCommGroup (M i)]
@@ -89,7 +89,7 @@ instance {ι : Type*} {R A : ι → Type*} [∀ i, CommSemiring (R i)]
 lemma pi'_jacobson :
     Submodule.pi' (fun i ↦ Ideal.jacobson (R := R i) ⊥) = Ideal.jacobson ⊥ := by
   ext v
-  simp only [Submodule.mem_pi', Ideal.mem_jacobson_bot, IsUnit.pi_iff]
+  simp only [Submodule.mem_pi', Ideal.jacobson_bot, Ring.mem_jacobson_iff, IsUnit.pi_iff]
   conv_rhs => rw [forall_comm]
   exact (forall_prod_iff (fun i y ↦ IsUnit (v i * y + 1))).symm
 
@@ -113,6 +113,7 @@ theorem TwoSidedIdeal.span_le' {α} [NonUnitalNonAssocRing α] {s : Set α} {I :
     span s ≤ I ↔ s ⊆ I :=
   ⟨subset_span.trans, fun h _ hx ↦ mem_span_iff.mp hx I h⟩
 
+open scoped Pointwise in
 @[simp]
 theorem TwoSidedIdeal.span_neg {α} [NonUnitalNonAssocRing α] (s : Set α) :
     TwoSidedIdeal.span (-s) = TwoSidedIdeal.span s := by
@@ -236,7 +237,7 @@ lemma WellFoundedGT.exists_eq_sup {α} [CompleteLattice α] [WellFoundedGT α]
     (f : ℕ →o α) : ∃ i, f i = ⨆ i, f i := by
   obtain ⟨n, hn⟩ := wellFoundedGT_iff_monotone_chain_condition.mp ‹WellFoundedGT α› f
   exact ⟨n, le_antisymm (le_iSup _ _) (iSup_le fun i ↦
-    (le_total i n).elim (f.2 ·) (fun h ↦ (hn _ h).ge))⟩
+    (le_total i n).elim (f.monotone' ·) (fun h ↦ (hn _ h).ge))⟩
 
 lemma WellFoundedLT.exists_eq_inf {α} [CompleteLattice α] [WellFoundedLT α]
     (f : ℕ →o αᵒᵈ) : ∃ i, f i = (⨅ i, f i : α) :=
@@ -337,7 +338,7 @@ lemma Pi.liftQuotientₗ_bijective {ι R M : Type*} [CommRing R] [AddCommGroup M
   refine sup_le (Submodule.smul_le.mpr ?_) hf'
   rintro r hr m -
   simp only [LinearMap.mem_ker, funext_iff, LinearMap.compLeft_apply, Function.comp_apply,
-    smul_apply, Algebra.linearMap_apply, Ideal.Quotient.algebraMap_eq, zero_apply,
+    Pi.smul_apply, Algebra.linearMap_apply, Ideal.Quotient.algebraMap_eq, Pi.zero_apply,
     Ideal.Quotient.eq_zero_iff_mem, smul_eq_mul, I.mul_mem_right _ hr, implies_true]
 
 lemma IsModuleTopology.compactSpace
@@ -358,20 +359,20 @@ lemma disjoint_nonZeroDivisors_of_mem_minimalPrimes
   have : p.map (algebraMap R (Localization.AtPrime p)) ≤ nilradical _ := by
     rw [nilradical, Ideal.radical_eq_sInf, le_sInf_iff]
     rintro q ⟨-, hq⟩
-    obtain ⟨h₁, h₂⟩ := ((IsLocalization.AtPrime.orderIsoOfPrime _ p) ⟨q, hq⟩).2
+    obtain ⟨h₁, h₂⟩ := ((IsLocalization.AtPrime.orderIsoOfPrime _ p) ⟨q, hq⟩).property
     rw [Ideal.map_le_iff_le_comap]
     exact hp.2 ⟨h₁, bot_le⟩ h₂
   obtain ⟨n, hn : _ = 0⟩ := this (Ideal.mem_map_of_mem _ hxp)
   rw [← map_pow, ← map_zero (algebraMap R _), IsLocalization.eq_iff_exists p.primeCompl] at hn
   obtain ⟨t, ht⟩ := hn
   simp only [mul_zero] at ht
-  have H : ∃ n, t.1 * x ^ n = 0 := ⟨n, ht⟩
+  have H : ∃ n, t.val * x ^ n = 0 := ⟨n, ht⟩
   have : Nat.find H ≠ 0 := by
     intro h
     have := Nat.find_spec H
     simp only [h, pow_zero, mul_one] at this
-    exact t.2 (this ▸ zero_mem p)
-  refine ⟨t.1 * x ^ (Nat.find H - 1), ?_, ?_⟩
+    exact t.property (this ▸ zero_mem p)
+  refine ⟨t.val * x ^ (Nat.find H - 1), ?_, ?_⟩
   · rw [mul_assoc, ← pow_succ, tsub_add_cancel_of_le, Nat.find_spec H]
     rwa [Nat.one_le_iff_ne_zero]
   · exact Nat.find_min H (Nat.sub_one_lt this)

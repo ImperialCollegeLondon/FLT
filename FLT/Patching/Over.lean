@@ -114,7 +114,7 @@ omit [IsNoetherianRing Λ]
 -- attribute [local instance] UltraProduct.instIsScalarTower in
 lemma PatchingModule.ker_componentMapModule_mkQ [IsTopologicalRing Λ] (α : OpenIdeals Λ) :
     LinearMap.ker ((componentMapModule Λ F (fun i ↦
-      (𝔫 • ⊤ : Submodule Λ (M i)).mkQ) α.1).restrictScalars Λ) = 𝔫 • ⊤ := by
+      (𝔫 • ⊤ : Submodule Λ (M i)).mkQ) α.val).restrictScalars Λ) = 𝔫 • ⊤ := by
   obtain ⟨α, hα₁⟩ := α
   classical
   set f := componentMapModule Λ F (fun i ↦ (𝔫 • ⊤ : Submodule Λ (M i)).mkQ) α
@@ -184,7 +184,7 @@ omit [Algebra.TopologicallyFG ℤ Λ]
   [IsPatchingSystem Λ M F] [NonarchimedeanRing Λ] in
 lemma PatchingModule.mem_smul_top [IsTopologicalRing Λ] (x : PatchingModule Λ M F) :
     x ∈ (𝔫 • ⊤ : Submodule Λ (PatchingModule Λ M F)) ↔
-      ∀ (α : OpenIdeals Λ), x.1 α ∈ (𝔫 • ⊤ : Submodule Λ (Component Λ M F α.1)) := by
+      ∀ (α : OpenIdeals Λ), x.val α ∈ (𝔫 • ⊤ : Submodule Λ (Component Λ M F α.val)) := by
   classical
   constructor
   · intro H α
@@ -194,16 +194,17 @@ lemma PatchingModule.mem_smul_top [IsTopologicalRing Λ] (x : PatchingModule Λ 
     exact mem_of_le_of_mem (Submodule.smul_mono le_rfl le_top) H
   · intro H
     obtain ⟨s₀, hs⟩ := IsNoetherian.noetherian 𝔫
-    let X (α : OpenIdeals Λ) := s₀ →₀ Component Λ M F α.1
-    have (α : OpenIdeals Λ) : Fintype (Component Λ M F α.1) :=
-      (nonempty_fintype (Component Λ M F α.1)).some
-    let f (α) : X α →ₗ[Λ] Component Λ M F α.1 := Finsupp.lsum Λ fun x ↦ Module.toModuleEnd _ _ x.1
-    let s (α) : Set (X α) := (f α) ⁻¹' {x.1 α}
+    let X (α : OpenIdeals Λ) := s₀ →₀ Component Λ M F α.val
+    have (α : OpenIdeals Λ) : Fintype (Component Λ M F α.val) :=
+      (nonempty_fintype (Component Λ M F α.val)).some
+    let f (α) : X α →ₗ[Λ] Component Λ M F α.val :=
+      Finsupp.lsum Λ fun x ↦ Module.toModuleEnd _ _ x.val
+    let s (α) : Set (X α) := (f α) ⁻¹' {x.val α}
     let t {α β} (h : α ≤ β) (a : s α) : s β :=
-      ⟨Finsupp.mapRange.linearMap (componentMap Λ M F h) a.1, by
+      ⟨Finsupp.mapRange.linearMap (componentMap Λ M F h) a.val, by
         obtain ⟨a, ha⟩ := a
         simp only [Set.mem_preimage, Set.mem_singleton_iff, s] at ha ⊢
-        rw [← x.2 _ _ h, ← ha, ← LinearMap.comp_apply, ← LinearMap.comp_apply]
+        rw [← x.property _ _ h, ← ha, ← LinearMap.comp_apply, ← LinearMap.comp_apply]
         congr 1
         ext
         simp only [Module.toModuleEnd_apply, LinearMap.coe_comp, Finsupp.coe_lsum,
@@ -213,12 +214,12 @@ lemma PatchingModule.mem_smul_top [IsTopologicalRing Λ] (x : PatchingModule Λ 
           LinearMap.map_smul_of_tower, X, f]⟩
     have ht₁ (α) : t (α := α) le_rfl = id := by
       ext a b
-      obtain ⟨c, hc⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (a.1 b)
+      obtain ⟨c, hc⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (a.val b)
       simp only [Finsupp.mapRange.linearMap_apply, LinearMap.coe_restrictScalars, Submodule.mapQ_id,
         Finsupp.mapRange_apply, ← hc, UltraProduct.map_πₗ, LinearMap.id_coe, id_eq, t]
     have ht₂ (α β γ) (h₁ : α ≤ β) (h₂ : β ≤ γ) : t h₂ ∘ t h₁ = t (h₁.trans h₂) := by
       ext a b
-      obtain ⟨c, hc⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (a.1 b)
+      obtain ⟨c, hc⟩ := UltraProduct.πₗ_surjective (fun _ ↦ Λ) (a.val b)
       simp only [Function.comp_apply, Finsupp.mapRange.linearMap_apply,
         LinearMap.coe_restrictScalars, Finsupp.mapRange_mapRange, Finsupp.mapRange_apply, ← hc,
         UltraProduct.map_πₗ, UltraProduct.πₗ_eq_iff, t]
@@ -241,15 +242,15 @@ lemma PatchingModule.mem_smul_top [IsTopologicalRing Λ] (x : PatchingModule Λ 
     obtain ⟨⟨v, hv⟩⟩ := nonempty_inverseLimit_of_finite (fun α ↦ s α) (fun α β ↦ t)
       ht₁ ht₂ (l := fun i ↦ ⟨maximalIdeal Λ ^ i, isOpen_maximalIdeal_pow _ _⟩)
       (fun _ _ h ↦ Ideal.pow_le_pow_right h)
-      (fun α ↦ have : Finite (Λ ⧸ α.1) := AddSubgroup.quotient_finite_of_isOpen _ α.2
+      (fun α ↦ have : Finite (Λ ⧸ α.val) := AddSubgroup.quotient_finite_of_isOpen _ α.property
         exists_maximalIdeal_pow_le_of_isArtinianRing_quotient _)
     let y : s₀ →₀ PatchingModule Λ M F := Finsupp.equivFunOnFinite.symm fun a ↦
-      ⟨fun i ↦ (v i).1 a, fun α β h ↦ by
+      ⟨fun i ↦ (v i).val a, fun α β h ↦ by
         simp only [LinearMap.coe_restrictScalars, ← hv α β h, Finsupp.mapRange.linearMap_apply,
           X, s, Finsupp.mapRange_apply, t]⟩
-    have : Finsupp.lsum Λ (fun x : s₀ ↦ Module.toModuleEnd Λ _ x.1) y = x := by
+    have : Finsupp.lsum Λ (fun x : s₀ ↦ Module.toModuleEnd Λ _ x.val) y = x := by
       refine Subtype.ext (funext fun α ↦ ?_)
-      have : _ = _ := (v α).2
+      have : _ = _ := (v α).property
       simp only [PatchingModule, Module.toModuleEnd_apply, Finsupp.coe_lsum,
         DistribSMul.toLinearMap_apply, smul_zero, implies_true, Finsupp.sum_fintype,
         Finset.univ_eq_attach, Finsupp.equivFunOnFinite_symm_apply_apply,
@@ -259,7 +260,7 @@ lemma PatchingModule.mem_smul_top [IsTopologicalRing Λ] (x : PatchingModule Λ 
     simp only [Module.toModuleEnd_apply, Finsupp.coe_lsum, DistribSMul.toLinearMap_apply,
       smul_zero, implies_true, Finsupp.sum_fintype, Finset.univ_eq_attach]
     exact sum_mem fun x _ ↦ Submodule.smul_mem_smul
-      (by rw [← hs]; exact Submodule.subset_span x.2) trivial
+      (by rw [← hs]; exact Submodule.subset_span x.property) trivial
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Algebra.TopologicallyFG ℤ Λ]
@@ -269,16 +270,16 @@ lemma PatchingModule.ker_map_mkQ [IsTopologicalRing Λ] :
       (𝔫 • ⊤ : Submodule Λ (M i)).mkQ).restrictScalars Λ) = 𝔫 • ⊤ := by
   apply le_antisymm
   · rintro ⟨x, hx⟩ H
-    replace H (α) : x α ∈ (𝔫 • ⊤ : Submodule Λ (Component Λ M F α.1)) := by
+    replace H (α) : x α ∈ (𝔫 • ⊤ : Submodule Λ (Component Λ M F α.val)) := by
       have : x α ∈ LinearMap.ker ((componentMapModule Λ F (fun i ↦
-        (𝔫 • ⊤ : Submodule Λ (M i)).mkQ) α.1).restrictScalars Λ) := congr_fun
+        (𝔫 • ⊤ : Submodule Λ (M i)).mkQ) α.val).restrictScalars Λ) := congr_fun
           (congr_arg Subtype.val H) α
       rwa [PatchingModule.ker_componentMapModule_mkQ] at this
     rwa [PatchingModule.mem_smul_top]
   · rw [Submodule.smul_le]
     rintro r hr x -
     refine Subtype.ext (funext fun α ↦ ?_)
-    obtain ⟨y, hy⟩ := ofPi_surjective x.1
+    obtain ⟨y, hy⟩ := ofPi_surjective x.val
     simp only [LinearMap.map_smulₛₗ, RingHom.id_apply, LinearMap.coe_restrictScalars, ←
       LinearMap.map_smul_of_tower, map_apply, smul_apply, ← hy, ofPi_apply, UltraProduct.map_πₗ,
       Pi.smul_apply, ← Submodule.Quotient.mk_smul, Submodule.mapQ_apply, Submodule.mkQ_apply,

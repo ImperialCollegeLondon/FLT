@@ -352,15 +352,15 @@ def GL2.localFullLevelEquiv (v : HeightOneSpectrum (𝓞 F)) :
 @[simp]
 lemma GL2.localFullLevelEquiv_symm_apply (v : HeightOneSpectrum (𝓞 F))
     (g : GL₂(v.adicCompletionIntegers F)) :
-    ((GL2.localFullLevelEquiv v).symm g).1 = g.map (v.adicCompletionIntegers F).subtype := rfl
+    ((GL2.localFullLevelEquiv v).symm g).val = g.map (v.adicCompletionIntegers F).subtype := rfl
 
 @[simp]
 lemma GL2.localFullLevelEquiv_apply (v : HeightOneSpectrum (𝓞 F))
-    (g : GL2.localFullLevel v) (i j) : (GL2.localFullLevelEquiv v g i j).1 = g.1 i j := by
-  have : (GL2.localFullLevelEquiv v g).1 = Matrix.of fun i j ↦ ⟨g.1 i j,
-      GL2.v_le_one_of_mem_localFullLevel v g.2 _ _⟩ := by
+    (g : GL2.localFullLevel v) (i j) : (GL2.localFullLevelEquiv v g i j).val = g.val i j := by
+  have : (GL2.localFullLevelEquiv v g).val = Matrix.of fun i j ↦ ⟨g.val i j,
+      GL2.v_le_one_of_mem_localFullLevel v g.property _ _⟩ := by
     apply Matrix.map_injective Subtype.val_injective
-    change ((GL2.localFullLevelEquiv v).symm (GL2.localFullLevelEquiv v g)).1.1 = _
+    change ((GL2.localFullLevelEquiv v).symm (GL2.localFullLevelEquiv v g)).val.val = _
     simp only [MulEquiv.symm_apply_apply]
     ext; simp
   simp [this]
@@ -385,8 +385,8 @@ def GL2.localIwahoriLevel.char (v : HeightOneSpectrum (𝓞 F)) :
     map_mul' x y := by
       rw [div_mul_div_comm]
       congr 1
-      · simp [Matrix.mul_apply, adicCompletionIntegers.isUnit_iff_valued_eq_one, y.2.2.ne]
-      · simp [Matrix.mul_apply, adicCompletionIntegers.isUnit_iff_valued_eq_one, x.2.2.ne] }
+      · simp [Matrix.mul_apply, adicCompletionIntegers.isUnit_iff_valued_eq_one, y.property.2.ne]
+      · simp [Matrix.mul_apply, adicCompletionIntegers.isUnit_iff_valued_eq_one, x.property.2.ne] }
 
 lemma GL2.v_zero_zero_eq_one_of_mem_localIwahoriLevel
     (v : HeightOneSpectrum (𝓞 F)) {x : GL (Fin 2) (adicCompletion F v)}
@@ -407,9 +407,9 @@ lemma GL2.localIwahoriLevel.char_eq_one_iff {v : HeightOneSpectrum (𝓞 F)} {g}
   simp only [char, Fin.isValue, Units.ext_iff, MonoidHom.coe_toHomUnits, MonoidHom.coe_mk,
     OneHom.coe_mk, Units.val_one]
   rw [div_eq_one_iff_eq, ← sub_eq_zero]
-  · have : Valued.v (g.1 0 0 - g.1 1 1) ≤ 1 :=
-      (v.adicCompletionIntegers F).sub_mem (GL2.v_le_one_of_mem_localFullLevel _ g.2.1 _ _)
-      (GL2.v_le_one_of_mem_localFullLevel _ g.2.1 _ _)
+  · have : Valued.v (g.val 0 0 - g.val 1 1) ≤ 1 :=
+      (v.adicCompletionIntegers F).sub_mem (GL2.v_le_one_of_mem_localFullLevel _ g.property.1 _ _)
+      (GL2.v_le_one_of_mem_localFullLevel _ g.property.1 _ _)
     simpa [← map_sub, adicCompletionIntegers.isUnit_iff_valued_eq_one]
   · simp [adicCompletionIntegers.isUnit_iff_valued_eq_one,
       GL2.v_one_one_eq_one_of_mem_localIwahoriLevel]
@@ -493,7 +493,7 @@ lemma GL2.mem_localPTameLevel
     · obtain ⟨x, hx, rfl⟩ := h
       dsimp at H
       have := GL2.localIwahoriLevel.char v x
-      refine ⟨IsUnit.unit (a := ⟨x.1 0 0 / x.1 1 1, ?_⟩) ?_, ?_, ?_⟩
+      refine ⟨IsUnit.unit (a := ⟨x.val 0 0 / x.val 1 1, ?_⟩) ?_, ?_, ?_⟩
       · simp [mem_adicCompletionIntegers, H]
       · simp [adicCompletionIntegers.isUnit_iff_valued_eq_one, H]
       · simp only [SetLike.mem_coe, MonoidHom.mem_ker,
@@ -514,9 +514,9 @@ lemma GL2.mem_localPTameLevel
     dsimp [localIwahoriLevel.char]
     rw [div_eq_iff (by simp [adicCompletionIntegers.isUnit_iff_valued_eq_one, H]), ← map_mul]
     congr
-    have : x.1 1 1 ≠ 0 := fun h' ↦ by simp [h'] at H
+    have : x.val 1 1 ≠ 0 := fun h' ↦ by simp [h'] at H
     ext1
-    simp [show a.1.1 = _ from congr(($ha).1), this]
+    simp [show a.val.val = _ from congr(($ha).val), this]
 
 lemma GL2.localIwahoriLevel_le_normalizer_localPTameLevel
     (v : HeightOneSpectrum (𝓞 F)) (p : ℕ) :
@@ -576,7 +576,7 @@ lemma GL2.toAdicCompletion_finiteAdeleIncl_of_ne
   let : DecidableEq (HeightOneSpectrum (𝓞 F)) := Classical.typeDecidableEq _
   ext i j
   change (Pi.mulSingle
-    (M := fun v : HeightOneSpectrum (𝓞 F) ↦ GL₂(v.adicCompletion F)) w x v).1 i j = _
+    (M := fun v : HeightOneSpectrum (𝓞 F) ↦ GL₂(v.adicCompletion F)) w x v).val i j = _
   simp [H]
 
 @[simp]
@@ -585,7 +585,7 @@ lemma GL2.toAdicCompletion_finiteAdeleIncl_same (v : HeightOneSpectrum (𝓞 F))
   let : DecidableEq (HeightOneSpectrum (𝓞 F)) := Classical.typeDecidableEq _
   ext i j
   change (Pi.mulSingle
-    (M := fun v : HeightOneSpectrum (𝓞 F) ↦ GL₂(v.adicCompletion F)) v x v).1 i j = _
+    (M := fun v : HeightOneSpectrum (𝓞 F) ↦ GL₂(v.adicCompletion F)) v x v).val i j = _
   simp
 
 /-- `GL_2(𝔸_F^∞)` is isomorphic and homeomorphic to the

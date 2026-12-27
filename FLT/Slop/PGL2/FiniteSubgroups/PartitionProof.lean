@@ -248,8 +248,8 @@ lemma fixedBy_eq_fixedPoints (G : Subgroup (PGLOf (K p))) [Finite G]
     Set.ncard (fixedPoints p (g : PGLOf (K p))) := by
   rw [← Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq]
   exact Nat.card_congr {
-    toFun := fun x ↦ ⟨x.1.1, Subtype.ext_iff.mp x.2⟩
-    invFun := fun y ↦ ⟨⟨y.1, Set.mem_iUnion.mpr ⟨g, Set.mem_iUnion.mpr ⟨hg, y.2⟩⟩⟩, Subtype.ext y.2⟩
+    toFun := fun x ↦ ⟨x.val.val, Subtype.ext_iff.mp x.property⟩
+    invFun := fun y ↦ ⟨⟨y.val, Set.mem_iUnion.mpr ⟨g, Set.mem_iUnion.mpr ⟨hg, y.property⟩⟩⟩, Subtype.ext y.property⟩
     left_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl)
     right_inv := fun _ ↦ Subtype.ext rfl
   }

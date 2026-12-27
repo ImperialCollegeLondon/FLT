@@ -475,7 +475,7 @@ lemma FiniteAdeleRing.Aux.almost_always_mapsTo
   let b₀ := Module.Free.chooseBasis K B
   let b := Module.Basis.baseChange (FiniteAdeleRing (𝓞 K) K) b₀
   let m := LinearMap.toMatrix b b φ.toLinearMap
-  have := fun i j ↦ (m i j).2
+  have := fun i j ↦ (m i j).property
   simp_rw [← Filter.eventually_all] at this
   filter_upwards [this]
   intro v hv w (hw : w ∈ Set.pi _ _) j _

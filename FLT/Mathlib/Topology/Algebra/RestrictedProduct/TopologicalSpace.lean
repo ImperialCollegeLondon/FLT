@@ -307,7 +307,7 @@ def Submonoid.unitsContinuousMulEquivUnitsType {M : Type*} [TopologicalSpace M] 
     isOpen_preimage U hU := by
       obtain ⟨t, ht, rfl⟩ := isInducing_embedProduct.isOpen_iff.mpr hU
       let g : Sˣ →* Mˣ := Units.map S.subtype
-      have hg : IsOpenMap g := isOpenMap_map (by simp) hS.isOpenMap_subtype_val
+      have hg : IsOpenMap g := isOpenMap_map (by simp) hS.isOpenMap_subtypeVal
       refine ⟨g '' (embedProduct S ⁻¹' t), hg _ (isOpen_induced ht), Set.ext fun s ↦ ?_⟩
       simp only [mem_preimage, mem_image, embedProduct_apply, inv_mk, coeHom_apply, g,
         unitsEquivUnitsType]
@@ -318,8 +318,8 @@ def Submonoid.unitsContinuousMulEquivUnitsType {M : Type*} [TopologicalSpace M] 
     isOpen_preimage U hU := by
       obtain ⟨t, ⟨V, hV, rfl⟩, rfl⟩ := Topology.IsInducing.subtypeVal.isOpen_iff.mpr hU
       let f : S × Sᵐᵒᵖ → M × Mᵐᵒᵖ := Prod.map Subtype.val (op ∘ Subtype.val ∘ unop)
-      have hf : Continuous f := continuous_subtype_val.fst'.prodMk <| continuous_op.comp' <|
-        continuous_subtype_val.comp' <| continuous_unop.comp' continuous_snd
+      have hf : Continuous f := continuous_subtypeVal.fst'.prodMk <| continuous_op.comp' <|
+        continuous_subtypeVal.comp' <| continuous_unop.comp' continuous_snd
       exact ⟨f ⁻¹' V, hf.isOpen_preimage V hV, rfl⟩
   }
 
@@ -431,7 +431,7 @@ lemma ContinuousMulEquiv.restrictedProductMatrixUnits_apply {ι : Type*}
     {A : ι → Type*} [∀ i, TopologicalSpace (A i)] [∀ i, Ring (A i)] [∀ i, IsTopologicalRing (A i)]
     {C : (i : ι) → Subring (A i)} (hCopen : ∀ i, IsOpen ((C i) : Set (A i)))
     (m : (Matrix n n (Πʳ i, [A i, C i]))ˣ) (i j k) :
-    (restrictedProductMatrixUnits hCopen m i).1 j k = m.1 j k i := rfl
+    (restrictedProductMatrixUnits hCopen m i).val j k = m.val j k i := rfl
 
 @[simp]
 lemma ContinuousMulEquiv.restrictedProductMatrixUnits_symm_apply {ι : Type*}
@@ -439,7 +439,7 @@ lemma ContinuousMulEquiv.restrictedProductMatrixUnits_symm_apply {ι : Type*}
     {A : ι → Type*} [∀ i, TopologicalSpace (A i)] [∀ i, Ring (A i)] [∀ i, IsTopologicalRing (A i)]
     {C : (i : ι) → Subring (A i)} (hCopen : ∀ i, IsOpen ((C i) : Set (A i)))
     (m) (i j k) :
-    ((restrictedProductMatrixUnits (n := n) hCopen).symm m).1 i j k = (m k).1 i j := rfl
+    ((restrictedProductMatrixUnits (n := n) hCopen).symm m).val i j k = (m k).val i j := rfl
 
 end pi
 
@@ -495,7 +495,7 @@ lemma flatten_homeomorph_apply (x) (i : ι) :
 
 @[simp]
 lemma flatten_homeomorph_symm_apply (x) (i : ι₂) (j : f ⁻¹' {i}) :
-    (flattenHomeomorph C hf).symm x i j = x j.1 :=
+    (flattenHomeomorph C hf).symm x i j = x j.val :=
   rfl
 
 variable (hf : Filter.Tendsto f Filter.cofinite Filter.cofinite)
@@ -515,7 +515,7 @@ lemma flatten_homeomorph'_apply (x) (i : ι) :
 
 @[simp]
 lemma flatten_homeomorph'_symm_apply (x) (i : ι₂) (j : f ⁻¹' {i}) :
-    (flattenHomeomorph' C hf).symm x i j = x j.1 :=
+    (flattenHomeomorph' C hf).symm x i j = x j.val :=
   rfl
 
 end RestrictedProduct
@@ -636,10 +636,10 @@ lemma RestrictedProduct.secondCountableTopology {ι : Type*} [Countable ι]
     [∀ i, SecondCountableTopology (X i)] :
     SecondCountableTopology (Πʳ i, [X i, C i]) :=
   TopologicalSpace.secondCountableTopology_of_countable_cover'
-    (fun S : (.cofinite : Filter ι).sets ↦ inclusion X C (Filter.le_principal_iff.2 S.2))
+    (fun S : (.cofinite : Filter ι).sets ↦ inclusion X C (Filter.le_principal_iff.2 S.property))
     (fun S ↦ RestrictedProduct.isOpenEmbedding_inclusion_principal hCopen
-        (Filter.le_principal_iff.2 S.2))
-    (fun f ↦ ⟨⟨_, f.2⟩, ⟨f.1, by aesop⟩, rfl⟩)
+        (Filter.le_principal_iff.2 S.property))
+    (fun f ↦ ⟨⟨_, f.property⟩, ⟨f.val, by aesop⟩, rfl⟩)
 
 section equivs
 

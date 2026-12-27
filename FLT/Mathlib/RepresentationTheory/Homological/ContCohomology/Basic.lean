@@ -168,16 +168,16 @@ abbrev invariantsObjIHom (n r : ℕ) : (invariantsFunctor k G).obj
     cont := by
       refine continuous_induced_rng.2 ?_
       refine (ContinuousMap.isInducing_postcomp
-        (⟨_, continuous_subtype_val⟩ :
+        (⟨_, continuous_subtypeVal⟩ :
           C(((of ρ3).resolution'.X r).ρ.invariants, (of ρ3).resolution'.X r))
         Topology.IsInducing.subtypeVal).continuous_iff.2 ?_
       have hι : Continuous fun F : ↥((of ρ2).resolution'.X n) →L[k] ↥((of ρ3).resolution'.X r) ↦
           (⟨F.toFun, F.cont⟩ : C((of ρ2).resolution'.X n, (of ρ3).resolution'.X r)) :=
         continuous_induced_dom
       exact (ContinuousMap.continuous_precomp
-        (⟨_, continuous_subtype_val⟩ :
+        (⟨_, continuous_subtypeVal⟩ :
           C(((of ρ2).resolution'.X n).ρ.invariants, (of ρ2).resolution'.X n))).comp
-        (hι.comp continuous_subtype_val) }
+        (hι.comp continuous_subtypeVal) }
 
 /-- Applying an `eqToHom` reindexing morphism between internal homs of resolution levels to
 elements is transport along the index equality. -/
@@ -217,7 +217,7 @@ noncomputable def bdryKer (X : TopRep k G) (j : ℕ) :
       fun y ↦ LinearMap.mem_ker.2 (homogeneousCochains.d_comp_d_apply X (j - 1) j (j + 1) y))
 
 lemma bdryKer_apply_coe (X : TopRep k G) (j : ℕ) (y : ↥((homogeneousCochains X).X (j - 1))) :
-    (bdryKer X j y).1 = (homogeneousCochains X).d (j - 1) j y := rfl
+    (bdryKer X j y).val = (homogeneousCochains X).d (j - 1) j y := rfl
 
 /-- Under the identification of the cycles with the kernel model, `toCycles` becomes the
 corestricted differential `bdryKer`. -/
