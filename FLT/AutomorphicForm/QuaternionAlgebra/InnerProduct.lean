@@ -438,7 +438,7 @@ theorem LocalLevelStruct.inner_heckeOperator
   classical
   rw [← LevelStruct.inner_coe, LocalLevelStruct.heckeOperator_eq_finsetSum _ _ _ _ _ hs₁,
   ← LevelStruct.inner_coe, LocalLevelStruct.heckeOperator_eq_finsetSum _ _ _ _ _ this]
-  simp [inner_adicCompletion_smul]
+  simp [sum_inner, inner_sum, inner_adicCompletion_smul]
 
 theorem LocalLevelStruct.adjoint_heckeOperatorL
     [ℒ.toStruct.IsFinite D] [ℒ.toStruct.IsSufficientlySmall D] :

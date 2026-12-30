@@ -308,7 +308,7 @@ lemma FramedGaloisRep.det_baseChange [IsTopologicalRing B]
   ext σ
   dsimp [baseChange, GaloisRep.det]
   rw [GL_symm_apply]
-  simp [← Matrix.toLin'_apply', Matrix.map_det]
+  simp [Matrix.map_det]
 
 /-- Given a (global) galois rep, this is the local galois rep at a finite prime `v`.
 Note: this fixes an arbitrary embedding `Kᵃˡᵍ → Kᵥᵃˡᵍ`, or equivalently,

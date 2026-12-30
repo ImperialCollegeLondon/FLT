@@ -134,7 +134,7 @@ def traceConditionFunctor (v : Ω K) : Subfunctor (repnFunctor (Fin 2) (Γ K) �
   map {R S} f ρ hρ σ hσ := by
     have := hρ σ hσ
     simp only [GaloisRep.toLocal, toFramedGaloisRep_map, FramedGaloisRep.baseChange_map] at this ⊢
-    simp [FramedGaloisRep.baseChange, ← Matrix.toLin'_apply', ← AddMonoidHom.map_trace,
+    simp [FramedGaloisRep.baseChange, ← AddMonoidHom.map_trace,
       ← LinearMap.toMatrix_eq_toMatrix', ← LinearMap.trace_eq_matrix_trace, this, map_ofNat]
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -145,7 +145,7 @@ def narrowTraceConditionFunctor (v : Ω K) : Subfunctor (repnFunctor (Fin 2) (Γ
   map {R S} f ρ hρ σ hσ := by
     have := hρ σ hσ
     simp only [GaloisRep.toLocal, toFramedGaloisRep_map, FramedGaloisRep.baseChange_map] at this ⊢
-    simp [FramedGaloisRep.baseChange, ← Matrix.toLin'_apply', ← AddMonoidHom.map_trace,
+    simp [FramedGaloisRep.baseChange, ← AddMonoidHom.map_trace,
       ← LinearMap.toMatrix_eq_toMatrix', ← LinearMap.trace_eq_matrix_trace, this, map_ofNat]
 
 set_option backward.isDefEq.respectTransparency.types false in

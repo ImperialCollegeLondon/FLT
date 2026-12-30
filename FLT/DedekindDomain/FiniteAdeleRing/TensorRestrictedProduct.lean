@@ -197,7 +197,7 @@ lemma lTensor_bijective : Function.Bijective (lTensor R M N ℱ L) := by
         intro i j hij
         refine TensorProduct.ext' (fun x y ↦ ?_)
         ext k
-        simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
           LinearMap.lTensor_tmul, lTensorPrincipalEquiv_tmul]
         change x ⊗ₜ[R] y k = ((lTensorPrincipalEquiv R M N L i.val) (x ⊗ₜ[R] y)) k
         rw [lTensorPrincipalEquiv_tmul])
@@ -205,7 +205,7 @@ lemma lTensor_bijective : Function.Bijective (lTensor R M N ℱ L) := by
   have : RestrictedProduct.lTensor R M N ℱ L = tensor_comm' := by
     ext m x i
     simp only [TensorProduct.AlgebraTensorModule.curry_apply, TensorProduct.curry_apply,
-      LinearMap.coe_restrictScalars, lTensor_tmul, LinearEquiv.coe_coe, tensor_comm', comp2,
+      LinearMap.coe_restrictScalars, lTensor_tmul, LinearEquiv.coe_toLinearMap, tensor_comm', comp2,
       comp4, comp5, comp, comp1, LinearEquiv.trans_apply, LinearEquiv.lTensor_tmul]
     obtain ⟨j, x', hjx'⟩ := Module.DirectLimit.exists_of (comp x)
     rw [← hjx', TensorProduct.directLimitRight_tmul_of, Module.DirectLimit.congr_apply_of]

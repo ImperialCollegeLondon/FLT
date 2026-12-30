@@ -98,7 +98,7 @@ theorem CommGroup.no_compact_automorphisms
   rw [eq_bot_iff]
   intro f hf
   ext a
-  rw [ContinuousMonoidHom.one_toFun]
+  rw [one_apply]
   by_contra! ha
   let U : Set A := {f a}ᶜ
   have hU : IsOpen U := isOpen_compl_singleton
@@ -121,7 +121,7 @@ theorem CommGroup.no_compact_automorphisms
     exact (Set.Subset.trans this hnf) ⟨a, rfl⟩ rfl
   rintro - ⟨b, rfl⟩
   use RootableBy.root b n
-  simp [ContinuousMonoidHom.pow_apply, ← map_pow, RootableBy.root_cancel b hn0]
+  simp [← map_pow, RootableBy.root_cancel b hn0]
 
 /-- A compact Hausdorff ring is totally disconnected. -/
 instance {R : Type*} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]

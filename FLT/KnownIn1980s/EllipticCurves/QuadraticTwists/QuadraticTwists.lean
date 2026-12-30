@@ -741,7 +741,8 @@ theorem quadraticTwistPointEquiv_galois (σ : M ≃ₐ[K] M) (P : ((E.quadraticT
   by_cases hσ : ∀ x : L, σ (algebraMap L M x) = algebraMap L M x
   · -- `σ` fixes `L` pointwise (`χ(σ) = 1`): this is naturality for the `L`-algebra map behind `σ`.
     rw [(quadraticCharacter_eq_one_iff K L M σ).mpr hσ, Units.val_one, one_zsmul]
-    exact E.quadraticTwistPointEquiv_map L M ({ σ.toAlgHom with commutes' := hσ } : M →ₐ[L] M) P
+    exact E.quadraticTwistPointEquiv_map L M
+      ({ σ.toAlgHom.toRingHom with commutes' := hσ } : M →ₐ[L] M) P
   · -- `σ` moves `L` (`χ(σ) = -1`): anti-equivariance.
     have hχ : quadraticCharacter K L M σ = -1 :=
       (Int.units_eq_one_or _).resolve_left

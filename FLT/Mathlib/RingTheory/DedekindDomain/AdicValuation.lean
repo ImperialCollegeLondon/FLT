@@ -54,7 +54,7 @@ noncomputable def adicCompletion.algEquiv
     {A : Type*} [CommRing A] [IsDedekindDomain A] (K : Type*) [Field K] [Algebra A K]
     [IsFractionRing A K] (v : HeightOneSpectrum A) :
     v.adicCompletion K ≃ₐ[K] (v.valuation K).Completion :=
-  AlgEquiv.ofRingEquiv (f := adicCompletion.equiv K v)
+  AlgEquiv.ofCommutes (adicCompletion.equiv K v)
     fun x => algebraMap_adicCompletion_toCompletion A K v x
 
 end IsDedekindDomain.HeightOneSpectrum

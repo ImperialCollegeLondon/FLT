@@ -86,7 +86,7 @@ def AlgEquiv.extendScalars {A C D : Type*} (B : Type*) [CommSemiring A] [CommSem
   __ := (f.toAlgHom.domRestrict B).toRingHom.toAlgebra
   __ := f
   invFun := f.symm
-  commutes' := fun _ => rfl
+  map_smul' b c := (congr_arg f (Algebra.smul_def b c)).trans (map_mul f _ _)
 
 theorem IsBiscalar.commutes {S : Type*} (S' : Type*) {A B : Type*} [CommSemiring S']
     [CommSemiring S] [Semiring A] [Semiring B] [Algebra S' A] [Algebra S' B] [Algebra S A]
@@ -104,7 +104,7 @@ has scalars `S'`.
 -/
 def AlgHom.changeScalars (f : A →ₐ[S] B) [IsBiscalar S S' f] :
     A →ₐ[S'] B where
-  __ := f
+  __ := f.toRingHom
   commutes' (r : _) := by simp [IsBiscalar.commutes]
 
 theorem AlgHom.changeScalars_apply (f : A →ₐ[S] B) [IsBiscalar S S' f] (a : A) :
@@ -116,12 +116,8 @@ Produces an `S'`-linear algebra isomorphism from an `S`-linear algebra isomorphi
 which also has scalars `S'`.
 -/
 def AlgEquiv.changeScalars (f : A ≃ₐ[S] B) [IsBiscalar S S' f.toAlgHom] :
-    A ≃ₐ[S'] B where
-  __ := AlgHom.changeScalars S' f.toAlgHom
-  invFun := f.invFun
-  left_inv (a : A) := by simp [AlgHom.changeScalars_apply]
-  right_inv (b : B) := by simp [AlgHom.changeScalars_apply]
-  commutes' := fun _ => by simp
+    A ≃ₐ[S'] B :=
+  .ofCommutes f.toRingEquiv (IsBiscalar.commutes S' f.toAlgHom)
 
 end algebra
 

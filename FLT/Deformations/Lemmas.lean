@@ -211,7 +211,7 @@ lemma IsModuleTopology.continuous_det {A : Type*} [CommRing A] [TopologicalSpace
 
 /-- `End_A(A) ≃ A`. -/
 def Module.endSelf {A : Type*} [CommSemiring A] : Module.End A A ≃ₐ[A] A :=
-  AlgEquiv.ofLinearEquiv (LinearMap.ringLmapEquivSelf A A A) (by simp) (by simp)
+  AlgEquiv.ofLinearEquiv (LinearMap.ringLmapEquivSelf A A A) (by simp)
 
 /-- Given a `ContinuousMonoidHom` from a group to a monoid, we may lift it to map into the group
 of units of the monoid. -/

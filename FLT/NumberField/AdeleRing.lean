@@ -559,25 +559,19 @@ set_option backward.isDefEq.respectTransparency false in
 product `Πʳ (p : Nat.Primes), [ℚ_[p], subring p]` of `Padic`s lifting the equivalence
 `v.adicCompletion ℚ ≃ₐ[ℚ] ℚ_[v.natGenerator]` at each place. -/
 noncomputable
-def padicEquiv : FiniteAdeleRing (𝓞 ℚ) ℚ ≃ₐ[ℚ] Πʳ (p : Nat.Primes), [ℚ_[p], subring p] where
-  __ := RingEquiv.restrictedProductCongr
+def padicEquiv : FiniteAdeleRing (𝓞 ℚ) ℚ ≃ₐ[ℚ] Πʳ (p : Nat.Primes), [ℚ_[p], subring p] :=
+  .ofCommutes (RingEquiv.restrictedProductCongr
       Rat.HeightOneSpectrum.primesEquiv
       (Function.Injective.comap_cofinite_eq Rat.HeightOneSpectrum.primesEquiv.injective).symm
       (fun v ↦ (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv)
-      (Filter.Eventually.of_forall Rat.HeightOneSpectrum.adicCompletion.padicEquiv_bijOn)
-  commutes' q := by
+      (Filter.Eventually.of_forall Rat.HeightOneSpectrum.adicCompletion.padicEquiv_bijOn))
+  fun q ↦ by
     ext p
     obtain ⟨v, rfl⟩ := Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ).surjective p
-    have : Fact (Nat.Prime (HeightOneSpectrum.natGenerator v)) :=
-      ⟨Rat.HeightOneSpectrum.prime_natGenerator v⟩
-    change _ = algebraMap ℚ ℚ_[Rat.HeightOneSpectrum.natGenerator v] q
     -- was `simp` when `FiniteAdeleRing` was an `abbrev`.
     -- Ask on Zulip?
-    -- Adding `-implicitDefEqProofs` means that the kernel doesn't spend 30 seconds
-    -- typchecking the declaration for some reason! See
-    -- https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/help.20with.20diagnosis.20of.20slow.20declaration/near/565229150
-    simp -implicitDefEqProofs
-      [IsDedekindDomain.FiniteAdeleRing.algebraMap_apply_eq_algebraMap (𝓞 ℚ)]
+    exact RingEquiv.restrictedProductCongr_apply_apply.trans
+      ((Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).commutes q)
 
 theorem padicEquiv_bijOn :
     Set.BijOn padicEquiv (integralAdeles (𝓞 ℚ) ℚ)

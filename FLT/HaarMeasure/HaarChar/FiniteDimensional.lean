@@ -65,9 +65,9 @@ lemma addEquivAddHaarChar_eq_ringHaarChar_det_diagonal [SecondCountableTopology 
     (ρ : (ι → F) ≃L[F] (ι → F)) {D : ι → F}
     (h : ρ.toLinearMap.toMatrix' = Matrix.diagonal D) :
     addEquivAddHaarChar ρ.toContinuousAddEquiv = ringHaarChar ρ.toLinearEquiv.det := by
-  have feq : ρ.toLinearMap = Matrix.toLin' (Matrix.diagonal D) := by
-    rw [← h, Matrix.toLin'_toMatrix']
-  have fdet : ρ.toLinearMap.det = ∏ i, D i := by rw [feq, LinearMap.det_toLin', det_diagonal]
+  have feq : ρ.toLinearMap = (Matrix.diagonal D).mulVecLin := by
+    rw [← h, LinearMap.mulVecLin_toMatrix']
+  have fdet : ρ.toLinearMap.det = ∏ i, D i := by rw [feq, Matrix.det_mulVecLin, det_diagonal]
   have hu (i : ι) : IsUnit (D i) := by
     refine IsUnit.prod_univ_iff.1 ?_ i
     rw [← fdet]
@@ -76,7 +76,7 @@ lemma addEquivAddHaarChar_eq_ringHaarChar_det_diagonal [SecondCountableTopology 
   -- `∏ i, ringHaarChar (D i)`: the left via `piCongrRight`, the right since `det ρ = ∏ i, D i`.
   have hρ : ρ.toContinuousAddEquiv = .piCongrRight fun i ↦ .mulLeft (hu i).unit := by
     ext x i
-    calc ρ.toContinuousAddEquiv x i = Matrix.toLin' (Matrix.diagonal D) x i := by rw [← feq]; rfl
+    calc ρ.toContinuousAddEquiv x i = (Matrix.diagonal D).mulVecLin x i := by rw [← feq]; rfl
       _ = D i * x i := mulVec_diagonal D x i
   have hdet : ρ.toLinearEquiv.det = ∏ i, (hu i).unit := by
     apply Units.val_inj.1
@@ -88,18 +88,18 @@ lemma addEquivAddHaarChar_eq_ringHaarChar_det_diagonal [SecondCountableTopology 
 -/
 lemma Matrix.TransvectionStruct.measurePreserving [SecondCountableTopology F]
     (t : Matrix.TransvectionStruct ι F) :
-    MeasurePreserving (⇑(Matrix.toLin' t.toMatrix)) addHaar addHaar := by
+    MeasurePreserving t.toMatrix.mulVecLin addHaar addHaar := by
   -- Step 1: replace `addHaar` by the product Haar measure `μ`.
   --         By uniqueness of Haar measures, they differ by a scalar, and
   --         measure-preservation is unaffected by scaling.
   let μ := Measure.pi fun _ : ι => (addHaar : Measure F)
-  suffices MeasurePreserving (⇑(toLin' t.toMatrix)) μ μ by
+  suffices MeasurePreserving t.toMatrix.mulVecLin μ μ by
     rw [isAddLeftInvariant_eq_smul_of_regular addHaar μ]
     apply MeasurePreserving.smul_measure this
   -- Step 2: prove invariance for the product Haar `μ`.
   --         This is the analogue of `Real.volume_preserving_transvectionStruct`.
-  have hc: Continuous (toLin' t.toMatrix) := LinearMap.continuous_on_pi (toLin' t.toMatrix)
-  have hm: Measurable (toLin' t.toMatrix) := hc.measurable
+  have hc: Continuous t.toMatrix.mulVecLin := LinearMap.continuous_on_pi t.toMatrix.mulVecLin
+  have hm: Measurable t.toMatrix.mulVecLin := hc.measurable
   refine ⟨hm, ?_⟩
   -- Step 3: reduce to checking the map preserves measure of rectangles.
   refine (pi_eq fun s hs ↦ ?_).symm
@@ -145,7 +145,7 @@ lemma addEquivAddHaarChar_eq_ringHaarChar_det_matrix_pi [SecondCountableTopology
     intro t hT
     let e := t.toMatrix.toContinuousLinearEquiv b hT
     have lhs_eq_one: addEquivAddHaarChar e.toContinuousAddEquiv = 1 := by
-        have: ⇑e.toContinuousAddEquiv = ⇑(toLin' t.toMatrix) := by rfl
+        have: ⇑e.toContinuousAddEquiv = ⇑t.toMatrix.mulVecLin := by rfl
         simp [addEquivAddHaarChar, this, (Matrix.TransvectionStruct.measurePreserving t).map_eq]
     have rhs_eq_one: ringHaarChar (LinearEquiv.det e.toLinearEquiv) = 1 := by
         simp [e, toContinuousLinearEquiv_toLinearEquiv, LinearEquiv.det_toLinearEquiv,

@@ -84,7 +84,7 @@ lemma Module.UniformlyBoundedRank.exists_finsupp_surjective (i) :
         (by rw [← finrank_eq_card_chooseBasisIndex]; exact (finrank_lt_bound R M i).le)
         (Fintype.equivFin _ x)
     · exact (Fin.castLE_injective _).comp (Fintype.equivFin _).injective
-  · simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, EquivLike.comp_surjective]
+  · simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, EquivLike.comp_surjective]
     refine (Finsupp.mapRange_surjective _ (map_zero _) Ideal.Quotient.mk_surjective).comp ?_
     exact Finsupp.comapDomain_surjective
       ((Fin.castLE_injective _).comp (Fintype.equivFin _).injective)
@@ -159,7 +159,7 @@ lemma Module.UniformlyBoundedRank.linearMap_eq_zero :
     ∀ᶠ i in F, ∀ x, linearMap R M F i x = 0 ↔ ∀ j, x j ∈ Ann R (M i) := by
   filter_upwards [rank_spec R M F] with i hi x
   rw [linearMap, dite_eq_left hi]
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     EmbeddingLike.map_eq_zero_iff, funext_iff]
   apply forall_congr' fun j ↦ ?_
   simp [Ideal.Quotient.eq_zero_iff_mem]

@@ -8,8 +8,9 @@ module
 public import Mathlib.Analysis.Quaternion -- for *notation* ℍ only!
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
 
-import Mathlib.RingTheory.SimpleModule.WedderburnArtin
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 import Mathlib.LinearAlgebra.Matrix.Unique
+import Mathlib.RingTheory.SimpleModule.WedderburnArtin
 
 /-!
 # Is Quaternion Algebra

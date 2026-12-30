@@ -689,11 +689,12 @@ theorem ramificationIdx_eq_ramificationIdx :
     .of_algebraMap_smul fun _ _ ↦ rfl
   have : FaithfulSMul (adicCompletionIntegers K v) (adicCompletionIntegers L w.val) :=
     FaithfulSMul.of_field_isFractionRing _ _ (adicCompletion K v) (adicCompletion L w.val)
-  -- `Ideal.ramificationIdx'` is the one characterised by `map p ≤ P ^ n` and `¬ map p ≤ P ^ (n+1)`,
-  -- so we check that characterisation for the global ramification index of `w/v`.
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx (v.completionIdeal K) (w.val.completionIdeal L)
-      (v.completionIdeal_ne_bot K)]
-  apply Ideal.ramificationIdx'_spec
+  -- The ramification index is the multiplicity of `P` in `map p`, which is characterised by
+  -- `map p ≤ P ^ n` and `¬ map p ≤ P ^ (n + 1)`, so we check that characterisation for the global
+  -- ramification index of `w/v`.
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity (v.completionIdeal K)
+      (w.val.completionIdeal L) (Ideal.map_ne_bot_of_ne_bot (v.completionIdeal_ne_bot K))]
+  apply multiplicity_eq_of_dvd_of_not_dvd <;> rw [Ideal.dvd_iff_le]
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
     rw [mem_completionIdeal_iff'] at hx

@@ -81,10 +81,10 @@ lemma exists_of_isInvariant_of_profinite
   have : ExpChar (S ⧸ Q) p := .prime hp
   have : PerfectField (S ⧸ Q) := Algebra.IsAlgebraic.perfectField (K := (R ⧸ P))
   let l : (S ⧸ Q) ≃ₐ[R ⧸ P] S ⧸ Q :=
-    { __ := iterateFrobeniusEquiv (S ⧸ Q) p k,
-      commutes' r := by
+    .ofCommutes (iterateFrobeniusEquiv (S ⧸ Q) p k)
+      fun r ↦ by
         dsimp [iterateFrobenius_def]
-        rw [← map_pow, ← hk, FiniteField.pow_card] }
+        rw [← map_pow, ← hk, FiniteField.pow_card]
   obtain ⟨σ, hσ⟩ := Ideal.Quotient.stabilizerHom_surjective_of_profinite (G := G) P Q l
   refine ⟨σ, fun x ↦ ?_⟩
   rw [← Ideal.Quotient.eq, Nat.card_eq_fintype_card, hk]

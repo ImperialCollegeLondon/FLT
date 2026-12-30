@@ -160,7 +160,7 @@ lemma smul_tmul_mem_range_iff (l : Type*) [Field l] [Algebra k l]
     refine ⟨φ w, ?_⟩
     have key := congrArg ψ hw
     simp only [hψ, LinearMap.coe_comp, Function.comp_apply, TensorProduct.mk_apply,
-      LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul] at key
+      LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul] at key
     -- `key : φ w • (1 : l) = φ e • c`
     rw [hφ, one_smul] at key
     rw [Algebra.algebraMap_eq_smul_one]
@@ -466,7 +466,7 @@ theorem isIrreducible_baseChange_of_finrank_eigenspace_eq_one
     intro hzero
     have hcontra := congrArg
       (fun t => (TensorProduct.rid k l).toLinearMap (LinearMap.lTensor l φ t)) hzero
-    simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul, hφ,
+    simp only [LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, hφ,
       one_smul, map_zero] at hcontra
     exact one_ne_zero hcontra
   have : Nontrivial (l ⊗[k] V) := nontrivial_of_ne _ _ hne
