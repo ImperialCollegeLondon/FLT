@@ -58,7 +58,8 @@ lemma IsIdempotentElem.ker_toCorner
       Subtype.ext he.eq.symm
 
 instance {R S T : Type*} [CommRing R] [CommRing S] [CommRing T] [Algebra R S] [Algebra R T]
-    (f : S →ₐ[R] T) (I : Ideal T) (J : Ideal R) [I.LiesOver J] : (I.comap f).LiesOver J := by
+    (f : S →ₐ[R] T) (I : Ideal T) (J : Ideal R) [I.LiesOver J] :
+    (I.comap (f : S →+* T)).LiesOver J := by
   constructor; ext; simp [I.over_def J]
 
 attribute [local instance] Localization.AtPrime.algebraOfLiesOver in

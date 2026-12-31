@@ -57,12 +57,11 @@ theorem Group.totallyDisconnected_of_pow_prime_eq_one
   exact ((Set.subsingleton_coe _).mp this).eq_singleton_of_mem mem_connectedComponent
 
 /-- A connected compact Hausdorff abelian topological group is divisible. -/
-@[to_additive /-- A connected compact Hausdorff abelian topological group is divisible. -/,
-  implicit_reducible]
-noncomputable def Group.rootable
+@[to_additive /-- A connected compact Hausdorff abelian topological group is divisible. -/]
+theorem Group.rootable
     (A : Type*) [CommGroup A] [TopologicalSpace A] [IsTopologicalGroup A]
-    [ConnectedSpace A] [CompactSpace A] [T2Space A] : RootableBy A ℕ := by
-  apply rootableByOfPowLeftSurj
+    [ConnectedSpace A] [CompactSpace A] [T2Space A] : IsRootableBy A ℕ := by
+  rw [isRootableBy_iff_pow_surjective]
   suffices ∀ p : ℕ, p.Prime → Function.Surjective fun a : A ↦ a ^ p by
     apply Nat.prime_composite_induction
     · simp
@@ -94,7 +93,7 @@ theorem CommGroup.no_compact_automorphisms
     [ConnectedSpace A] [CompactSpace A] [T2Space A] (K : Subgroup (ContinuousMonoidHom A A))
     (hK : IsCompact (K : Set (ContinuousMonoidHom A A))) :
     K = ⊥ := by
-  have A_rootable : RootableBy A ℕ := Group.rootable A
+  have A_rootable : IsRootableBy A ℕ := Group.rootable A
   rw [eq_bot_iff]
   intro f hf
   ext a
@@ -120,8 +119,9 @@ theorem CommGroup.no_compact_automorphisms
   suffices f.range ≤ (f ^ n).range by
     exact (Set.Subset.trans this hnf) ⟨a, rfl⟩ rfl
   rintro - ⟨b, rfl⟩
-  use RootableBy.root b n
-  simp [← map_pow, RootableBy.root_cancel b hn0]
+  obtain ⟨c, rfl⟩ := IsRootableBy.exists_root b hn0
+  use c
+  simp [← map_pow]
 
 /-- A compact Hausdorff ring is totally disconnected. -/
 instance {R : Type*} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]

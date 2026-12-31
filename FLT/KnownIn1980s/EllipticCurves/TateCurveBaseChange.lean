@@ -141,7 +141,7 @@ theorem tsum_lambert (q : k) (hq : valuation k q < 1) (c : ℕ → ℤ) :
   have hqpow : ∀ n : ℕ+, valuation k (q ^ (n : ℕ)) < 1 := fun n ↦ by
     rw [map_pow]
     calc valuation k q ^ (n : ℕ) ≤ valuation k q ^ 1 :=
-          pow_le_pow_right_of_le_one' hq.le n.pos
+          pow_le_pow_right_of_le_one hq.le n.pos
       _ = valuation k q := pow_one _
       _ < 1 := hq
   -- each row of the double series is a geometric series

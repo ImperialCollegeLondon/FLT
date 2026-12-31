@@ -208,7 +208,7 @@ theorem summable_of_valuation_le_pow {ι : Type*} {q : k} (hq : valuation k q < 
   refine (he N).subset fun i hi ↦ ?_
   simp only [Set.mem_ofPred_eq, sub_zero] at hi
   exact lt_of_not_ge fun hge ↦
-    hi (lt_of_le_of_lt ((hf i).trans (pow_le_pow_right_of_le_one' hq.le hge)) hN)
+    hi (lt_of_le_of_lt ((hf i).trans (pow_le_pow_right_of_le_one hq.le hge)) hN)
 
 /-- Powers of an element of the open unit disc tend to zero. -/
 theorem tendsto_pow_nhds_zero {x : k} (hx : valuation k x < 1) :
@@ -218,7 +218,7 @@ theorem tendsto_pow_nhds_zero {x : k} (hx : valuation k x < 1) :
   obtain ⟨N, hN⟩ := exists_pow_valuation_lt x hx γ
   filter_upwards [Filter.eventually_ge_atTop N] with n hn
   simp only [sub_zero, map_pow]
-  exact lt_of_le_of_lt (pow_le_pow_right_of_le_one' hx.le hn) hN
+  exact lt_of_le_of_lt (pow_le_pow_right_of_le_one hx.le hn) hN
 
 /-- Every integral power series is evaluable on the open unit disc of a nonarchimedean
 local field: integers have valuation at most `1`, so the terms have valuation at most
@@ -254,7 +254,7 @@ theorem valuation_evalInt_le_pow (q : k) (hq : valuation k q < 1) {F : ℤ⟦X�
       calc valuation k ((PowerSeries.coeff n F : ℤ) : k) * valuation k q ^ n
           ≤ 1 * valuation k q ^ n := mul_le_mul_left (valuation_intCast_le_one _) _
         _ = valuation k q ^ n := one_mul _
-        _ ≤ valuation k q ^ M := pow_le_pow_right_of_le_one' hq.le h
+        _ ≤ valuation k q ^ M := pow_le_pow_right_of_le_one hq.le h
   -- some partial sum is closer to the limit than `v(evalInt q F)`
   have hS : HasSum (fun n : ℕ ↦ ((PowerSeries.coeff n F : ℤ) : k) * q ^ n) (evalInt q F) :=
     (summable_evalInt q hq F).hasSum

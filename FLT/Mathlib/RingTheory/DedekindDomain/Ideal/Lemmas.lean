@@ -26,10 +26,10 @@ open scoped NumberField
 def RingEquiv.heightOneSpectrumComap {A B : Type*} [CommRing A] [CommRing B] (e : A ≃+* B)
     (P : HeightOneSpectrum B) : HeightOneSpectrum A :=
   {
-    asIdeal := .comap e P.asIdeal
-    isPrime := P.asIdeal.comap_isPrime e
-    ne_bot h := P.ne_bot <| Ideal.comap_injective_of_surjective e e.surjective <| by
-      rw [h, Ideal.comap_bot_of_injective e e.injective]
+    asIdeal := .comap (e : A →+* B) P.asIdeal
+    isPrime := P.asIdeal.comap_isPrime (e : A →+* B)
+    ne_bot h := P.ne_bot <| Ideal.comap_injective_of_surjective (e : A →+* B) e.surjective <| by
+      rw [h, Ideal.comap_bot_of_injective (e : A →+* B) e.injective]
   }
 
 open IsDedekindDomain in

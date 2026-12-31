@@ -405,7 +405,7 @@ theorem t2Space (R : Type*) {M : Type*} [Semiring R] [AddCommGroup M] [Module R 
   rw [IsTopologicalAddGroup.t2Space_iff_zero_closed]
   let f := (Module.Free.chooseBasis R M).repr |>.toLinearMap
   let g : (Module.Free.ChooseBasisIndex R M →₀ R) →ₗ[R] (Module.Free.ChooseBasisIndex R M → R) := {
-    __ := Finsupp.coeFnAddHom
+    __ := FunLike.coeAddMonoidHom _ _ _
     map_smul' _ _ := rfl
   }
   suffices hpre : (g.comp f) ⁻¹' {0} = {0}  by

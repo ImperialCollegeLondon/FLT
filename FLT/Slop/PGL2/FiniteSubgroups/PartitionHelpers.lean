@@ -540,7 +540,7 @@ theorem factorization_pgl_order (m : ℕ) (hm : m ≥ 1) :
     apply Nat.Coprime.pow_left
     rw [Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)]
     exact not_dvd_pred_pow p (2 * m) (Nat.mul_pos (Nat.succ_pos 1) hm))]
-  simp only [Finsupp.coe_add, Pi.add_apply]
+  simp only [add_apply]
   rw [(Fact.out : Nat.Prime p).factorization_pow, Finsupp.single_eq_same, h_zero, add_zero]
 
 
