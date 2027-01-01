@@ -76,7 +76,7 @@ lemma Nat.factorization_eq_one {n m p : ℕ}
     (h_ndvd : ¬ p ∣ m) :
     n.factorization p = 1 := by
   rw [h_eq, Nat.factorization_mul (by rintro rfl; exact h_ndvd (dvd_zero p)) hp.ne_zero,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h_ndvd,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd h_ndvd,
       hp.factorization, Finsupp.single_eq_same, zero_add]
 
 lemma Nat.factorization_eq_two {n m p : ℕ}
@@ -87,10 +87,10 @@ lemma Nat.factorization_eq_two {n m p : ℕ}
   rw [h_eq,
       Nat.factorization_mul (mul_ne_zero
           (by rintro rfl; exact h_ndvd (dvd_zero p)) hp.ne_zero) hp.ne_zero,
-      Finsupp.add_apply,
+      add_apply,
       hp.factorization, Finsupp.single_eq_same,
       Nat.factorization_mul (by rintro rfl; exact h_ndvd (dvd_zero p)) hp.ne_zero,
-      Finsupp.add_apply,
+      add_apply,
       hp.factorization, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd h_ndvd]
 
@@ -263,7 +263,8 @@ theorem finite_of_closure_finite (S : Set (K p)) (hS : S.Finite) : Finite (Subfi
     Module.finite_iff_finite.mp (IntermediateField.finiteDimensional_adjoin
       (fun x _ ↦ isAlgebraic_iff_isIntegral.mp ((AlgebraicClosure.isAlgebraic (ZMod p)).isAlgebraic x)))
   let f : Subfield.closure (s : Set (K p)) → IntermediateField.adjoin (ZMod p) (s : Set (K p)) :=
-    fun x ↦ ⟨x.val, Subfield.closure_le.mpr (fun _ hx ↦ IntermediateField.subset_adjoin (ZMod p) (s : Set (K p)) hx) x.property⟩
+    fun x ↦ ⟨x.val, Subfield.closure_le (t := (IntermediateField.adjoin (ZMod p) (s : Set (K p))).toSubfield) |>.mpr
+      (fun _ hx ↦ IntermediateField.subset_adjoin (ZMod p) (s : Set (K p)) hx) x.property⟩
   exact Finite.of_injective f (fun x y h ↦ Subtype.ext (show x.val = y.val by
     change (f x).val = (f y).val
     rw [h]))

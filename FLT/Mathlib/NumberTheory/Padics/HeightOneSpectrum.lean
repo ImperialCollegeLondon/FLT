@@ -45,7 +45,8 @@ end IsIntegralClosure
 local instance : Infinite R := .of_injective _ (IsIntegralClosure.intEquiv R).symm.injective
 
 theorem pow_natGenerator_dvd_iff (v : HeightOneSpectrum R) {n : ℕ} (m : ℕ) :
-    natGenerator v ^ m ∣ n ↔ ↑n ∈ (v.asIdeal.map (IsIntegralClosure.intEquiv R)) ^ m := by
+    natGenerator v ^ m ∣ n ↔
+      ↑n ∈ (v.asIdeal.map (IsIntegralClosure.intEquiv R : R →+* ℤ)) ^ m := by
   rw [← span_natGenerator, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
   exact Int.ofNat_dvd.symm
 
@@ -56,7 +57,8 @@ theorem natGenerator_eq_absNorm (v : HeightOneSpectrum R) :
   rw [natGenerator]
   conv_lhs =>
     enter[1, 1]
-    rw [← Int.ideal_span_absNorm_eq_self (Ideal.map (IsIntegralClosure.intEquiv R) v.asIdeal)]
+    rw [← Int.ideal_span_absNorm_eq_self
+      (Ideal.map (IsIntegralClosure.intEquiv R : R →+* ℤ) v.asIdeal)]
   rw [Int.natAbs_eq_iff_associated.2 <| Submodule.IsPrincipal.associated_generator_span_self _]
   obtain ⟨g, hg⟩ := IsPrincipalIdealRing.principal v.asIdeal
   simp only [hg, Ideal.submodule_span_eq, Ideal.map_span, Set.image_singleton,

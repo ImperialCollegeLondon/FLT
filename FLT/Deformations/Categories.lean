@@ -249,7 +249,7 @@ lemma toResidueField_surjective (R : ProartinianCat 𝓞) :
   (IsResidueAlgebra.algEquiv 𝓞 R).symm.surjective.comp Ideal.Quotient.mk_surjective
 
 lemma ker_toResidueField (R : ProartinianCat 𝓞) :
-    RingHom.ker (toResidueField R).hom = maximalIdeal R :=
+    RingHom.ker (toResidueField R).hom.toRingHom = maximalIdeal R :=
   (RingHom.ker_comp_of_injective _ (f := (IsResidueAlgebra.algEquiv 𝓞 R).symm.toRingHom)
     (IsResidueAlgebra.algEquiv 𝓞 R).symm.injective).trans Ideal.mk_ker
 

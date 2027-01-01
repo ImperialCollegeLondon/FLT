@@ -312,7 +312,7 @@ theorem isMinimal_of_valuation_c₄_eq_one (W : WeierstrassCurve K) [IsIntegral 
     simpa [← integralModel_c₄_eq R (C • W)] using valuation_le_one _ _
   rw [variableChange_c₄, map_mul, map_pow, hc₄, mul_one] at hint
   simpa [variableChange_Δ, map_mul, map_pow] using mul_le_of_le_one_left'
-    (pow_le_one' ((pow_le_one_iff (by norm_num)).mp hint) 12)
+    (pow_le_one ((pow_le_one_iff (by norm_num)).mp hint) 12)
 
 /-- For a minimal Weierstrass model `W`, no integral change of variables increases the valuation
 of the discriminant. -/

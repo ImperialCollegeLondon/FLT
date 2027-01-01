@@ -549,7 +549,7 @@ lemma FiniteAdeleRing.Aux.f_g_local_global
     rw [← LinearMap.toMatrix_apply, localcomponent_matrix]
   have hf : m = LinearMap.toMatrix' (f K B φ) := toMatrix_f K B φ
   simp only [ ← basis_repr_eq', local_repr_eq, m, hf, g,
-    ContinuousAddEquiv.trans_apply, map_smul, Finsupp.coe_smul, Pi.smul_apply]
+    ContinuousAddEquiv.trans_apply, map_smul, FunLike.coe_smul, Pi.smul_apply]
   -- Up to here, what we have done is to simplify the RHS `e (localcomponent φ)` in terms of
   -- the matrix rep of `φ`, which is the same as the matrix rep of `f φ` by `toMatrix_f` above.
   -- What remains is to simplify `g`, i.e. to simplify `ContinuousAddEquiv.restrictedProductPi`.

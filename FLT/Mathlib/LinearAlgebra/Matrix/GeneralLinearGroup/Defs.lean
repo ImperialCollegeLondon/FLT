@@ -17,21 +17,7 @@ Material destined for Mathlib.
 
 namespace Matrix.GeneralLinearGroup
 
-variable {n R : Type*} [DecidableEq n] [Fintype n] [CommRing R]
-
-/-- The invertible diagonal matrix associated to a vector of units (the diagonal entries).
--/
-def diagonal (d : n → Rˣ) : GL n R :=
-  ⟨.diagonal (d ·), .diagonal <| fun i ↦ ((d i)⁻¹ : Rˣ),
-    by simp, by simp⟩
-
-@[simp]
-lemma val_diagonal (d : n → Rˣ) :
-    (diagonal d).val = .diagonal (d ·) := rfl
-
-@[simp]
-lemma diagonal_one : diagonal (n := n) (R := R) 1 = 1 := by
-  ext; simp [Matrix.GeneralLinearGroup.diagonal]
+variable {R : Type*} [CommRing R]
 
 namespace GL2
 

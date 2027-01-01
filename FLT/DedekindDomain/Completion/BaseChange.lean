@@ -701,7 +701,7 @@ theorem ramificationIdx_eq_ramificationIdx :
     rw [Ideal.mem_comap, adicCompletion.mem_completionIdeal_pow, integer_algebraMap_apply,
       valued_adicCompletionSemialgHom]
     rw [WithZero.ofAdd_neg_ofNat_pow]
-    apply pow_le_pow_left' hx
+    apply pow_le_pow_left hx
   · obtain ⟨ϖ, hϖ⟩ := adicCompletion.exists_uniformizer K v
     have hϖ' : ϖ ∈ v.completionIdeal K := by
       rw [mem_completionIdeal_iff, hϖ]

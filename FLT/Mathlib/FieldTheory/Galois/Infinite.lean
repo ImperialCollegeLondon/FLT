@@ -197,18 +197,18 @@ lemma InfiniteGalois.evalMulActionHom_bijective [Algebra.Etale K A] [IsGalois K 
   have H₂ : Function.Injective F := by
     intros f₁ f₂ e
     ext g
-    obtain ⟨σ, hσ⟩ : ∃ σ : L ≃ₐ[K] L, σ • emb (RingHom.ker g) = Ideal.kerLiftAlg g := by
-      let := (emb (RingHom.ker g)).toAlgebra
-      have : IsScalarTower K (A ⧸ RingHom.ker g) L :=
-        .of_algebraMap_eq' (emb (RingHom.ker g)).comp_algebraMap.symm
+    obtain ⟨σ, hσ⟩ : ∃ σ : L ≃ₐ[K] L, σ • emb (RingHom.ker (g : A →+* L)) = Ideal.kerLiftAlg g := by
+      let := (emb (RingHom.ker (g : A →+* L))).toAlgebra
+      have : IsScalarTower K (A ⧸ RingHom.ker (g : A →+* L)) L :=
+        .of_algebraMap_eq' (emb (RingHom.ker (g : A →+* L))).comp_algebraMap.symm
       exact ⟨.ofBijective ((Ideal.kerLiftAlg g).liftNormal L) (AlgHom.normal_bijective _ _ _ _),
         AlgHom.ext ((Ideal.kerLiftAlg g).liftNormal_commutes L)⟩
-    have hσ' : σ • (emb (RingHom.ker g)).comp (Ideal.Quotient.mkₐ _ _) = g :=
+    have hσ' : σ • (emb (RingHom.ker (g : A →+* L))).comp (Ideal.Quotient.mkₐ _ _) = g :=
       AlgHom.ext fun x ↦ DFunLike.congr_fun hσ (Ideal.Quotient.mk _ x)
     rw [← hσ', map_smul, map_smul, ← hF', ← hF']
     congr 2
     exact congr_fun ((IsArtinianRing.equivPi A).symm.injective e)
-      ⟨RingHom.ker g, inferInstanceAs (RingHom.ker g).IsMaximal⟩
+      ⟨RingHom.ker (g : A →+* L), inferInstanceAs (RingHom.ker (g : A →+* L)).IsMaximal⟩
   exact ⟨H₁.injective, fun x ↦ ⟨F x, H₂ (H₁ (F x))⟩⟩
 
 attribute [local instance] Ideal.Quotient.field Algebra.FormallyUnramified.isSeparable in

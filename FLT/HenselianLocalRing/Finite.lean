@@ -139,8 +139,8 @@ lemma HenselianLocalRing.exists_completeOrthogonalIdempotents_forall_isLocalRing
     have he₀ := (he.idem i.castSucc).map ψ'
     let Q := (P' i).comap Algebra.TensorProduct.includeRight.toRingHom
     have _ : (P' i).LiesOver 𝓂[R] := .trans _ P _
-    have _ : Q.LiesOver 𝓂[R] :=
-      inferInstanceAs (((P' i).comap Algebra.TensorProduct.includeRight).LiesOver _)
+    have _ : Q.LiesOver 𝓂[R] := inferInstanceAs
+      (((P' i).comap (RingHomClass.toRingHom Algebra.TensorProduct.includeRight)).LiesOver _)
     have _ : (P' i).LiesOver 𝓂[R] := .trans _ P _
     have : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) _
       (by rw [← Q.over_def 𝓂[R]]; infer_instance)
@@ -256,7 +256,7 @@ lemma HenselianLocalRing.of_finite
     (algebraMap _ _ a₀) (by simpa using ha₀)
   have hφ : Function.Surjective φ := residue_surjective.forall.mpr fun x ↦ ⟨.of f x, by simp [φ]⟩
   have : (RingHom.ker φ.toRingHom).IsMaximal := RingHom.ker_isMaximal_of_surjective _ hφ
-  obtain ⟨i, hi⟩ : ∃ i, e i ∉ RingHom.ker φ := by
+  obtain ⟨i, hi⟩ : ∃ i, e i ∉ RingHom.ker φ.toRingHom := by
     by_contra! H
     exact Ideal.one_notMem (RingHom.ker φ.toRingHom) (he.complete ▸ sum_mem fun i _ ↦ H i)
   have : Module.Finite A (he.idem i).Corner := .of_surjective

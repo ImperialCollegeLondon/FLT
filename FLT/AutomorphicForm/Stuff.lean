@@ -22,10 +22,6 @@ import Mathlib.Topology.Algebra.Group.Units
 
 attribute [-simp] RingHom.toMonoidHom_eq_coe
 
-@[simp]
-lemma RingHom.coe_toMonoidHom {α β : Type*} [NonAssocSemiring α] [NonAssocSemiring β]
-    (f : α →+* β) : ⇑f.toMonoidHom = f := rfl
-
 /-- `Set.matrix` is equivalent to matrices on the subtype. -/
 @[simps]
 def Set.matrixEquiv {m n α : Type*} (S : Set α) :
