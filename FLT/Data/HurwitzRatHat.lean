@@ -93,6 +93,300 @@ lemma injective_zHat :
 lemma canonicalForm (z : D^) : ∃ (N : ℕ+) (z' : 𝓞^), z = j₁ ((N⁻¹ : ℚ) ⊗ₜ 1 : D) * j₂ z' := by
   sorry
 
-lemma completed_units (z : D^ˣ) : ∃ (u : Dˣ) (v : 𝓞^ˣ), (z : D^) = j₁ u * j₂ v := sorry
+private noncomputable def hurwitzToFin4Add : 𝓞 ≃+ (Fin 4 → ℤ) where
+  toFun o := ![o.re, o.imO, o.imI, o.imOI]
+  invFun f := ⟨f 0, f 1, f 2, f 3⟩
+  left_inv o := by ext <;> rfl
+  right_inv f := funext fun i ↦ by fin_cases i <;> rfl
+  map_add' o₁ o₂ := funext fun i ↦ by fin_cases i <;> rfl
+
+private noncomputable def hurwitzToFin4 : 𝓞 ≃ₗ[ℤ] (Fin 4 → ℤ) :=
+  hurwitzToFin4Add.toIntLinearEquiv
+
+private noncomputable def hatTmul (o : 𝓞) (w : ZHat) : 𝓞^ :=
+  (o ⊗ₜ[ℤ] w : 𝓞 ⊗[ℤ] ZHat)
+
+private noncomputable def ratTmul (q : ℚ) (o : 𝓞) : D :=
+  (q ⊗ₜ[ℤ] o : ℚ ⊗[ℤ] 𝓞)
+
+private lemma hatTmul_mul (o₁ o₂ : 𝓞) (w₁ w₂ : ZHat) :
+    hatTmul o₁ w₁ * hatTmul o₂ w₂ = hatTmul (o₁ * o₂) (w₁ * w₂) :=
+  Algebra.TensorProduct.tmul_mul_tmul o₁ o₂ w₁ w₂
+
+private lemma hatTmul_add_left (o₁ o₂ : 𝓞) (w : ZHat) :
+    hatTmul (o₁ + o₂) w = hatTmul o₁ w + hatTmul o₂ w :=
+  TensorProduct.add_tmul o₁ o₂ w
+
+private lemma hatTmul_add_right (o : 𝓞) (w₁ w₂ : ZHat) :
+    hatTmul o (w₁ + w₂) = hatTmul o w₁ + hatTmul o w₂ :=
+  TensorProduct.tmul_add o w₁ w₂
+
+private lemma hatTmul_zero_left (w : ZHat) : hatTmul 0 w = 0 := by
+  simp [hatTmul]; rfl
+
+private lemma hatTmul_zero_right (o : 𝓞) : hatTmul o 0 = 0 := by
+  simp [hatTmul]; rfl
+
+private lemma hatTmul_natCast_one (k : ℕ) : hatTmul (k : 𝓞) 1 = (k : 𝓞^) := by
+  change (Algebra.TensorProduct.includeLeft : 𝓞 →ₐ[ℤ] 𝓞 ⊗[ℤ] ZHat) (k : 𝓞) = (k : 𝓞 ⊗[ℤ] ZHat)
+  exact map_natCast _ k
+
+private lemma ratTmul_mul (q₁ q₂ : ℚ) (o₁ o₂ : 𝓞) :
+    ratTmul q₁ o₁ * ratTmul q₂ o₂ = ratTmul (q₁ * q₂) (o₁ * o₂) :=
+  Algebra.TensorProduct.tmul_mul_tmul q₁ q₂ o₁ o₂
+
+private lemma ratTmul_one_one : ratTmul 1 1 = (1 : D) := rfl
+
+private lemma ratTmul_natCast_one (k : ℕ) : ratTmul (k : ℚ) 1 = (k : D) := by
+  change (Algebra.TensorProduct.includeLeft : ℚ →ₐ[ℤ] ℚ ⊗[ℤ] 𝓞) (k : ℚ) = (k : ℚ ⊗[ℤ] 𝓞)
+  exact map_natCast _ k
+
+private noncomputable def hurwitzHatCoord (i : Fin 4) : 𝓞^ →ₗ[ℤ] ZHat :=
+  TensorProduct.lift <| LinearMap.mk₂ ℤ (fun (o : 𝓞) (w : ZHat) ↦ (hurwitzToFin4 o i : ZHat) * w)
+    (fun o₁ o₂ w ↦ by rw [map_add, Pi.add_apply, Int.cast_add, add_mul])
+    (fun k o w ↦ by
+      rw [map_smul, Pi.smul_apply, smul_eq_mul, Int.cast_mul, mul_assoc, zsmul_eq_mul])
+    (fun o w₁ w₂ ↦ by rw [mul_add])
+    (fun k o w ↦ by rw [zsmul_eq_mul, zsmul_eq_mul, mul_left_comm])
+
+private lemma hurwitzHatCoord_hatTmul (i : Fin 4) (o : 𝓞) (w : ZHat) :
+    hurwitzHatCoord i (hatTmul o w) = (hurwitzToFin4 o i : ZHat) * w := rfl
+
+private noncomputable def hurwitzHatOfCoords (f : Fin 4 → ZHat) : 𝓞^ :=
+  ∑ i : Fin 4, hatTmul (hurwitzToFin4.symm (Pi.single i 1)) (f i)
+
+private lemma hurwitzHat_ofCoords_coord (X : 𝓞^) :
+    hurwitzHatOfCoords (fun i ↦ hurwitzHatCoord i X) = X := by
+  induction (X : 𝓞 ⊗[ℤ] ZHat) using TensorProduct.inductionOn with
+  | tmul o w =>
+    change hurwitzHatOfCoords (fun i ↦ hurwitzHatCoord i (hatTmul o w)) = hatTmul o w
+    simp only [hurwitzHatOfCoords, hurwitzHatCoord_hatTmul]
+    have hterm : ∀ i : Fin 4,
+        hatTmul (hurwitzToFin4.symm (Pi.single i 1)) ((hurwitzToFin4 o i : ZHat) * w) =
+        hatTmul ((hurwitzToFin4 o i : ℤ) • hurwitzToFin4.symm (Pi.single i 1)) w := fun i ↦ by
+      change (hurwitzToFin4.symm (Pi.single i 1) : 𝓞) ⊗ₜ[ℤ] ((hurwitzToFin4 o i : ZHat) * w) =
+        ((hurwitzToFin4 o i : ℤ) • hurwitzToFin4.symm (Pi.single i 1)) ⊗ₜ[ℤ] w
+      rw [← zsmul_eq_mul, TensorProduct.tmul_smul, TensorProduct.smul_tmul']
+    simp_rw [hterm]
+    change (∑ i : Fin 4, ((hurwitzToFin4 o i : ℤ) • hurwitzToFin4.symm (Pi.single i 1)) ⊗ₜ[ℤ] w) =
+      o ⊗ₜ[ℤ] w
+    rw [← TensorProduct.sum_tmul]
+    congr 1
+    simp_rw [← map_smul, ← map_sum]
+    apply hurwitzToFin4.injective
+    rw [LinearEquiv.apply_symm_apply]
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  | add x y hx hy =>
+    have hadd : ∀ i : Fin 4,
+        hurwitzHatCoord i ((x : 𝓞^) + (y : 𝓞^)) =
+        hurwitzHatCoord i (x : 𝓞^) + hurwitzHatCoord i (y : 𝓞^) := fun i ↦
+      map_add (hurwitzHatCoord i) (x : 𝓞^) (y : 𝓞^)
+    change hurwitzHatOfCoords (fun i ↦ hurwitzHatCoord i ((x : 𝓞^) + (y : 𝓞^))) =
+      (x : 𝓞^) + (y : 𝓞^)
+    simp_rw [hurwitzHatOfCoords, hadd, hatTmul_add_right, Finset.sum_add_distrib]
+    exact congrArg₂ (· + ·) hx hy
+
+private lemma hurwitzHat_torsionfree (N : ℕ+) (a : 𝓞^) (ha : a * (N : 𝓞^) = 0) : a = 0 := by
+  rw [← hurwitzHat_ofCoords_coord a]
+  have hzero : ∀ i : Fin 4, hurwitzHatCoord i a = 0 := fun i ↦ by
+    apply ZHat.eq_zero_of_mul_eq_zero N
+    have hmul : a * (N : 𝓞^) = (N : ℕ) • a := by rw [nsmul_eq_mul, Nat.cast_comm]
+    have hc := congrArg (hurwitzHatCoord i) (hmul.symm.trans ha)
+    rw [map_nsmul, map_zero, nsmul_eq_mul] at hc
+    exact hc
+  simp [hurwitzHatOfCoords, hzero, hatTmul_zero_right]
+
+private lemma hurwitzHat_dense (N : ℕ+) (X : 𝓞^) :
+    ∃ (x₀ : 𝓞) (q : 𝓞^), X = hatTmul x₀ 1 + q * (N : 𝓞^) := by
+  choose qf rf hrf _ using fun i : Fin 4 ↦ ZHat.nat_dense N (hurwitzHatCoord i X)
+  let x₀ : 𝓞 := hurwitzToFin4.symm fun i ↦ (rf i : ℤ)
+  let q : 𝓞^ := hurwitzHatOfCoords qf
+  refine ⟨x₀, q, ?_⟩
+  rw [← hurwitzHat_ofCoords_coord X]
+  have hx₀ : hatTmul x₀ 1 = hurwitzHatOfCoords fun i ↦ (rf i : ZHat) := by
+    rw [← hurwitzHat_ofCoords_coord (hatTmul x₀ 1)]
+    congr 1
+    ext i
+    simp [hurwitzHatCoord_hatTmul, x₀]
+  have hqN : q * (N : 𝓞^) = hurwitzHatOfCoords fun i ↦ (N : ZHat) * qf i := by
+    have h1 : q * (N : 𝓞^) = (N : ℕ) • q := by rw [nsmul_eq_mul, Nat.cast_comm]
+    rw [h1]
+    simp only [q, hurwitzHatOfCoords, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    change (N : ℕ) • (hurwitzToFin4.symm (Pi.single i 1) ⊗ₜ[ℤ] qf i : 𝓞 ⊗[ℤ] ZHat) =
+      hurwitzToFin4.symm (Pi.single i 1) ⊗ₜ[ℤ] ((N : ZHat) * qf i)
+    rw [← TensorProduct.tmul_smul, nsmul_eq_mul]
+  rw [hx₀, hqN]
+  simp only [hurwitzHatOfCoords, ← Finset.sum_add_distrib, ← hatTmul_add_right]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [hrf i, add_comm]
+
+private lemma hurwitz_star_mul_self (g : 𝓞) : star g * g = (Hurwitz.norm g : 𝓞) := by
+  ext <;> simp only [Hurwitz.norm, Hurwitz.intCast_re, Hurwitz.intCast_im_o,
+    Hurwitz.intCast_im_i, Hurwitz.intCast_im_oi, Hurwitz.mul_re, Hurwitz.mul_im_o,
+    Hurwitz.mul_im_i, Hurwitz.mul_im_oi, Hurwitz.star_re, Hurwitz.star_im_o,
+    Hurwitz.star_im_i, Hurwitz.star_im_oi] <;> ring
+
+private lemma ratTmul_central (q : ℚ) (d : D) :
+    ratTmul q 1 * d = d * ratTmul q 1 := by
+  induction (d : ℚ ⊗[ℤ] 𝓞) using TensorProduct.inductionOn with
+  | tmul r o =>
+    change ratTmul q 1 * ratTmul r o = ratTmul r o * ratTmul q 1
+    rw [ratTmul_mul, ratTmul_mul, one_mul, mul_one, mul_comm]
+  | add d₁ d₂ h₁ h₂ =>
+    let a₁ : D := d₁
+    let a₂ : D := d₂
+    change ratTmul q 1 * (a₁ + a₂) = (a₁ + a₂) * ratTmul q 1
+    rw [mul_add, add_mul]
+    exact congrArg₂ (· + ·) h₁ h₂
+
+private lemma j₁_ratTmul_central (q : ℚ) (y : D^) :
+    j₁ (ratTmul q 1) * y = y * j₁ (ratTmul q 1) := by
+  induction (y : D ⊗[ℤ] ZHat) using TensorProduct.inductionOn with
+  | tmul d t =>
+    have hmul₁ : (ratTmul q 1 ⊗ₜ[ℤ] (1 : ZHat) : D ⊗[ℤ] ZHat) * (d ⊗ₜ[ℤ] t) =
+        (ratTmul q 1 * d) ⊗ₜ[ℤ] ((1 : ZHat) * t) :=
+      Algebra.TensorProduct.tmul_mul_tmul _ _ _ _
+    have hmul₂ : (d ⊗ₜ[ℤ] t : D ⊗[ℤ] ZHat) * (ratTmul q 1 ⊗ₜ[ℤ] (1 : ZHat)) =
+        (d * ratTmul q 1) ⊗ₜ[ℤ] (t * (1 : ZHat)) :=
+      Algebra.TensorProduct.tmul_mul_tmul _ _ _ _
+    change (ratTmul q 1 ⊗ₜ[ℤ] (1 : ZHat) : D ⊗[ℤ] ZHat) * (d ⊗ₜ[ℤ] t) =
+      (d ⊗ₜ[ℤ] t) * (ratTmul q 1 ⊗ₜ[ℤ] (1 : ZHat))
+    rw [hmul₁, hmul₂, one_mul, mul_one, ratTmul_central]
+  | add y₁ y₂ h₁ h₂ =>
+    let b₁ : D^ := y₁
+    let b₂ : D^ := y₂
+    change j₁ (ratTmul q 1) * (b₁ + b₂) = (b₁ + b₂) * j₁ (ratTmul q 1)
+    rw [mul_add, add_mul]
+    exact congrArg₂ (· + ·) h₁ h₂
+
+private lemma completed_units_of_mem_j₂ (w : D^ˣ) (X : 𝓞^) (hX : (w : D^) = j₂ X) :
+    ∃ (u : Dˣ) (v : 𝓞^ˣ), (w : D^) = j₂ v * j₁ u := by
+  obtain ⟨M, Y, hY⟩ := canonicalForm (w⁻¹ : D^ˣ).val
+  have hY' : (w⁻¹ : D^ˣ).val = j₁ (ratTmul (M : ℚ)⁻¹ 1) * j₂ Y := hY
+  have hj₂_nat : ∀ k : ℕ, j₂ (k : 𝓞^) = (k : D^) := fun k ↦ map_natCast j₂ k
+  have hj₁_nat : ∀ k : ℕ, j₁ (ratTmul (k : ℚ) 1) = (k : D^) := fun k ↦ by
+    rw [ratTmul_natCast_one, map_natCast]
+  have hM_mul_inv : ratTmul (M : ℚ) 1 * ratTmul (M : ℚ)⁻¹ 1 = 1 := by
+    rw [ratTmul_mul, mul_one, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr M.ne_zero), ratTmul_one_one]
+  have hYX : Y * X = (M : 𝓞^) := by
+    apply injective_zHat
+    rw [map_mul, hj₂_nat, ← hX]
+    calc
+      j₂ Y * (w : D^) = j₁ (ratTmul (M : ℚ) 1 * ratTmul (M : ℚ)⁻¹ 1) * j₂ Y * (w : D^) := by
+        rw [hM_mul_inv, map_one, one_mul]
+      _ = j₁ (ratTmul (M : ℚ) 1) * ((j₁ (ratTmul (M : ℚ)⁻¹ 1) * j₂ Y) * (w : D^)) := by
+        rw [map_mul, mul_assoc, mul_assoc, ← mul_assoc (j₁ (ratTmul (M : ℚ)⁻¹ 1))]
+      _ = (M : D^) := by
+        rw [← hY', ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one, hj₁_nat]
+  have hXY : X * Y = (M : 𝓞^) := by
+    apply injective_zHat
+    rw [map_mul, hj₂_nat, ← hX]
+    calc
+      (w : D^) * j₂ Y = (w : D^) * (j₁ (ratTmul (M : ℚ) 1 * ratTmul (M : ℚ)⁻¹ 1) * j₂ Y) := by
+        rw [hM_mul_inv, map_one, one_mul]
+      _ = (w : D^) * (j₁ (ratTmul (M : ℚ) 1) * (w⁻¹ : D^ˣ).val) := by
+        rw [map_mul, mul_assoc, ← hY']
+      _ = (M : D^) := by
+        rw [hj₁_nat, ← mul_assoc, ← Nat.cast_comm, mul_assoc, ← Units.val_mul,
+          mul_inv_cancel, Units.val_one, mul_one]
+  let J : Submodule 𝓞 𝓞 :=
+    { carrier := { a : 𝓞 | ∃ t : 𝓞^, hatTmul a 1 = t * X }
+      zero_mem' := ⟨0, by rw [hatTmul_zero_left, zero_mul]⟩
+      add_mem' := fun ⟨t₁, h₁⟩ ⟨t₂, h₂⟩ ↦
+        ⟨t₁ + t₂, by rw [hatTmul_add_left, h₁, h₂, add_mul]⟩
+      smul_mem' := fun c a ⟨t, ht⟩ ↦
+        ⟨hatTmul c 1 * t, by rw [smul_eq_mul, mul_assoc, ← ht, hatTmul_mul, mul_one]⟩ }
+  obtain ⟨g, hg⟩ := Hurwitz.left_ideal_princ J
+  have hMJ : (M : 𝓞) ∈ J := ⟨Y, by rw [hYX, hatTmul_natCast_one]⟩
+  have hg_ne : g ≠ 0 := by
+    rintro rfl
+    rw [Submodule.span_zero_singleton] at hg
+    have hM0 : (M : 𝓞) = 0 := by simp [hg] at hMJ
+    exact M.ne_zero (Nat.cast_eq_zero.mp hM0)
+  have hnorm_pos : 0 < Hurwitz.norm g :=
+    lt_of_le_of_ne (Hurwitz.norm_nonneg g) (Ne.symm ((Hurwitz.norm_eq_zero g).not.mpr hg_ne))
+  let N : ℕ+ := ⟨(Hurwitz.norm g).toNat, Int.pos_iff_toNat_pos.mp hnorm_pos⟩
+  have hN_int : (N : ℤ) = Hurwitz.norm g := Int.toNat_of_nonneg (le_of_lt hnorm_pos)
+  have hN_o_l : (N : 𝓞) = star g * g := by
+    rw [← Int.cast_natCast, hN_int, hurwitz_star_mul_self]
+  have hN_o_r : (N : 𝓞) = g * star g := by
+    rw [← Int.cast_natCast, hN_int, Hurwitz.norm_eq_mul_conj]
+  have hN_hat_l : (N : 𝓞^) = hatTmul (star g) 1 * hatTmul g 1 := by
+    rw [hatTmul_mul, mul_one, ← hN_o_l, hatTmul_natCast_one]
+  have hN_hat_r : (N : 𝓞^) = hatTmul g 1 * hatTmul (star g) 1 := by
+    rw [hatTmul_mul, mul_one, ← hN_o_r, hatTmul_natCast_one]
+  have hgJ : g ∈ J := by rw [hg]; exact Submodule.subset_span (Set.mem_singleton g)
+  obtain ⟨w₀, hw₀⟩ := hgJ
+  obtain ⟨x₀, q, hxq⟩ := hurwitzHat_dense N X
+  have hx₀J : x₀ ∈ J := by
+    refine ⟨1 - q * hatTmul (star g) 1 * w₀, ?_⟩
+    rw [sub_mul, one_mul, mul_assoc, mul_assoc, ← hw₀, ← hN_hat_l]
+    exact eq_sub_of_add_eq hxq.symm
+  rw [hg, Submodule.mem_span_singleton] at hx₀J
+  obtain ⟨c, hc⟩ := hx₀J
+  have hc' : c * g = x₀ := hc
+  let v' : 𝓞^ := hatTmul c 1 + q * hatTmul (star g) 1
+  have hv'X : v' * hatTmul g 1 = X := by
+    simp only [v', add_mul, hatTmul_mul, mul_one, hc', mul_assoc, ← hN_hat_l]
+    exact hxq.symm
+  have hw₀v' : w₀ * v' = 1 := by
+    have h0 : (1 - w₀ * v') * (N : 𝓞^) = 0 := by
+      rw [hN_hat_r, ← mul_assoc, sub_mul, one_mul, mul_assoc, hv'X, ← hw₀, sub_self, zero_mul]
+    exact (sub_eq_zero.mp (hurwitzHat_torsionfree N _ h0)).symm
+  have hv'w₀ : v' * w₀ = 1 := by
+    have h0 : (1 - v' * w₀) * (M : 𝓞^) = 0 := by
+      rw [← hXY, ← mul_assoc, sub_mul, one_mul, mul_assoc, ← hw₀, hv'X, sub_self, zero_mul]
+    exact (sub_eq_zero.mp (hurwitzHat_torsionfree M _ h0)).symm
+  let v : 𝓞^ˣ := ⟨v', w₀, hv'w₀, hw₀v'⟩
+  have hN_q_ne : ((N : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr N.ne_zero
+  have hN_mul_cancel : ratTmul (N : ℚ)⁻¹ (N : 𝓞) = 1 := by
+    change (((N : ℕ) : ℚ)⁻¹) ⊗ₜ[ℤ] ((N : ℕ) : 𝓞) = (1 : ℚ) ⊗ₜ[ℤ] (1 : 𝓞)
+    have hNo : ((N : ℕ) : 𝓞) = (N : ℕ) • (1 : 𝓞) := (nsmul_one (N : ℕ)).symm
+    rw [hNo, TensorProduct.tmul_smul, TensorProduct.smul_tmul', nsmul_eq_mul,
+      mul_inv_cancel₀ hN_q_ne]
+  have hu_val_inv : ratTmul 1 g * ratTmul (N : ℚ)⁻¹ (star g) = 1 := by
+    rw [ratTmul_mul, one_mul, ← hN_o_r, hN_mul_cancel]
+  have hu_inv_val : ratTmul (N : ℚ)⁻¹ (star g) * ratTmul 1 g = 1 := by
+    rw [ratTmul_mul, mul_one, ← hN_o_l, hN_mul_cancel]
+  let u : Dˣ := ⟨ratTmul 1 g, ratTmul (N : ℚ)⁻¹ (star g), hu_val_inv, hu_inv_val⟩
+  refine ⟨u, v, ?_⟩
+  rw [hX, ← hv'X, map_mul]
+  rfl
+
+lemma completed_units (z : D^ˣ) : ∃ (u : Dˣ) (v : 𝓞^ˣ), (z : D^) = j₁ u * j₂ v := by
+  obtain ⟨N, X, hX⟩ := canonicalForm (z⁻¹ : D^ˣ).val
+  have hX' : (z⁻¹ : D^ˣ).val = j₁ (ratTmul (N : ℚ)⁻¹ 1) * j₂ X := hX
+  have hN_q_ne : ((N : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr N.ne_zero
+  have hNu₁ : ratTmul (N : ℚ) 1 * ratTmul (N : ℚ)⁻¹ 1 = 1 := by
+    rw [ratTmul_mul, mul_one, mul_inv_cancel₀ hN_q_ne, ratTmul_one_one]
+  have hNu₂ : ratTmul (N : ℚ)⁻¹ 1 * ratTmul (N : ℚ) 1 = 1 := by
+    rw [ratTmul_mul, mul_one, inv_mul_cancel₀ hN_q_ne, ratTmul_one_one]
+  let uN : Dˣ := ⟨ratTmul (N : ℚ) 1, ratTmul (N : ℚ)⁻¹ 1, hNu₁, hNu₂⟩
+  let w : D^ˣ := Units.map (j₁ : D →* D^) uN * z⁻¹
+  have hw : (w : D^) = j₂ X := by
+    change j₁ (ratTmul (N : ℚ) 1) * (z⁻¹ : D^ˣ).val = j₂ X
+    rw [hX', ← mul_assoc, ← map_mul, hNu₁, map_one, one_mul]
+  obtain ⟨u₀, v₀, hfac⟩ := completed_units_of_mem_j₂ w X hw
+  have hz_inv : (z⁻¹ : D^ˣ) = Units.map (j₂ : 𝓞^ →* D^) v₀ *
+      Units.map (j₁ : D →* D^) (uN⁻¹ * u₀) := by
+    apply Units.ext
+    calc
+      (z⁻¹ : D^ˣ).val = j₁ (ratTmul (N : ℚ)⁻¹ 1) * (w : D^) := by
+        change (z⁻¹ : D^ˣ).val =
+          j₁ (ratTmul (N : ℚ)⁻¹ 1) * (j₁ (ratTmul (N : ℚ) 1) * (z⁻¹ : D^ˣ).val)
+        rw [← mul_assoc, ← map_mul, hNu₂, map_one, one_mul]
+      _ = j₁ (ratTmul (N : ℚ)⁻¹ 1) * (j₂ v₀ * j₁ u₀) := by rw [hfac]
+      _ = j₂ v₀ * (j₁ (ratTmul (N : ℚ)⁻¹ 1) * j₁ u₀) := by
+        rw [← mul_assoc, j₁_ratTmul_central, mul_assoc]
+      _ = (Units.map (j₂ : 𝓞^ →* D^) v₀ * Units.map (j₁ : D →* D^) (uN⁻¹ * u₀) : D^ˣ).val := by
+        change j₂ v₀ * (j₁ (ratTmul (N : ℚ)⁻¹ 1) * j₁ u₀) = j₂ v₀ * j₁ (ratTmul (N : ℚ)⁻¹ 1 * u₀)
+        rw [map_mul]
+  refine ⟨(uN⁻¹ * u₀)⁻¹, v₀⁻¹, ?_⟩
+  have hz : z = (Units.map (j₂ : 𝓞^ →* D^) v₀ * Units.map (j₁ : D →* D^) (uN⁻¹ * u₀))⁻¹ := by
+    rw [← hz_inv, inv_inv]
+  rw [hz, mul_inv_rev, ← map_inv, ← map_inv]
+  rfl
 
 end HurwitzRatHat
