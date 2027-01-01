@@ -11,6 +11,10 @@ public import FLT.Deformations.RepresentationTheory.GaloisRep
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
 public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.RingTheory.SimpleRing.Principal
+import FLT.Mathlib.Algebra.Central.TensorProduct
+import FLT.Mathlib.LinearAlgebra.Dimension.Constructions
+import FLT.Mathlib.RingTheory.SimpleRing.TensorProduct
+import Mathlib.RingTheory.SimpleRing.Congr
 
 /-!
 # Automorphic Galois representations
@@ -97,7 +101,20 @@ instance {F E D : Type*}
     [Field F]
     [Field E] [Algebra F E]
     [Ring D] [Algebra F D] [IsQuaternionAlgebra F D] :
-    IsQuaternionAlgebra E (E ⊗[F] D) := sorry -- Ask Edison?
+    IsQuaternionAlgebra E (E ⊗[F] D) where
+  isSimpleRing :=
+    haveI : IsSimpleRing D := IsQuaternionAlgebra.isSimpleRing (F := F)
+    haveI : Algebra.IsCentral F D := IsQuaternionAlgebra.isCentral
+    .of_ringEquiv (Algebra.TensorProduct.comm F D E).toRingEquiv (TensorProduct.simple F)
+  isCentral :=
+    haveI : Algebra.IsCentral F D := IsQuaternionAlgebra.isCentral
+    inferInstance
+  dim_four := by
+    have e := TensorProduct.AlgebraTensorModule.finiteEquivPi F D E
+    have : Module.Finite E (E ⊗[F] D) := Module.Finite.equiv e.symm
+    rw [← Module.finrank_eq_rank, e.finrank_eq, Module.finrank_fin_fun,
+      IsQuaternionAlgebra.finrank_eq_four F D]
+    simp
 
 variable {p : ℕ} [Fact p.Prime] in
 noncomputable instance : NormedSpace ℚ_[p] (PadicAlgCl p) := spectralNorm.normedSpace ..
