@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.Etale.Basic
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
+import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
 
 /-!
 
@@ -238,5 +239,19 @@ stable under base change, so it suffices to prove it for the universal Weierstra
 over `ℤ[a₁, …, a₆][Δ⁻¹]`. -/
 theorem WeierstrassCurve.isCoprime_Φ_ΨSq {R₀ : Type*} [CommRing R₀] (W : WeierstrassCurve R₀)
     {n : ℤ} (hn : n ≠ 0) (hΔ : IsUnit W.Δ) :
-    IsCoprime (W.Φ n) (W.ΨSq n) :=
-  sorry
+    IsCoprime (W.Φ n) (W.ΨSq n) := by
+  have hm : n.natAbs ^ 2 ≠ 0 := pow_ne_zero 2 (Int.natAbs_ne_zero.mpr hn)
+  obtain ⟨p, q, _, _, hpq⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant
+    (W.Φ n) (W.ΨSq n) (W.natDegree_Φ_le n) (W.natDegree_ΨSq_le n) (Or.inl hm)
+  have hres_unit : IsUnit ((W.Φ n).resultant (W.ΨSq n) (n.natAbs ^ 2) (n.natAbs ^ 2 - 1)) := by
+    rcases W.resultant_Φ_ΨSq hn with h | h <;> rw [h]
+    · exact hΔ.pow _
+    · exact (hΔ.pow _).neg
+  obtain ⟨u, hu⟩ := hres_unit
+  refine ⟨Polynomial.C (u⁻¹ : R₀ˣ).val * p, Polynomial.C (u⁻¹ : R₀ˣ).val * q, ?_⟩
+  calc
+    Polynomial.C (u⁻¹ : R₀ˣ).val * p * W.Φ n + Polynomial.C (u⁻¹ : R₀ˣ).val * q * W.ΨSq n
+      = Polynomial.C (u⁻¹ : R₀ˣ).val * (W.Φ n * p + W.ΨSq n * q) := by ring
+    _ = Polynomial.C ((u⁻¹ : R₀ˣ).val * (u : R₀)) := by
+      rw [hpq, ← hu, ← map_mul]
+    _ = 1 := by rw [Units.inv_mul, map_one]
