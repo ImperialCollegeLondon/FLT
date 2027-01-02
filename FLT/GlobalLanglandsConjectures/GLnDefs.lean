@@ -183,7 +183,7 @@ def actionTensorCAlg :
   congr
   · dsimp [LieAlgebra.ExtendScalars.instLieRing, LieRing.ofAssociativeRing]; congr
     apply diamond_fix
-  · change HEq ({..} : LieAlgebra ..) (@LieAlgebra.mk _ _ _ (_) _ _)
+  · change HEq (@LieAlgebra.mk _ _ _ (_) _ _) (@LieAlgebra.mk _ _ _ (_) _ _)
     congr!
     -- broke after upgrade to module system
     sorry

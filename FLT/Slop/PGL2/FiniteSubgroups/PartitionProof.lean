@@ -58,7 +58,7 @@ def Phi (G : Subgroup (PGLOf (K p))) : Set (ProjectiveLine p) :=
 
 
 lemma Phi_finite (G : Subgroup (PGLOf (K p))) [Finite G] : (Phi p G).Finite := by
-  refine' Set.Finite.biUnion (s := {g | g ≠ 1}) (Set.toFinite _) fun g hg ↦ _
+  refine Set.Finite.biUnion (s := {g | g ≠ 1}) (Set.toFinite _) fun g hg ↦ ?_
   have h_order : IsOfFinOrder (g : PGLOf (K p)) := by
     obtain ⟨n, hn_pos, hn_eq⟩ := isOfFinOrder_iff_pow_eq_one.mp (isOfFinOrder_of_finite g)
     exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn_pos, Subtype.ext_iff.mp hn_eq⟩
@@ -274,7 +274,7 @@ lemma element_fixedPt_sum (G : Subgroup (PGLOf (K p))) [Finite G]
     2 * (Nat.card G - 1) -
       Fintype.card (Sylow p G) * (Nat.card P - 1) := by
   intro _
-  refine' eq_tsub_of_add_eq _
+  refine eq_tsub_of_add_eq ?_
   have h_eq : ∀ g ∈ (Finset.univ : Finset G).erase 1, Set.ncard (fixedPoints p (g : PGLOf (K p))) = if orderOf (g : PGLOf (K p)) = p then 1 else 2 := fun g hg ↦ by
     have hg_ne : g ≠ 1 := Finset.ne_of_mem_erase hg
     have h_dich := fixedPoints_dichotomy p (g : PGLOf (K p)) (fun h ↦ hg_ne (Subtype.ext h)) (Submonoid.isOfFinOrder_coe.mpr (isOfFinOrder_of_finite g))
