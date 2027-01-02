@@ -988,7 +988,7 @@ lemma Δ_mono (g) : Monotone fun ℒ : LevelStruct F R ↦ ℒ.Δ D g :=
 @[gcongr]
 lemma map_mono {S : Type*} [CommRing S] (f : R →+* S) :
     Monotone fun ℒ : LevelStruct F R ↦ ℒ.map f :=
-  fun ℒ ℒ' h ↦ ⟨h.1, by dsimp; rw [h.2]; rfl⟩
+  fun _ _ ⟨h, e⟩ ↦ ⟨h, by dsimp; rw [e]; rfl⟩
 
 @[gcongr]
 lemma form_anti : Antitone (form (F := F) (D := D) (R := R) M) :=
@@ -1045,11 +1045,12 @@ lemma orderOf_map_χ_dvd
   simp [- map_pow, ← map_pow f, ← MonoidHom.pow_apply ℒ.χ]
 
 instance : CovariantClass GL₂(𝔸ᶠ[F]) (LevelStruct F R) (· • ·) (· ≤ ·) where
-  elim g ℒ ℒ' e := by
-    refine ⟨smul_mono_right _ e.1, ?_⟩
+  elim g ℒ ℒ' := by
+    rintro ⟨h, e⟩
+    refine ⟨smul_mono_right _ h, ?_⟩
     ext a
     dsimp only [MonoidHom.coe_comp, Function.comp_apply, smul_χ_apply]
-    rw [e.2]
+    rw [e]
     simp
 
 lemma _root_.smul_le_smul_iff {G α : Type*} [Group G] [MulAction G α] [Preorder α]

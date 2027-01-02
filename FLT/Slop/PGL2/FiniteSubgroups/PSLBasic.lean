@@ -158,7 +158,7 @@ def PSLImageInPGL (F : Type*) [Field F] : Subgroup (PGLOf F) :=
 omit h_odd in
 theorem PGL.orderOf_E12_image (F : Type*) [Field F] [CharP F p] (a : F) (ha : a ≠ 0) :
     orderOf (SL2ToPGL F (SL2.E12 F a)) = p := by
-  refine' orderOf_eq_prime _ _
+  refine orderOf_eq_prime ?_ ?_
   · have h_exp : ∀ n : ℕ, (SL2.E12 F a) ^ n = SL2.E12 F (((n : ℕ) : F) * a) := by
       intro n
       induction n with
@@ -221,7 +221,7 @@ theorem PSLImageInPGL_le_of_index_two (F : Type*) [Field F] [CharP F p] [Fintype
   have hp_gt_2 : p > 2 := (inferInstance : Fact (p > 2)).out
 
   have h_order_p' : ∀ b : F, b ≠ 0 → orderOf (SL2ToPGL F (SL2.E21 F b)) = p := fun b hb ↦ by
-    refine' orderOf_eq_prime _ _
+    refine orderOf_eq_prime ?_ ?_
     · have h_exp : ∀ n : ℕ, (SL2.E21 F b) ^ n = SL2.E21 F (n * b) := by
         intro n; induction n with
         | zero =>
@@ -342,7 +342,7 @@ theorem SL2_center_card (F : Type*) [Field F] [CharP F p] :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 2 := by
   have hp_gt_2 : p > 2 := (inferInstance : Fact (p > 2)).out
   have h_center : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = Subgroup.zpowers (-1 : Matrix.SpecialLinearGroup (Fin 2) F) := by
-    refine' le_antisymm _ _
+    refine le_antisymm ?_ ?_
     · intro g hg
       rw [Subgroup.mem_center_iff] at hg
       have h1 : !![(1 : F), 1; 0, 1] * g.val = g.val * !![(1 : F), 1; 0, 1] :=
@@ -402,7 +402,7 @@ theorem SL2_center_card (F : Type*) [Field F] [CharP F p] :
       simp only [neg_mul, mul_neg, one_mul, mul_one]
 
   rw [h_center, Nat.card_zpowers]
-  refine' orderOf_eq_prime _ _
+  refine orderOf_eq_prime ?_ ?_
   · apply Subtype.ext
     change ((-1 : Matrix.SpecialLinearGroup (Fin 2) F) ^ 2).val = (1 : Matrix (Fin 2) (Fin 2) F)
     rw [pow_two]
